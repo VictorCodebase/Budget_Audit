@@ -67,14 +67,11 @@ class HomeViewModel extends ChangeNotifier {
   bool _auditCompletedSuccessfully = false;
 
   HomeViewModel({
-    required DocumentService documentService,
-    required ParticipantService participantService,
-    required BudgetService budgetService,
-    required AppContext appContext,
-  })  : _documentService = documentService,
-        _participantService = participantService,
-        _budgetService = budgetService,
-        _appContext = appContext {
+    required this._documentService,
+    required this._participantService,
+    required this._budgetService,
+    required this._appContext,
+  }) {
     _initialize();
   }
 

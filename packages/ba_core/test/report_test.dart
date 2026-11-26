@@ -4,7 +4,7 @@ import 'package:test/test.dart';
 void main() {
   group('BudgetResolver', () {
     test('uses the latest non-archived budget effective on or before date', () {
-      final resolver = BudgetResolver();
+      const resolver = BudgetResolver();
       final old = BudgetVersion(
         id: 'old',
         effectiveFrom: DateTime.utc(2026, 1),
@@ -47,7 +47,7 @@ void main() {
     );
 
     test('reports unbudgeted spend and set aside separately', () {
-      final report = ReportBuilder().build(
+      final report = const ReportBuilder().build(
         start: DateTime.utc(2026, 1),
         end: DateTime.utc(2026, 1, 31),
         categories: const [category, saving, archived],
@@ -90,7 +90,7 @@ void main() {
     });
 
     test('uses the budget version active for each transaction', () {
-      final report = ReportBuilder().build(
+      final report = const ReportBuilder().build(
         start: DateTime.utc(2026, 1),
         end: DateTime.utc(2026, 3, 31),
         categories: const [category],
@@ -129,7 +129,7 @@ void main() {
     });
 
     test('keeps archived category spend in the report', () {
-      final report = ReportBuilder().build(
+      final report = const ReportBuilder().build(
         start: DateTime.utc(2026, 1),
         end: DateTime.utc(2026, 1, 31),
         categories: const [archived],

@@ -62,3 +62,9 @@ milestone where the item must be handled.
 - **Required handling:** For tasks that do not change analyzer scope, report
   the issue delta in touched files. Do not falsely describe the existing
   analyzer debt as resolved.
+
+## KI-006 Parser crash on android platform
+- **Status** Perform ausit operation is comfirmed to work on linux and windows environments. It however crashes on Android devices
+- **Out-of-scope until** Owner approved bug fix
+- **Required handling** Must be handled before version 2.0.0 is marked as complete
+
