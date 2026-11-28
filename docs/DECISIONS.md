@@ -33,3 +33,5 @@
 - 2026-11-28: Insight thresholds start at KES 500 impact and 10% of the
   comparison baseline; fixed spend is a range within 5% of the mean across
   the last three complete periods (T3.4).
+- 2026-11-28: Insight copy limits are 60 characters for headlines, 100 for
+  supporting lines and 24 for action labels (T3.5).
