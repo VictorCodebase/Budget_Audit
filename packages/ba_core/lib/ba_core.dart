@@ -8,5 +8,6 @@ export 'engine/rule_engine.dart';
 export 'extract/csv/csv_extractor.dart';
 export 'extract/ofx/ofx_extractor.dart';
 export 'report/report.dart';
+export 'report/read_models.dart';
 export 'insights/insight_engine.dart';
 export 'insights/format/insight_formatter.dart';
