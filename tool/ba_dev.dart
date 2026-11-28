@@ -186,6 +186,21 @@ void main(List<String> arguments) {
       stdout.writeln(
         'Unbudgeted spend: ${report.unbudgetedSpendMinor} minor units',
       );
+      final insights = const InsightEngine().build(
+        current: InsightPeriod(
+          report: report,
+          complete: false,
+          asOf: DateTime.utc(2026, 7, 18),
+        ),
+        history: const [],
+      );
+      stdout.writeln('Insights:');
+      for (final insight in insights.home) {
+        stdout.writeln(
+          '${insight.kind.name}: ${insight.facts.categoryName} '
+          '(${insight.impactMinor} minor units)',
+        );
+      }
     } finally {
       await database.close();
       await temp.delete(recursive: true);

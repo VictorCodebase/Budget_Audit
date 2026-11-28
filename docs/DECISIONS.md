@@ -30,3 +30,6 @@
   amounts as debit/credit directions; V2 also retains each `FITID` as
   `source_ref`. The generic rule maps its ending balance to `BALAMT`, not the
   enclosing `LEDGERBAL` tag.
+- 2026-11-28: Insight thresholds start at KES 500 impact and 10% of the
+  comparison baseline; fixed spend is a range within 5% of the mean across
+  the last three complete periods (T3.4).
