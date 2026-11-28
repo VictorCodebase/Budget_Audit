@@ -11,3 +11,4 @@ export 'report/report.dart';
 export 'report/read_models.dart';
 export 'insights/insight_engine.dart';
 export 'insights/format/insight_formatter.dart';
+export 'setup/setup.dart';
