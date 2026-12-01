@@ -634,7 +634,9 @@ class V2Store {
           : allBudgets.firstWhere((budget) => budget.id == activeBudget.id),
       activeBudgetLines: activeBudget == null
           ? const []
-          : List.unmodifiable(linesByBudget[activeBudget.id] ?? const []),
+          : List.unmodifiable(
+              allLines.where((line) => line.budgetId == activeBudget.id),
+            ),
       report: currentReport,
       transactions: List.unmodifiable(details),
       homeInsights: formatInsights(insightResult.home),
