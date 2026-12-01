@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:drift/drift.dart';
 import 'package:sqlite3/sqlite3.dart';
@@ -15,6 +16,7 @@ class V1MigrationResult {
     required this.vendors,
     required this.vendorDefaults,
     required this.collapsedTransactions,
+    required this.hasUserData,
   });
 
   final int groups;
@@ -25,12 +27,14 @@ class V1MigrationResult {
   final int vendors;
   final int vendorDefaults;
   final int collapsedTransactions;
+  final bool hasUserData;
 }
 
 class V1Migrator {
   V1Migrator(this.destination);
 
   final AppDatabase destination;
+  final Map<Object?, String> _categoryIdsByAccount = {};
 
   static String v1DatabasePath(String applicationSupportDirectory) {
     final separator = applicationSupportDirectory.contains('\\') ? '\\' : '/';
@@ -38,34 +42,114 @@ class V1Migrator {
     return '$root${separator}budget_audit${separator}db.sqlite';
   }
 
+  Future<void> createBackup(String sourcePath, String backupPath) async {
+    if (sourcePath == backupPath) {
+      throw ArgumentError.value(backupPath, 'backupPath', 'Must be a new file');
+    }
+
+    final backupFile = File(backupPath);
+    final temporaryFile = File('$backupPath.tmp');
+    if (await backupFile.exists() || await temporaryFile.exists()) {
+      throw FileSystemException('Backup path already exists', backupPath);
+    }
+    await temporaryFile.parent.create(recursive: true);
+
+    final source = sqlite3.open(sourcePath, mode: OpenMode.readOnly);
+    Database? backup;
+    try {
+      backup = sqlite3.open(temporaryFile.path);
+      await for (final _ in source.backup(backup)) {}
+    } finally {
+      backup?.dispose();
+      source.dispose();
+    }
+    await temporaryFile.rename(backupPath);
+  }
+
+  Future<void> exportParticipantIncomes(
+    String sourcePath,
+    String outputPath,
+  ) async {
+    final outputFile = File(outputPath);
+    final temporaryFile = File('$outputPath.tmp');
+    if (await outputFile.exists() || await temporaryFile.exists()) {
+      throw FileSystemException('Export path already exists', outputPath);
+    }
+    await temporaryFile.parent.create(recursive: true);
+
+    final v1 = sqlite3.open(sourcePath, mode: OpenMode.readOnly);
+    try {
+      final rows = _tableExists(v1, 'participant_incomes')
+          ? v1
+                .select(
+                  'SELECT income_id, participant_id, income_amount, '
+                  'income_name, income_type, date_received '
+                  'FROM participant_incomes ORDER BY income_id',
+                )
+                .map(
+                  (row) => {
+                    'income_id': row['income_id'],
+                    'participant_id': row['participant_id'],
+                    'income_amount': row['income_amount'],
+                    'income_name': row['income_name'],
+                    'income_type': row['income_type'],
+                    'date_received': row['date_received'],
+                  },
+                )
+                .toList()
+          : <Map<String, Object?>>[];
+      await temporaryFile.writeAsString(
+        const JsonEncoder.withIndent('  ').convert(rows),
+        flush: true,
+      );
+    } finally {
+      v1.dispose();
+    }
+    await temporaryFile.rename(outputPath);
+  }
+
   Future<V1MigrationResult> migrate(String v1DatabasePath) async {
+    _categoryIdsByAccount.clear();
     final v1 = sqlite3.open(v1DatabasePath, mode: OpenMode.readOnly);
     try {
+      final hasUserData = _hasUserData(v1);
       final counts = V1MigrationResult(
         groups: await _migrateGroups(v1),
         categories: await _migrateCategories(v1),
         budgets: await _migrateBudgets(v1),
         budgetLines: await _migrateBudgetLines(v1),
-        transactions: await _migrateTransactions(v1),
         vendors: await _migrateVendors(v1),
+        transactions: await _migrateTransactions(v1),
         vendorDefaults: await _migrateVendorDefaults(v1),
         collapsedTransactions: await _countCollapsedTransactions(v1),
+        hasUserData: hasUserData,
       );
-      await destination
-          .into(destination.meta)
-          .insert(
-            MetaCompanion.insert(key: 'v1_migrated', value: 'true'),
-            mode: InsertMode.insertOrReplace,
-          );
-      await destination
-          .into(destination.meta)
-          .insert(
-            MetaCompanion.insert(
-              key: 'v1_collapsed_transaction_count',
-              value: counts.collapsedTransactions.toString(),
-            ),
-            mode: InsertMode.insertOrReplace,
-          );
+      await destination.transaction(() async {
+        await destination
+            .into(destination.meta)
+            .insert(
+              MetaCompanion.insert(key: 'v1_migrated', value: 'true'),
+              mode: InsertMode.insertOrReplace,
+            );
+        await destination
+            .into(destination.meta)
+            .insert(
+              MetaCompanion.insert(
+                key: 'v1_collapsed_transaction_count',
+                value: counts.collapsedTransactions.toString(),
+              ),
+              mode: InsertMode.insertOrReplace,
+            );
+        await destination
+            .into(destination.meta)
+            .insert(
+              MetaCompanion.insert(
+                key: 'v1_migration_has_data',
+                value: counts.hasUserData.toString(),
+              ),
+              mode: InsertMode.insertOrReplace,
+            );
+      });
       return counts;
     } finally {
       v1.dispose();
@@ -78,6 +162,22 @@ class V1Migrator {
       [tableName],
     );
     return result.isNotEmpty;
+  }
+
+  bool _hasUserData(Database db) {
+    const tables = [
+      'categories',
+      'accounts',
+      'templates',
+      'transactions',
+      'vendors',
+      'vendor_match_histories',
+    ];
+    return tables.any(
+      (table) =>
+          _tableExists(db, table) &&
+          db.select('SELECT 1 FROM "$table" LIMIT 1').isNotEmpty,
+    );
   }
 
   Future<int> _migrateGroups(Database v1) async {
@@ -108,7 +208,8 @@ class V1Migrator {
 
   String _groupId(Object? categoryId) => _uuid('group:$categoryId');
 
-  String _categoryId(Object? accountId) => _uuid('category:$accountId');
+  String _categoryId(Object? accountId) =>
+      _categoryIdsByAccount[accountId] ?? _uuid('category:$accountId');
 
   Future<int> _migrateCategories(Database v1) async {
     if (!_tableExists(v1, 'accounts')) return 0;
@@ -119,22 +220,28 @@ class V1Migrator {
 
     final rows = v1.select(
       'SELECT account_id, category_id, account_name, color_hex, date_created '
-      'FROM accounts',
+      'FROM accounts ORDER BY account_id ASC',
     );
     var count = 0;
-    final seenNames = <String>{};
+    final categoryIdsByName = <String, String>{};
     for (final row in rows) {
       final accountId = row['account_id'];
       final name = _text(row['account_name'], 'Category');
       final groupId = _groupId(row['category_id']);
       final dedupeKey = '${groupId.toLowerCase()}:${name.toLowerCase().trim()}';
-      if (!seenNames.add(dedupeKey)) continue;
+      final isNewCategory = !categoryIdsByName.containsKey(dedupeKey);
+      final categoryId = categoryIdsByName.putIfAbsent(
+        dedupeKey,
+        () => _uuid('category:$accountId'),
+      );
+      _categoryIdsByAccount[accountId] = categoryId;
+      if (!isNewCategory) continue;
 
       final inserted = await destination
           .into(destination.categories)
           .insert(
             CategoriesCompanion.insert(
-              id: _categoryId(accountId),
+              id: categoryId,
               groupId: Value(groupId),
               name: name,
               isSaving: false,

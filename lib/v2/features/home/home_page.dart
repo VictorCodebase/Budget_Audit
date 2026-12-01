@@ -1,0 +1,420 @@
+import 'package:ba_core/ba_core.dart';
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../app/v2_format.dart';
+import '../../app/v2_store.dart';
+import '../../design/components/v2_components.dart';
+import '../../design/tokens/v2_theme.dart';
+import '../shared/v2_snapshot_view.dart';
+
+class V2HomePage extends StatefulWidget {
+  const V2HomePage({required this.store, super.key});
+
+  final V2Store store;
+
+  @override
+  State<V2HomePage> createState() => _V2HomePageState();
+}
+
+class _V2HomePageState extends State<V2HomePage> {
+  DateTime _month = v2MonthStart(DateTime.now());
+
+  DateTime get _asOf {
+    final today = DateTime.now();
+    if (_month.year == today.year && _month.month == today.month) return today;
+    return v2MonthEnd(_month);
+  }
+
+  void _changeMonth(int offset) {
+    setState(() {
+      _month = DateTime.utc(_month.year, _month.month + offset);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final today = DateTime.now();
+    final isCurrentMonth =
+        _month.year == today.year && _month.month == today.month;
+    return V2PageFrame(
+      title: v2MonthName(_month),
+      action: Wrap(
+        spacing: 4,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          IconButton(
+            tooltip: 'Previous month',
+            onPressed: () => _changeMonth(-1),
+            icon: const Icon(Icons.chevron_left),
+          ),
+          IconButton(
+            tooltip: 'Next month',
+            onPressed: isCurrentMonth ? null : () => _changeMonth(1),
+            icon: const Icon(Icons.chevron_right),
+          ),
+          FilledButton.icon(
+            onPressed: () => context.go('/import'),
+            icon: const Icon(Icons.file_upload_outlined),
+            label: const Text('Add statement'),
+          ),
+        ],
+      ),
+      child: V2SnapshotView(
+        key: ValueKey('${_month.year}-${_month.month}'),
+        store: widget.store,
+        at: _asOf,
+        builder: (context, snapshot, reload) {
+          if (snapshot.transactions.isEmpty) {
+            return _FirstRunHome(hasBudget: snapshot.activeBudget != null);
+          }
+          return _HomeContent(
+            snapshot: snapshot,
+            isCurrentMonth: isCurrentMonth,
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _FirstRunHome extends StatelessWidget {
+  const _FirstRunHome({required this.hasBudget});
+
+  final bool hasBudget;
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      child: Column(
+        children: [
+          V2SectionCard(
+            child: Column(
+              children: [
+                const V2MascotSlot(size: 96),
+                const SizedBox(height: 16),
+                Text(
+                  "Let's find out where your money goes",
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.headlineMedium,
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  "Add a bank or M-PESA statement and I'll read it right here "
+                  'on your device. Nothing leaves it.',
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 20),
+                FilledButton.icon(
+                  onPressed: () => context.go('/import'),
+                  icon: const Icon(Icons.file_upload_outlined),
+                  label: const Text('Add your first statement'),
+                ),
+                TextButton(
+                  onPressed: () => context.go('/budget'),
+                  child: Text(
+                    hasBudget
+                        ? 'View my budget first'
+                        : 'Set up my budget first',
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+          const Wrap(
+            spacing: 20,
+            runSpacing: 12,
+            alignment: WrapAlignment.center,
+            children: [
+              _FirstRunStep(number: '1', label: 'Add a statement'),
+              _FirstRunStep(number: '2', label: 'Sort your vendors'),
+              _FirstRunStep(number: '3', label: 'See what to change'),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _FirstRunStep extends StatelessWidget {
+  const _FirstRunStep({required this.number, required this.label});
+
+  final String number;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = V2Palette.of(context);
+    return Text(
+      '$number  $label',
+      style: Theme.of(
+        context,
+      ).textTheme.bodySmall?.copyWith(color: palette.textMuted),
+    );
+  }
+}
+
+class _HomeContent extends StatelessWidget {
+  const _HomeContent({required this.snapshot, required this.isCurrentMonth});
+
+  final V2Snapshot snapshot;
+  final bool isCurrentMonth;
+
+  @override
+  Widget build(BuildContext context) {
+    final report = snapshot.report;
+    final daysLeft = isCurrentMonth
+        ? DateTime(report.end.year, report.end.month + 1, 0).day -
+              DateTime.now().day
+        : 0;
+    final categories =
+        report.categories
+            .where(
+              (category) =>
+                  !category.category.isSaving && category.spentMinor > 0,
+            )
+            .toList()
+          ..sort((a, b) => b.spentMinor.compareTo(a.spentMinor));
+    final topCategories = categories.take(5).toList();
+    final unbudgeted = report.unbudgetedSpendMinor;
+    return SingleChildScrollView(
+      padding: const EdgeInsets.only(bottom: 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final count = constraints.maxWidth >= 900 ? 3 : 1;
+              if (count == 1) {
+                return Column(
+                  children: [
+                    _statTile(
+                      label: 'Spent',
+                      value: report.spentMinor,
+                      currencyCode: snapshot.currencyCode,
+                      supportingText:
+                          'of ${formatV2Money(report.budgetMinor, snapshot.currencyCode)} budget',
+                      progress: report.budgetMinor <= 0
+                          ? null
+                          : report.spentMinor / report.budgetMinor,
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _statTile(
+                            label: 'Set aside',
+                            value: report.setAsideMinor,
+                            currencyCode: snapshot.currencyCode,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: _statTile(
+                            label: 'Left to spend',
+                            value: report.remainingMinor,
+                            currencyCode: snapshot.currencyCode,
+                            supportingText: '$daysLeft days left',
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                );
+              }
+              return Row(
+                children: [
+                  Expanded(
+                    child: _statTile(
+                      label: 'Spent',
+                      value: report.spentMinor,
+                      currencyCode: snapshot.currencyCode,
+                      supportingText:
+                          'of ${formatV2Money(report.budgetMinor, snapshot.currencyCode)} budget',
+                      progress: report.budgetMinor <= 0
+                          ? null
+                          : report.spentMinor / report.budgetMinor,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _statTile(
+                      label: 'Set aside',
+                      value: report.setAsideMinor,
+                      currencyCode: snapshot.currencyCode,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _statTile(
+                      label: 'Left to spend',
+                      value: report.remainingMinor,
+                      currencyCode: snapshot.currencyCode,
+                      supportingText: '$daysLeft days left',
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+          const SizedBox(height: 24),
+          if (snapshot.homeInsights.isNotEmpty) ...[
+            v2SectionTitle(context, 'Worth a look'),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                if (constraints.maxWidth < 840) {
+                  return SizedBox(
+                    height: 208,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: snapshot.homeInsights.length,
+                      separatorBuilder: (_, _) => const SizedBox(width: 12),
+                      itemBuilder: (context, index) {
+                        final insight = snapshot.homeInsights[index];
+                        return SizedBox(
+                          width: 300,
+                          child: _insightCard(context, insight),
+                        );
+                      },
+                    ),
+                  );
+                }
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (
+                      var index = 0;
+                      index < snapshot.homeInsights.length;
+                      index++
+                    ) ...[
+                      if (index > 0) const SizedBox(width: 12),
+                      Expanded(
+                        child: _insightCard(
+                          context,
+                          snapshot.homeInsights[index],
+                        ),
+                      ),
+                    ],
+                  ],
+                );
+              },
+            ),
+            const SizedBox(height: 24),
+          ],
+          v2SectionTitle(context, "Where it's going"),
+          V2SectionCard(
+            child: topCategories.isEmpty
+                ? const Text('No spending categories yet.')
+                : Column(
+                    children: [
+                      for (final category in topCategories)
+                        V2CategoryBar(
+                          name: category.category.name,
+                          spentMinor: category.spentMinor,
+                          budgetMinor: category.budgetMinor,
+                          currencyCode: snapshot.currencyCode,
+                          onTap: () => context.go(
+                            _transactionTarget(
+                              category.category.id,
+                              snapshot.report.start,
+                            ),
+                          ),
+                        ),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: TextButton(
+                          onPressed: () => context.go('/analysis'),
+                          child: const Text('See everything in Analysis'),
+                        ),
+                      ),
+                    ],
+                  ),
+          ),
+          if (unbudgeted > 0) ...[
+            const SizedBox(height: 16),
+            V2SectionCard(
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      '${formatV2Money(unbudgeted, snapshot.currencyCode)} '
+                      'went to things outside your budget.',
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () => context.go(
+                      Uri(
+                        path: '/transactions',
+                        queryParameters: {
+                          'period': _periodKey(snapshot.report.start),
+                        },
+                      ).toString(),
+                    ),
+                    child: const Text('See what'),
+                  ),
+                ],
+              ),
+            ),
+          ],
+          const SizedBox(height: 20),
+          Text(
+            'Encrypted on this device.',
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: V2Palette.of(context).textMuted,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _statTile({
+    required String label,
+    required int value,
+    required String currencyCode,
+    String? supportingText,
+    double? progress,
+  }) {
+    return V2StatTile(
+      label: label,
+      value: formatV2Money(value, currencyCode),
+      supportingText: supportingText,
+      progress: progress,
+    );
+  }
+
+  Widget _insightCard(BuildContext context, V2FormattedInsight insight) {
+    return V2InsightCard(
+      insight: insight.formatted,
+      kind: insight.kind,
+      onPressed: () {
+        final target = insight.formatted.target;
+        if (target.kind == InsightTargetKind.trend) {
+          context.go('/analysis');
+          return;
+        }
+        context.go(
+          Uri(
+            path: '/transactions',
+            queryParameters: {
+              if (target.categoryId != null) 'category': target.categoryId!,
+              if (target.vendorId != null) 'vendor': target.vendorId!,
+              'period': _periodKey(snapshot.report.start),
+            },
+          ).toString(),
+        );
+      },
+    );
+  }
+
+  String _transactionTarget(String categoryId, DateTime period) => Uri(
+    path: '/transactions',
+    queryParameters: {'category': categoryId, 'period': _periodKey(period)},
+  ).toString();
+
+  String _periodKey(DateTime date) =>
+      '${date.year}-${date.month.toString().padLeft(2, '0')}';
+}

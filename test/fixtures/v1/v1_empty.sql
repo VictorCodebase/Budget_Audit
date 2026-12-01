@@ -49,3 +49,12 @@ CREATE TABLE participants (
   participant_id INTEGER PRIMARY KEY,
   role TEXT
 );
+
+CREATE TABLE participant_incomes (
+  income_id INTEGER PRIMARY KEY,
+  participant_id INTEGER NOT NULL REFERENCES participants(participant_id),
+  income_amount REAL NOT NULL,
+  income_name TEXT,
+  income_type TEXT NOT NULL,
+  date_received INTEGER NOT NULL
+);

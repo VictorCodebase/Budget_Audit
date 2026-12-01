@@ -4,6 +4,7 @@ import 'package:budget_audit/features/menu/menu_viewmodel.dart';
 import 'package:flutter/material.dart';
 
 import 'package:provider/provider.dart';
+import 'v2/app/v2_app.dart';
 import 'core/bootstrap/app_initialize.dart';
 import 'core/routing/app_router.dart';
 import 'core/context.dart';
@@ -11,8 +12,14 @@ import 'core/theme/app_theme.dart';
 import 'core/theme/theme_provider.dart';
 import 'core/widgets/gradient_background.dart';
 
+const bool useV2 = bool.fromEnvironment('USE_V2', defaultValue: true);
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  if (useV2) {
+    runApp(const V2Application());
+    return;
+  }
   await initializeApp();
 
   final appContext = AppContext();

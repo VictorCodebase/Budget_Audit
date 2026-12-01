@@ -17,7 +17,7 @@ void main() {
     const pipeline = SetupPipeline();
 
     test('resumes from every persisted local and secure step', () {
-      final local = SetupProgress();
+      const local = SetupProgress();
       for (final step in pipeline.stepsFor(local)) {
         expect(
           pipeline.resume(local.copyWith(stepId: step.id)).stepId,
@@ -25,7 +25,7 @@ void main() {
         );
       }
 
-      final secure = SetupProgress(
+      const secure = SetupProgress(
         stepId: 'statement',
         localComplete: true,
         secureChoice: SecureSetupChoice.now,
@@ -57,7 +57,7 @@ void main() {
     });
 
     test('migrated users see the summary and skip local setup steps', () {
-      final migrated = SetupProgress(
+      const migrated = SetupProgress(
         stepId: 'welcome',
         localComplete: true,
         migrated: true,
@@ -75,7 +75,7 @@ void main() {
     });
 
     test('can defer an in-progress secure act and resume at the done step', () {
-      final emailStep = SetupProgress(
+      const emailStep = SetupProgress(
         stepId: 'email_code',
         localComplete: true,
         secureChoice: SecureSetupChoice.now,
@@ -88,7 +88,7 @@ void main() {
     });
 
     test('persists progress without storing any secret fields', () {
-      final progress = SetupProgress(
+      const progress = SetupProgress(
         stepId: 'recovery_phrase',
         localComplete: true,
         secureChoice: SecureSetupChoice.now,
@@ -173,10 +173,10 @@ void main() {
     });
 
     test('rejects invalid colours, duplicate names and non-total shares', () {
-      final invalid = StarterPack(
-        swatches: const ['#GGGGGG'],
-        groups: const [StarterGroup(id: 'g', name: 'Group', color: '#GGGGGG')],
-        categories: const [
+      const invalid = StarterPack(
+        swatches: ['#GGGGGG'],
+        groups: [StarterGroup(id: 'g', name: 'Group', color: '#GGGGGG')],
+        categories: [
           StarterCategory(
             id: 'a',
             name: 'Group',
@@ -185,7 +185,7 @@ void main() {
             color: '#GGGGGG',
           ),
         ],
-        budgetShapes: const [
+        budgetShapes: [
           StarterBudgetShape(
             id: 'bad',
             name: 'Bad',

@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "welcome": {
+    "title": "A clearer view of your money",
+    "body": "Set up your categories and a first budget. Your records stay on this device.",
+    "continue": "Get started"
+  },
+  "welcome_back": {
+    "title": "Welcome back",
+    "body": "Your categories and budget are ready. Add a statement to see where your money went.",
+    "continue": "Continue"
+  },
+  "spend": {
+    "title": "Pick what fits",
+    "body": "Choose the categories you use. You can rename these or add your own.",
+    "continue": "Continue"
+  },
+  "budget": {
+    "title": "Set your first budget",
+    "body": "Start blank or split a monthly total across your groups. You can adjust it any time.",
+    "continue": "Continue"
+  },
+  "statement": {
+    "title": "Add a statement (optional)",
+    "body": "I'll read it on this device. You can always add one later.",
+    "skip": "Maybe later"
+  },
+  "gate": {
+    "title": "Keep your data private",
+    "body": "Your records are saved on this device. You can set up a private backup later from Settings.",
+    "later": "Maybe later"
+  },
+  "done": {
+    "title": "You're ready",
+    "body": "Your categories and first budget are set. You can change them whenever you need.",
+    "continue": "Go to Home"
+  }
+}

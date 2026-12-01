@@ -145,4 +145,59 @@ void main() {
     expect(result.reconciliation.passed, isFalse);
     expect(result.suggestions.single.categoryId, 'food');
   });
+
+  test(
+    'saves an assigned vendor default once for multiple transactions',
+    () async {
+      final rule = BankRule.fromJson(const {
+        'institution': 'Test',
+        'rule_version': 1,
+        'engine_min': 1,
+        'extractor': 'csv',
+        'detect': <String, dynamic>{},
+        'layout': <String, dynamic>{},
+        'direction': 'signed',
+        'fields': {
+          'date': 'Date',
+          'vendor_raw': 'Vendor',
+          'amount': 'Amount',
+          'source_ref': 'Ref',
+        },
+        'keep_rows': <dynamic>[],
+        'skip_rows_containing': <String>[],
+        'vendor': <Map<String, dynamic>>[],
+      });
+      const document = StatementImportDocument.csv(
+        CsvDocument(
+          headers: ['Date', 'Vendor', 'Amount', 'Ref'],
+          rows: [
+            {
+              'Date': '2026-01-10',
+              'Vendor': 'Cafe',
+              'Amount': '-1250',
+              'Ref': 'tx-1',
+            },
+            {
+              'Date': '2026-01-11',
+              'Vendor': 'Cafe',
+              'Amount': '-500',
+              'Ref': 'tx-2',
+            },
+          ],
+        ),
+      );
+
+      final result = await service.importDocument(
+        document: document,
+        rule: rule,
+        vendorCategoryIds: const {'Cafe': 'food'},
+      );
+      final defaults = await database.select(database.vendorDefaults).get();
+
+      expect(result.importedCount, 2);
+      expect(defaults, hasLength(1));
+      expect(defaults.single.categoryId, 'food');
+      expect(defaults.single.useCount, 1);
+    },
+  );
 }

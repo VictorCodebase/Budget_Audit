@@ -101,6 +101,7 @@ flutter:
   # To add assets to your application, add an assets section, like this:
   assets:
     - assets/images/logo.png
+    - assets/images/300x300.png
     - assets/banks/hsbc.png
     - assets/banks/equity.png
     - assets/banks/mpesa.png
@@ -113,4 +114,19 @@ flutter:
 
     - assets/budget_presets/family_budget.yaml
     - assets/budget_presets/student_budget.yaml
+    - assets/seed/starter_pack.json
+    - assets/copy/onboarding.en.json
+    - assets/copy/insights.en.json
+    - assets/rules/csv_generic.json
+    - assets/rules/ofx_generic.json
+    - assets/rules/equity.json
+    - assets/rules/mpesa.json
     - .env
+
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-Variable.ttf
+    - family: Nunito
+      fonts:
+        - asset: assets/fonts/Nunito-Variable.ttf

@@ -26,14 +26,14 @@ class StatementImportDocument {
 }
 
 abstract class StatementImportAdapter {
-  StatementImportDocument adapt(File file);
+  StatementImportDocument adapt(File file, {String? password});
 }
 
 class BuiltInStatementImportAdapter implements StatementImportAdapter {
   const BuiltInStatementImportAdapter();
 
   @override
-  StatementImportDocument adapt(File file) {
+  StatementImportDocument adapt(File file, {String? password}) {
     final extension = file.path.split('.').last.toLowerCase();
     if (extension == 'csv') {
       return StatementImportDocument.csv(
@@ -46,7 +46,7 @@ class BuiltInStatementImportAdapter implements StatementImportAdapter {
       );
     }
     return StatementImportDocument.positionedWords(
-      PdfPositionedWordAdapter().extract(file),
+      PdfPositionedWordAdapter().extract(file, password: password),
     );
   }
 }
@@ -181,16 +181,19 @@ class ImportService {
   Future<ImportResult> importDocument({
     required StatementImportDocument document,
     required BankRule rule,
+    String sourceName = 'document',
     String? defaultCategoryId,
+    Map<String, String> vendorCategoryIds = const {},
     int? openingBalanceMinor,
     int? endingBalanceMinor,
     ReconciliationLevel reconciliationLevel = ReconciliationLevel.full,
   }) {
     return _importDocument(
       document: document,
-      sourceName: 'document',
+      sourceName: sourceName,
       rule: rule,
       defaultCategoryId: defaultCategoryId,
+      vendorCategoryIds: vendorCategoryIds,
       openingBalanceMinor: openingBalanceMinor,
       endingBalanceMinor: endingBalanceMinor,
       reconciliationLevel: reconciliationLevel,
@@ -224,6 +227,7 @@ class ImportService {
     required String sourceName,
     required BankRule rule,
     required String? defaultCategoryId,
+    required Map<String, String> vendorCategoryIds,
     required int? openingBalanceMinor,
     required int? endingBalanceMinor,
     required ReconciliationLevel reconciliationLevel,
@@ -240,6 +244,7 @@ class ImportService {
     var duplicateCount = 0;
     var skippedCreditCount = 0;
     final suggestions = <VendorSuggestion>[];
+    final appliedDefaults = <String, String>{};
 
     for (var index = 0; index < execution.rows.length; index++) {
       final row = execution.rows[index];
@@ -250,7 +255,9 @@ class ImportService {
       final vendorName = ruleEngine.normalizeVendor(rule, row.vendorRaw);
       final vendor = await _findOrCreateVendor(vendorName);
       final defaultCategory = await _vendorDefaultCategory(vendor.id);
-      final categoryId = defaultCategory ?? defaultCategoryId;
+      final assignedCategory = vendorCategoryIds[vendorName];
+      final categoryId =
+          assignedCategory ?? defaultCategory ?? defaultCategoryId;
       suggestions.add(
         VendorSuggestion(vendorName: vendorName, categoryId: categoryId),
       );
@@ -260,6 +267,11 @@ class ImportService {
         database.categories,
       )..where((row) => row.id.equals(categoryId))).getSingleOrNull();
       if (category == null) continue;
+      if (assignedCategory != null &&
+          appliedDefaults[vendor.id] != assignedCategory) {
+        await _setVendorDefault(vendor.id, assignedCategory);
+        appliedDefaults[vendor.id] = assignedCategory;
+      }
 
       final sourceRef =
           row.sourceRef ??
@@ -320,5 +332,23 @@ class ImportService {
       database.vendorDefaults,
     )..where((row) => row.vendorId.equals(vendorId))).getSingleOrNull();
     return defaultRow?.categoryId;
+  }
+
+  Future<void> _setVendorDefault(String vendorId, String categoryId) async {
+    final current = await (database.select(
+      database.vendorDefaults,
+    )..where((row) => row.vendorId.equals(vendorId))).getSingleOrNull();
+    final now = DateTime.now().toUtc().millisecondsSinceEpoch;
+    await database
+        .into(database.vendorDefaults)
+        .insertOnConflictUpdate(
+          VendorDefaultsCompanion.insert(
+            vendorId: vendorId,
+            categoryId: categoryId,
+            useCount: current == null ? 1 : current.useCount + 1,
+            lastUsed: now,
+            updatedAt: now,
+          ),
+        );
   }
 }

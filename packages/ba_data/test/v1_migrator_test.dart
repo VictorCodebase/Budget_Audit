@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:ba_data/ba_data.dart';
@@ -51,8 +52,35 @@ void main() {
       expect(first.transactions, 0);
       expect(first.vendors, 0);
       expect(first.vendorDefaults, 0);
+      expect(first.hasUserData, isFalse);
       expect(second.groups, 0);
       expect(after, before);
     },
   );
+
+  test('backs up V1 read-only and writes the income export', () async {
+    final before = File(v1Path).readAsBytesSync();
+    final backupPath = '${tempDirectory.path}/v1_backup.sqlite';
+    final incomeExportPath =
+        '${tempDirectory.path}/v1_backup.participant_incomes.json';
+    final migrator = V1Migrator(destination);
+
+    await migrator.createBackup(v1Path, backupPath);
+    await migrator.exportParticipantIncomes(v1Path, incomeExportPath);
+
+    final backup = sqlite3.open(backupPath, mode: OpenMode.readOnly);
+    try {
+      expect(
+        backup.select(
+          "SELECT name FROM sqlite_master "
+          "WHERE type = 'table' AND name = 'categories'",
+        ),
+        hasLength(1),
+      );
+    } finally {
+      backup.dispose();
+    }
+    expect(jsonDecode(File(incomeExportPath).readAsStringSync()), isEmpty);
+    expect(File(v1Path).readAsBytesSync(), before);
+  });
 }
