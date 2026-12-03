@@ -200,4 +200,89 @@ void main() {
       expect(defaults.single.useCount, 1);
     },
   );
+
+  test(
+    'splits expenses and ignores selected transactions idempotently',
+    () async {
+      await database
+          .into(database.categories)
+          .insert(
+            CategoriesCompanion.insert(
+              id: 'appliances',
+              name: 'Appliances',
+              isSaving: false,
+              color: '#FFFFFF',
+              updatedAt: 0,
+            ),
+          );
+      final rule = BankRule.fromJson(const {
+        'institution': 'Test',
+        'rule_version': 1,
+        'engine_min': 1,
+        'extractor': 'csv',
+        'detect': <String, dynamic>{},
+        'layout': <String, dynamic>{},
+        'direction': 'signed',
+        'fields': {
+          'date': 'Date',
+          'vendor_raw': 'Vendor',
+          'amount': 'Amount',
+          'source_ref': 'Ref',
+        },
+        'keep_rows': <dynamic>[],
+        'skip_rows_containing': <String>[],
+        'vendor': <Map<String, dynamic>>[],
+      });
+      const document = StatementImportDocument.csv(
+        CsvDocument(
+          headers: ['Date', 'Vendor', 'Amount', 'Ref'],
+          rows: [
+            {
+              'Date': '2026-01-10',
+              'Vendor': 'Market',
+              'Amount': '-12.50',
+              'Ref': 'split-1',
+            },
+            {
+              'Date': '2026-01-11',
+              'Vendor': 'Self transfer',
+              'Amount': '-5.00',
+              'Ref': 'ignore-1',
+            },
+          ],
+        ),
+      );
+      final allocations = {
+        0: const [
+          ImportAllocationSplit(categoryId: 'food', amountMinor: 750),
+          ImportAllocationSplit(categoryId: 'appliances', amountMinor: 500),
+        ],
+      };
+      final first = await service.importDocument(
+        document: document,
+        rule: rule,
+        transactionCategoryIds: const {0: 'food', 1: 'food'},
+        ignoredTransactionIndexes: const {1},
+        transactionSplits: allocations,
+      );
+      final second = await service.importDocument(
+        document: document,
+        rule: rule,
+        transactionCategoryIds: const {0: 'food', 1: 'food'},
+        ignoredTransactionIndexes: const {1},
+      );
+      final transactions = await database.select(database.transactions).get();
+
+      expect(first.importedCount, 2);
+      expect(first.ignoredTransactionCount, 1);
+      expect(second.importedCount, 0);
+      expect(second.duplicateCount, 2);
+      expect(
+        transactions.map(
+          (transaction) => (transaction.categoryId, transaction.amountMinor),
+        ),
+        unorderedEquals([('food', 750), ('appliances', 500)]),
+      );
+    },
+  );
 }

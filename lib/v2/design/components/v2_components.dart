@@ -558,7 +558,7 @@ class V2StepScaffold extends StatelessWidget {
                 style: Theme.of(context).textTheme.headlineMedium,
               ),
             ),
-            if (stepCount > 0)
+            if (stepCount > 1)
               Text(
                 'Step $stepNumber of $stepCount',
                 style: Theme.of(
@@ -567,7 +567,7 @@ class V2StepScaffold extends StatelessWidget {
               ),
           ],
         ),
-        if (stepCount > 0) ...[
+        if (stepCount > 1) ...[
           const SizedBox(height: 12),
           ClipRRect(
             borderRadius: BorderRadius.circular(8),

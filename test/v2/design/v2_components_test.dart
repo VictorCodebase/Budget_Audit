@@ -1,11 +1,19 @@
 import 'dart:ui' show Tristate;
 
+import 'package:budget_audit/v2/design/components/v2_components.dart';
 import 'package:budget_audit/v2/design/gallery/v2_component_gallery.dart';
 import 'package:budget_audit/v2/design/tokens/v2_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('V2 headings use Inter', () {
+    final theme = V2Theme.light();
+
+    expect(theme.textTheme.headlineLarge?.fontFamily, 'Inter');
+    expect(theme.textTheme.headlineMedium?.fontFamily, 'Inter');
+  });
+
   test('text tokens meet WCAG AA contrast on theme surfaces', () {
     for (final palette in [V2Palette.light, V2Palette.dark]) {
       for (final foreground in [palette.text, palette.textMuted]) {
@@ -92,6 +100,30 @@ void main() {
       Tristate.isFalse,
     );
     semantics.dispose();
+  });
+
+  testWidgets('single-step setup does not show redundant step count', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: V2Theme.light(),
+        home: const Scaffold(
+          body: Padding(
+            padding: EdgeInsets.all(16),
+            child: V2StepScaffold(
+              title: 'Add a statement',
+              stepNumber: 1,
+              stepCount: 1,
+              child: Text('Choose a file'),
+              actions: [],
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Step 1 of 1'), findsNothing);
   });
 
   for (final width in [360.0, 840.0]) {

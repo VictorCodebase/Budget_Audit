@@ -45,7 +45,7 @@ void main() {
       final firstCategories = await database.select(database.categories).get();
       final firstBudgets = await database.select(database.budgets).get();
       final firstLines = await database.select(database.budgetLines).get();
-      expect(firstGroups, hasLength(3));
+      expect(firstGroups, hasLength(starterPack.groups.length));
       expect(firstCategories, hasLength(starterPack.categories.length));
       expect(firstBudgets, hasLength(1));
       expect(firstLines, hasLength(starterPack.categories.length));
@@ -67,10 +67,19 @@ void main() {
         deviceId: 'device-1',
       );
 
-      expect(await database.select(database.groups).get(), hasLength(3));
-      expect(await database.select(database.categories).get(), hasLength(7));
+      expect(
+        await database.select(database.groups).get(),
+        hasLength(starterPack.groups.length),
+      );
+      expect(
+        await database.select(database.categories).get(),
+        hasLength(starterPack.categories.length),
+      );
       expect(await database.select(database.budgets).get(), hasLength(1));
-      expect(await database.select(database.budgetLines).get(), hasLength(7));
+      expect(
+        await database.select(database.budgetLines).get(),
+        hasLength(starterPack.categories.length),
+      );
     },
   );
 

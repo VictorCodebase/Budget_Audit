@@ -63,6 +63,7 @@ class ImportResult {
   final int importedCount;
   final int duplicateCount;
   final int skippedCreditCount;
+  final int ignoredTransactionCount;
   final List<String> parseErrors;
   final List<VendorSuggestion> suggestions;
 
@@ -71,9 +72,20 @@ class ImportResult {
     required this.importedCount,
     required this.duplicateCount,
     required this.skippedCreditCount,
+    required this.ignoredTransactionCount,
     required this.parseErrors,
     required this.suggestions,
   });
+}
+
+class ImportAllocationSplit {
+  const ImportAllocationSplit({
+    required this.categoryId,
+    required this.amountMinor,
+  });
+
+  final String categoryId;
+  final int amountMinor;
 }
 
 class ImportService {
@@ -173,6 +185,7 @@ class ImportService {
       importedCount: importedCount,
       duplicateCount: duplicateCount,
       skippedCreditCount: skippedCreditCount,
+      ignoredTransactionCount: 0,
       parseErrors: execution.errors,
       suggestions: suggestions,
     );
@@ -184,6 +197,9 @@ class ImportService {
     String sourceName = 'document',
     String? defaultCategoryId,
     Map<String, String> vendorCategoryIds = const {},
+    Map<int, String> transactionCategoryIds = const {},
+    Set<int> ignoredTransactionIndexes = const {},
+    Map<int, List<ImportAllocationSplit>> transactionSplits = const {},
     int? openingBalanceMinor,
     int? endingBalanceMinor,
     ReconciliationLevel reconciliationLevel = ReconciliationLevel.full,
@@ -194,6 +210,9 @@ class ImportService {
       rule: rule,
       defaultCategoryId: defaultCategoryId,
       vendorCategoryIds: vendorCategoryIds,
+      transactionCategoryIds: transactionCategoryIds,
+      ignoredTransactionIndexes: ignoredTransactionIndexes,
+      transactionSplits: transactionSplits,
       openingBalanceMinor: openingBalanceMinor,
       endingBalanceMinor: endingBalanceMinor,
       reconciliationLevel: reconciliationLevel,
@@ -228,6 +247,9 @@ class ImportService {
     required BankRule rule,
     required String? defaultCategoryId,
     required Map<String, String> vendorCategoryIds,
+    required Map<int, String> transactionCategoryIds,
+    required Set<int> ignoredTransactionIndexes,
+    required Map<int, List<ImportAllocationSplit>> transactionSplits,
     required int? openingBalanceMinor,
     required int? endingBalanceMinor,
     required ReconciliationLevel reconciliationLevel,
@@ -243,70 +265,142 @@ class ImportService {
     var importedCount = 0;
     var duplicateCount = 0;
     var skippedCreditCount = 0;
+    var ignoredTransactionCount = 0;
     final suggestions = <VendorSuggestion>[];
     final appliedDefaults = <String, String>{};
 
-    for (var index = 0; index < execution.rows.length; index++) {
-      final row = execution.rows[index];
-      if (row.direction == TransactionDirection.credit) {
-        skippedCreditCount++;
-        continue;
-      }
-      final vendorName = ruleEngine.normalizeVendor(rule, row.vendorRaw);
-      final vendor = await _findOrCreateVendor(vendorName);
-      final defaultCategory = await _vendorDefaultCategory(vendor.id);
-      final assignedCategory = vendorCategoryIds[vendorName];
-      final categoryId =
-          assignedCategory ?? defaultCategory ?? defaultCategoryId;
-      suggestions.add(
-        VendorSuggestion(vendorName: vendorName, categoryId: categoryId),
-      );
-      if (categoryId == null) continue;
-
-      final category = await (database.select(
-        database.categories,
-      )..where((row) => row.id.equals(categoryId))).getSingleOrNull();
-      if (category == null) continue;
-      if (assignedCategory != null &&
-          appliedDefaults[vendor.id] != assignedCategory) {
-        await _setVendorDefault(vendor.id, assignedCategory);
-        appliedDefaults[vendor.id] = assignedCategory;
-      }
-
-      final sourceRef =
-          row.sourceRef ??
-          'import:$sourceName:${row.date.millisecondsSinceEpoch}:'
-              '$vendorName:${row.amountMinor}:$index';
-      final existing = await (database.select(
-        database.transactions,
-      )..where((row) => row.sourceRef.equals(sourceRef))).getSingleOrNull();
-      if (existing != null) {
-        duplicateCount++;
-        continue;
-      }
-      await database
-          .into(database.transactions)
-          .insert(
-            TransactionsCompanion.insert(
-              id: uuid.v4(),
-              note: row.vendorRaw,
-              date: row.date.millisecondsSinceEpoch,
-              vendorId: vendor.id,
-              categoryId: categoryId,
-              amountMinor: row.amountMinor.abs(),
-              sourceRef: Value(sourceRef),
-              isManual: false,
-              updatedAt: row.date.millisecondsSinceEpoch,
-            ),
-          );
-      importedCount++;
+    final activeCategoryIds = (await database.select(database.categories).get())
+        .where((category) => category.archivedAt == null)
+        .map((category) => category.id)
+        .toSet();
+    final rowIndexes = execution.rows.asMap().keys.toSet();
+    if (transactionCategoryIds.keys.any(
+          (index) => !rowIndexes.contains(index),
+        ) ||
+        ignoredTransactionIndexes.any((index) => !rowIndexes.contains(index)) ||
+        transactionSplits.keys.any((index) => !rowIndexes.contains(index))) {
+      throw ArgumentError('An import allocation refers to an unknown row');
     }
+    for (final categoryId in [
+      ...vendorCategoryIds.values,
+      ...transactionCategoryIds.values,
+      ...transactionSplits.values.expand(
+        (splits) => splits.map((split) => split.categoryId),
+      ),
+    ]) {
+      if (!activeCategoryIds.contains(categoryId)) {
+        throw StateError('Choose an active category for every transaction');
+      }
+    }
+    for (final entry in transactionSplits.entries) {
+      final row = execution.rows[entry.key];
+      final splits = entry.value;
+      if (row.direction != TransactionDirection.debit ||
+          splits.length < 2 ||
+          splits.any((split) => split.amountMinor <= 0) ||
+          splits.fold<int>(0, (sum, split) => sum + split.amountMinor) !=
+              row.amountMinor.abs()) {
+        throw ArgumentError('Split amounts must add up to the transaction');
+      }
+    }
+
+    await database.transaction(() async {
+      for (var index = 0; index < execution.rows.length; index++) {
+        final row = execution.rows[index];
+        if (row.direction == TransactionDirection.credit) {
+          skippedCreditCount++;
+          continue;
+        }
+        if (ignoredTransactionIndexes.contains(index)) {
+          ignoredTransactionCount++;
+          continue;
+        }
+        final vendorName = ruleEngine.normalizeVendor(rule, row.vendorRaw);
+        final vendor = await _findOrCreateVendor(vendorName);
+        final defaultCategory = await _vendorDefaultCategory(vendor.id);
+        final assignedCategory = vendorCategoryIds[vendorName];
+        final rowCategory = transactionCategoryIds[index];
+        final categoryId =
+            rowCategory ??
+            assignedCategory ??
+            defaultCategory ??
+            defaultCategoryId;
+        suggestions.add(
+          VendorSuggestion(vendorName: vendorName, categoryId: categoryId),
+        );
+        if (categoryId == null) continue;
+
+        if (assignedCategory != null &&
+            appliedDefaults[vendor.id] != assignedCategory) {
+          await _setVendorDefault(vendor.id, assignedCategory);
+          appliedDefaults[vendor.id] = assignedCategory;
+        }
+
+        final baseRef =
+            row.sourceRef ??
+            'import:$sourceName:${row.date.millisecondsSinceEpoch}:'
+                '$vendorName:${row.amountMinor}:$index';
+        final splitRefPrefix = '$baseRef:split:';
+        final existingReferences = await database
+            .customSelect(
+              'SELECT id FROM transactions '
+              'WHERE source_ref = ? OR substr(source_ref, 1, length(?)) = ?',
+              variables: [
+                Variable<String>(baseRef),
+                Variable<String>(splitRefPrefix),
+                Variable<String>(splitRefPrefix),
+              ],
+            )
+            .get();
+        if (existingReferences.isNotEmpty) {
+          duplicateCount += existingReferences.length;
+          continue;
+        }
+
+        final splits = transactionSplits[index];
+        final allocations =
+            splits ??
+            [
+              ImportAllocationSplit(
+                categoryId: categoryId,
+                amountMinor: row.amountMinor.abs(),
+              ),
+            ];
+        for (
+          var splitIndex = 0;
+          splitIndex < allocations.length;
+          splitIndex++
+        ) {
+          final allocation = allocations[splitIndex];
+          final sourceRef = splits == null
+              ? baseRef
+              : '$baseRef:split:$splitIndex';
+          await database
+              .into(database.transactions)
+              .insert(
+                TransactionsCompanion.insert(
+                  id: uuid.v4(),
+                  note: row.vendorRaw,
+                  date: row.date.millisecondsSinceEpoch,
+                  vendorId: vendor.id,
+                  categoryId: allocation.categoryId,
+                  amountMinor: allocation.amountMinor,
+                  sourceRef: Value(sourceRef),
+                  isManual: false,
+                  updatedAt: row.date.millisecondsSinceEpoch,
+                ),
+              );
+          importedCount++;
+        }
+      }
+    });
 
     return ImportResult(
       reconciliation: reconciliation,
       importedCount: importedCount,
       duplicateCount: duplicateCount,
       skippedCreditCount: skippedCreditCount,
+      ignoredTransactionCount: ignoredTransactionCount,
       parseErrors: execution.errors,
       suggestions: suggestions,
     );

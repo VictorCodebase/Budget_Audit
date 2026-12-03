@@ -4,7 +4,9 @@
   "groups": [
     {"id": "needs", "name": "Needs", "color": "#D97A67"},
     {"id": "wants", "name": "Wants", "color": "#5687A5"},
-    {"id": "savings", "name": "Savings", "color": "#53A69A"}
+    {"id": "savings", "name": "Savings", "color": "#53A69A"},
+    {"id": "other", "name": "Not in the budget", "color": "#8A78A8"},
+    {"id": "charges", "name": "Transaction charges", "color": "#D27B9A"}
   ],
   "categories": [
     {"id": "housing", "name": "Housing", "group_id": "needs", "is_saving": false, "color": "#D97A67"},
@@ -13,7 +15,10 @@
     {"id": "health", "name": "Health", "group_id": "needs", "is_saving": false, "color": "#8A78A8"},
     {"id": "personal", "name": "Personal care", "group_id": "wants", "is_saving": false, "color": "#D27B9A"},
     {"id": "leisure", "name": "Leisure", "group_id": "wants", "is_saving": false, "color": "#78A66A"},
-    {"id": "emergency", "name": "Emergency fund", "group_id": "savings", "is_saving": true, "color": "#53A69A"}
+    {"id": "emergency", "name": "Emergency fund", "group_id": "savings", "is_saving": true, "color": "#53A69A"},
+    {"id": "other", "name": "Other", "group_id": "other", "is_saving": false, "color": "#8A78A8"},
+    {"id": "mpesa_charges", "name": "M-PESA charges", "group_id": "charges", "is_saving": false, "color": "#D27B9A"},
+    {"id": "equity_charges", "name": "Equity transfer charges", "group_id": "charges", "is_saving": false, "color": "#D27B9A"}
   ],
   "budget_shapes": [
     {"id": "blank", "name": "Blank", "group_shares": {}},

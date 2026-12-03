@@ -175,28 +175,28 @@ class V2Theme {
     );
     final textTheme = baseTextTheme.copyWith(
       displayLarge: baseTextTheme.displayLarge?.copyWith(
-        fontFamily: 'Nunito',
+        fontFamily: 'Inter',
         fontWeight: FontWeight.w800,
       ),
       displayMedium: baseTextTheme.displayMedium?.copyWith(
-        fontFamily: 'Nunito',
+        fontFamily: 'Inter',
         fontWeight: FontWeight.w800,
       ),
       displaySmall: baseTextTheme.displaySmall?.copyWith(
-        fontFamily: 'Nunito',
+        fontFamily: 'Inter',
         fontWeight: FontWeight.w800,
       ),
       headlineLarge: baseTextTheme.headlineLarge?.copyWith(
-        fontFamily: 'Nunito',
-        fontWeight: FontWeight.w700,
+        fontFamily: 'Inter',
+        fontWeight: FontWeight.w800,
       ),
       headlineMedium: baseTextTheme.headlineMedium?.copyWith(
-        fontFamily: 'Nunito',
-        fontWeight: FontWeight.w700,
+        fontFamily: 'Inter',
+        fontWeight: FontWeight.w800,
       ),
       headlineSmall: baseTextTheme.headlineSmall?.copyWith(
-        fontFamily: 'Nunito',
-        fontWeight: FontWeight.w700,
+        fontFamily: 'Inter',
+        fontWeight: FontWeight.w800,
       ),
     );
     return ThemeData(
@@ -268,24 +268,48 @@ class V2Theme {
         filled: true,
         fillColor: palette.surfaceLow,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide(color: palette.surfaceHigh),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide(color: palette.surfaceHigh),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-          borderSide: BorderSide(color: palette.brand, width: 1.5),
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: palette.brand, width: 2),
+        ),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 14,
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: palette.brand,
+          foregroundColor: palette.surface,
+          minimumSize: const Size(48, 48),
+          textStyle: const TextStyle(
+            fontFamily: 'Inter',
+            fontWeight: FontWeight.w700,
+          ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
         ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: palette.brand,
           foregroundColor: palette.surface,
-          minimumSize: const Size(44, 44),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          minimumSize: const Size(48, 48),
+          textStyle: const TextStyle(
+            fontFamily: 'Inter',
+            fontWeight: FontWeight.w700,
+          ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
         ),
       ),
     );
