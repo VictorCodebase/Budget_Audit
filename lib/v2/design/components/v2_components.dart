@@ -125,6 +125,7 @@ class V2StatTile extends StatelessWidget {
   const V2StatTile({
     required this.label,
     required this.value,
+    this.height,
     this.supportingText,
     this.progress,
     super.key,
@@ -132,52 +133,56 @@ class V2StatTile extends StatelessWidget {
 
   final String label;
   final String value;
+  final double? height;
   final String? supportingText;
   final double? progress;
 
   @override
   Widget build(BuildContext context) {
     final palette = V2Palette.of(context);
-    return V2SectionCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: Theme.of(
-              context,
-            ).textTheme.labelMedium?.copyWith(color: palette.textMuted),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            value,
-            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.w700,
-              fontFeatures: const [FontFeature.tabularFigures()],
-            ),
-          ),
-          if (progress != null) ...[
-            const SizedBox(height: 10),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: LinearProgressIndicator(
-                value: progress!.clamp(0, 1).toDouble(),
-                minHeight: 5,
-                backgroundColor: palette.surfaceHigh,
-                color: palette.brand,
-              ),
-            ),
-          ],
-          if (supportingText != null) ...[
-            const SizedBox(height: 4),
+    return SizedBox(
+      height: height,
+      child: V2SectionCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
             Text(
-              supportingText!,
+              label,
               style: Theme.of(
                 context,
-              ).textTheme.bodySmall?.copyWith(color: palette.textMuted),
+              ).textTheme.labelMedium?.copyWith(color: palette.textMuted),
             ),
+            const SizedBox(height: 8),
+            Text(
+              value,
+              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                fontWeight: FontWeight.w700,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+            if (progress != null) ...[
+              const SizedBox(height: 10),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: LinearProgressIndicator(
+                  value: progress!.clamp(0, 1).toDouble(),
+                  minHeight: 5,
+                  backgroundColor: palette.surfaceHigh,
+                  color: palette.brand,
+                ),
+              ),
+            ],
+            if (supportingText != null) ...[
+              const SizedBox(height: 4),
+              Text(
+                supportingText!,
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(color: palette.textMuted),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
@@ -600,6 +605,7 @@ class V2PageFrame extends StatelessWidget {
     required this.title,
     required this.child,
     this.action,
+    this.header,
     this.maxWidth = 1200,
     super.key,
   });
@@ -607,6 +613,7 @@ class V2PageFrame extends StatelessWidget {
   final String title;
   final Widget child;
   final Widget? action;
+  final Widget? header;
   final double maxWidth;
 
   @override
@@ -624,21 +631,22 @@ class V2PageFrame extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        title,
-                        style: Theme.of(context).textTheme.headlineLarge,
-                      ),
+                header ??
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            title,
+                            style: Theme.of(context).textTheme.headlineLarge,
+                          ),
+                        ),
+                        if (action != null) action!,
+                      ],
                     ),
-                    if (action != null) action!,
-                  ],
-                ),
                 const SizedBox(height: 24),
                 Expanded(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(color: palette.background),
+                  child: Material(
+                    color: palette.background,
                     child: child,
                   ),
                 ),

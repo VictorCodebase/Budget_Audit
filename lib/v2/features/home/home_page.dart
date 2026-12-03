@@ -39,26 +39,52 @@ class _V2HomePageState extends State<V2HomePage> {
         _month.year == today.year && _month.month == today.month;
     return V2PageFrame(
       title: v2MonthName(_month),
-      action: Wrap(
-        spacing: 4,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          IconButton(
+      header: LayoutBuilder(
+        builder: (context, constraints) {
+          final monthLabel = Text(
+            v2MonthName(_month),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.headlineLarge,
+          );
+          final previousMonthButton = IconButton(
             tooltip: 'Previous month',
+            visualDensity: VisualDensity.compact,
             onPressed: () => _changeMonth(-1),
             icon: const Icon(Icons.chevron_left),
-          ),
-          IconButton(
+          );
+          final nextMonthButton = IconButton(
             tooltip: 'Next month',
+            visualDensity: VisualDensity.compact,
             onPressed: isCurrentMonth ? null : () => _changeMonth(1),
             icon: const Icon(Icons.chevron_right),
-          ),
-          FilledButton.icon(
+          );
+          final narrow = constraints.maxWidth < 640;
+          final dateSelector = Row(
+            mainAxisSize: narrow ? MainAxisSize.max : MainAxisSize.min,
+            children: [
+              if (narrow) Expanded(child: monthLabel) else monthLabel,
+              previousMonthButton,
+              nextMonthButton,
+            ],
+          );
+          final addStatement = FilledButton.icon(
             onPressed: () => context.go('/import'),
-            icon: const Icon(Icons.file_upload_outlined),
+            icon: const Icon(Icons.add),
             label: const Text('Add statement'),
-          ),
-        ],
+          );
+          if (narrow) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                dateSelector,
+                const SizedBox(height: 8),
+                Align(alignment: Alignment.centerRight, child: addStatement),
+              ],
+            );
+          }
+          return Row(children: [dateSelector, const Spacer(), addStatement]);
+        },
       ),
       child: V2SnapshotView(
         key: ValueKey('${_month.year}-${_month.month}'),
@@ -107,7 +133,7 @@ class _FirstRunHome extends StatelessWidget {
                 const SizedBox(height: 20),
                 FilledButton.icon(
                   onPressed: () => context.go('/import'),
-                  icon: const Icon(Icons.file_upload_outlined),
+                  icon: const Icon(Icons.add),
                   label: const Text('Add your first statement'),
                 ),
                 TextButton(
@@ -194,6 +220,7 @@ class _HomeContent extends StatelessWidget {
                       label: 'Spent',
                       value: report.spentMinor,
                       currencyCode: snapshot.currencyCode,
+                      height: 188,
                       supportingText:
                           'of ${formatV2Money(report.budgetMinor, snapshot.currencyCode)} budget',
                       progress: report.budgetMinor <= 0
@@ -208,6 +235,7 @@ class _HomeContent extends StatelessWidget {
                             label: 'Set aside',
                             value: report.setAsideMinor,
                             currencyCode: snapshot.currencyCode,
+                            height: 188,
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -216,6 +244,7 @@ class _HomeContent extends StatelessWidget {
                             label: 'Left to spend',
                             value: report.remainingMinor,
                             currencyCode: snapshot.currencyCode,
+                            height: 188,
                             supportingText: '$daysLeft days left',
                           ),
                         ),
@@ -231,6 +260,7 @@ class _HomeContent extends StatelessWidget {
                       label: 'Spent',
                       value: report.spentMinor,
                       currencyCode: snapshot.currencyCode,
+                      height: 188,
                       supportingText:
                           'of ${formatV2Money(report.budgetMinor, snapshot.currencyCode)} budget',
                       progress: report.budgetMinor <= 0
@@ -244,6 +274,7 @@ class _HomeContent extends StatelessWidget {
                       label: 'Set aside',
                       value: report.setAsideMinor,
                       currencyCode: snapshot.currencyCode,
+                      height: 188,
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -252,6 +283,7 @@ class _HomeContent extends StatelessWidget {
                       label: 'Left to spend',
                       value: report.remainingMinor,
                       currencyCode: snapshot.currencyCode,
+                      height: 188,
                       supportingText: '$daysLeft days left',
                     ),
                   ),
@@ -305,32 +337,37 @@ class _HomeContent extends StatelessWidget {
           ],
           v2SectionTitle(context, "Where it's going"),
           V2SectionCard(
-            child: topCategories.isEmpty
-                ? const Text('No spending categories yet.')
-                : Column(
-                    children: [
-                      for (final category in topCategories)
-                        V2CategoryBar(
-                          name: category.category.name,
-                          spentMinor: category.spentMinor,
-                          budgetMinor: category.budgetMinor,
-                          currencyCode: snapshot.currencyCode,
-                          onTap: () => context.go(
-                            _transactionTarget(
-                              category.category.id,
-                              snapshot.report.start,
-                            ),
-                          ),
-                        ),
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: TextButton(
-                          onPressed: () => context.go('/analysis'),
-                          child: const Text('See everything in Analysis'),
+            child: Column(
+              children: [
+                if (topCategories.isEmpty)
+                  const Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text('No spending categories yet.'),
+                  )
+                else
+                  for (final category in topCategories)
+                    V2CategoryBar(
+                      name: category.category.name,
+                      spentMinor: category.spentMinor,
+                      budgetMinor: category.budgetMinor,
+                      currencyCode: snapshot.currencyCode,
+                      onTap: () => context.go(
+                        _transactionTarget(
+                          category.category.id,
+                          snapshot.report.start,
                         ),
                       ),
-                    ],
+                    ),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton.icon(
+                    onPressed: () => context.go('/analysis'),
+                    icon: const Icon(Icons.query_stats),
+                    label: const Text('See full analysis'),
                   ),
+                ),
+              ],
+            ),
           ),
           if (unbudgeted > 0) ...[
             const SizedBox(height: 16),
@@ -375,12 +412,14 @@ class _HomeContent extends StatelessWidget {
     required String label,
     required int value,
     required String currencyCode,
+    required double height,
     String? supportingText,
     double? progress,
   }) {
     return V2StatTile(
       label: label,
       value: formatV2Money(value, currencyCode),
+      height: height,
       supportingText: supportingText,
       progress: progress,
     );
