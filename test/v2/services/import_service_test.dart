@@ -101,6 +101,42 @@ void main() {
     expect((await database.select(database.transactions).get()).length, 1);
   });
 
+  test('imports already interpreted rows without reopening the statement', () async {
+    final rule = BankRule.fromJson(const {
+      'institution': 'Test',
+      'rule_version': 1,
+      'engine_min': 1,
+      'extractor': 'csv',
+      'detect': <String, dynamic>{},
+      'layout': <String, dynamic>{},
+      'direction': 'signed',
+      'fields': <String, String>{},
+      'keep_rows': <dynamic>[],
+      'skip_rows_containing': <String>[],
+      'vendor': <Map<String, dynamic>>[],
+    });
+    final result = await service.importExecution(
+      execution: RuleExecutionResult(
+        rows: [
+          ParsedRow(
+            ref: 'reviewed-1',
+            date: DateTime.utc(2026, 1, 10),
+            vendorRaw: 'Cafe',
+            amountMinor: 1250,
+            direction: TransactionDirection.debit,
+          ),
+        ],
+        errors: const [],
+      ),
+      rule: rule,
+      transactionCategoryIds: const {0: 'food'},
+      reconciliationLevel: ReconciliationLevel.none,
+    );
+
+    expect(result.importedCount, 1);
+    expect((await database.select(database.transactions).get()).single.sourceRef, 'reviewed-1');
+  });
+
   test('uses vendor defaults and shows reconciliation status', () async {
     final rule = BankRule.fromJson(const {
       'institution': 'Test',

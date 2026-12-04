@@ -107,6 +107,16 @@ class _AnalysisContent extends StatelessWidget {
             const SizedBox(height: 24),
           ],
           v2SectionTitle(context, 'Where it went'),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Text(
+              'The strip shows each group’s share of spending. Category bars '
+              'compare spending with that category’s own budget.',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: V2Palette.of(context).textMuted,
+              ),
+            ),
+          ),
           _GroupBreakdown(
             grouped: grouped,
             groupsById: groupsById,
@@ -168,6 +178,8 @@ class _AnalysisContent extends StatelessWidget {
         queryParameters: {
           if (target.categoryId != null) 'category': target.categoryId!,
           if (target.vendorId != null) 'vendor': target.vendorId!,
+          if (target.kind == InsightTargetKind.unbudgetedTransactions)
+            'unbudgeted': 'true',
           'period': period,
         },
       ).toString(),

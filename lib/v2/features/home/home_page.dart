@@ -115,36 +115,66 @@ class _FirstRunHome extends StatelessWidget {
       child: Column(
         children: [
           V2SectionCard(
-            child: Column(
-              children: [
-                const V2MascotSlot(size: 96),
-                const SizedBox(height: 16),
-                Text(
-                  "Let's find out where your money goes",
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.headlineMedium,
-                ),
-                const SizedBox(height: 8),
-                const Text(
-                  "Add a bank or M-PESA statement and I'll read it right here "
-                  'on your device. Nothing leaves it.',
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 20),
-                FilledButton.icon(
-                  onPressed: () => context.go('/import'),
-                  icon: const Icon(Icons.add),
-                  label: const Text('Add your first statement'),
-                ),
-                TextButton(
-                  onPressed: () => context.go('/budget'),
-                  child: Text(
-                    hasBudget
-                        ? 'View my budget first'
-                        : 'Set up my budget first',
-                  ),
-                ),
-              ],
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final content = Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      "Let's find out where your money goes",
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.headlineMedium,
+                    ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      "Add a bank or M-PESA statement and I'll read it right "
+                      'here on your device. Nothing leaves it.',
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 20),
+                    FilledButton.icon(
+                      onPressed: () => context.go('/import'),
+                      icon: const Icon(Icons.add),
+                      label: const Text('Add your first statement'),
+                    ),
+                    TextButton(
+                      onPressed: () => context.go('/budget'),
+                      child: Text(
+                        hasBudget
+                            ? 'View my budget first'
+                            : 'Set up my budget first',
+                      ),
+                    ),
+                  ],
+                );
+                if (constraints.maxWidth < 560) {
+                  return Column(
+                    children: [
+                      content,
+                      const SizedBox(height: 8),
+                      const Align(
+                        alignment: Alignment.centerRight,
+                        child: SizedBox(
+                          width: 124,
+                          height: 220,
+                          child: V2Illustration(name: 'moving-in'),
+                        ),
+                      ),
+                    ],
+                  );
+                }
+                return Row(
+                  children: [
+                    Expanded(child: content),
+                    const SizedBox(width: 20),
+                    const SizedBox(
+                      width: 150,
+                      height: 260,
+                      child: V2Illustration(name: 'moving-in'),
+                    ),
+                  ],
+                );
+              },
             ),
           ),
           const SizedBox(height: 20),
@@ -336,6 +366,15 @@ class _HomeContent extends StatelessWidget {
             const SizedBox(height: 24),
           ],
           v2SectionTitle(context, "Where it's going"),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Text(
+              "Each bar compares spending with that category's own budget.",
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: V2Palette.of(context).textMuted,
+              ),
+            ),
+          ),
           V2SectionCard(
             child: Column(
               children: [
@@ -377,7 +416,8 @@ class _HomeContent extends StatelessWidget {
                   Expanded(
                     child: Text(
                       '${formatV2Money(unbudgeted, snapshot.currencyCode)} '
-                      'went to things outside your budget.',
+                      'was spent on categories without an active budget at '
+                      'the time.',
                     ),
                   ),
                   TextButton(
@@ -386,6 +426,7 @@ class _HomeContent extends StatelessWidget {
                         path: '/transactions',
                         queryParameters: {
                           'period': _periodKey(snapshot.report.start),
+                          'unbudgeted': 'true',
                         },
                       ).toString(),
                     ),
@@ -442,6 +483,8 @@ class _HomeContent extends StatelessWidget {
               if (target.categoryId != null) 'category': target.categoryId!,
               if (target.vendorId != null) 'vendor': target.vendorId!,
               'period': _periodKey(snapshot.report.start),
+              if (target.kind == InsightTargetKind.unbudgetedTransactions)
+                'unbudgeted': 'true',
             },
           ).toString(),
         );

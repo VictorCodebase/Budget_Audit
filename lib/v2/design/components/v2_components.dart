@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:ba_core/ba_core.dart';
 import 'package:flutter/material.dart';
 
@@ -243,51 +245,73 @@ class V2CategoryBar extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 8),
-            LayoutBuilder(
-              builder: (context, constraints) {
-                final fillWidth = constraints.maxWidth * fill;
-                return SizedBox(
-                  key: const ValueKey('category-bar-track'),
-                  height: 8,
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: palette.surfaceHigh,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                      ),
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: SizedBox(
-                          key: const ValueKey('category-bar-fill'),
-                          width: fillWidth,
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              color: status,
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                          ),
-                        ),
-                      ),
-                      if (ratio > 1)
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: SizedBox(
-                            width: 3,
-                            child: DecoratedBox(
-                              decoration: BoxDecoration(
-                                color: palette.text,
-                                borderRadius: BorderRadius.circular(8),
+            Tooltip(
+              message: budgetMinor > 0
+                  ? '$name: spent ${formatV2Money(spentMinor, currencyCode)} '
+                        'of ${formatV2Money(budgetMinor, currencyCode)} '
+                        '(${(ratio * 100).round()}% of this category budget).'
+                  : '$name: ${formatV2Money(spentMinor, currencyCode)} spent; '
+                        'no budget set.',
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (budgetMinor > 0)
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        final fillWidth = constraints.maxWidth * fill;
+                        return SizedBox(
+                          key: const ValueKey('category-bar-track'),
+                          height: 8,
+                          child: Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              DecoratedBox(
+                                decoration: BoxDecoration(
+                                  color: palette.surfaceHigh,
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
                               ),
-                            ),
+                              Align(
+                                alignment: Alignment.centerLeft,
+                                child: SizedBox(
+                                  key: const ValueKey('category-bar-fill'),
+                                  width: fillWidth,
+                                  child: DecoratedBox(
+                                    decoration: BoxDecoration(
+                                      color: status,
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              if (ratio > 1)
+                                Align(
+                                  alignment: Alignment.centerRight,
+                                  child: SizedBox(
+                                    width: 3,
+                                    child: DecoratedBox(
+                                      decoration: BoxDecoration(
+                                        color: palette.text,
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                            ],
                           ),
-                        ),
-                    ],
+                        );
+                      },
+                    ),
+                  Text(
+                    budgetMinor > 0
+                        ? '${(ratio * 100).round()}% of category budget'
+                        : 'No budget set',
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodySmall?.copyWith(color: palette.textMuted),
                   ),
-                );
-              },
+                ],
+              ),
             ),
             if (ratio > 1)
               Padding(
@@ -364,7 +388,7 @@ class V2EmptyState extends StatelessWidget {
     required this.message,
     this.actionLabel,
     this.onAction,
-    this.mascotSize = 56,
+    this.illustration = 'empty',
     super.key,
   });
 
@@ -372,31 +396,81 @@ class V2EmptyState extends StatelessWidget {
   final String message;
   final String? actionLabel;
   final VoidCallback? onAction;
-  final double mascotSize;
+  final String illustration;
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            V2MascotSlot(size: mascotSize),
-            const SizedBox(height: 16),
-            Text(title, style: Theme.of(context).textTheme.titleLarge),
-            const SizedBox(height: 8),
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Text(message, textAlign: TextAlign.center),
-            ),
-            if (actionLabel != null && onAction != null) ...[
-              const SizedBox(height: 16),
-              FilledButton(onPressed: onAction, child: Text(actionLabel!)),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final availableWidth = constraints.maxWidth.isFinite
+            ? constraints.maxWidth
+            : 560.0;
+        final desiredIllustrationWidth = (availableWidth * 0.43)
+            .clamp(0.0, 220.0)
+            .toDouble();
+        final desiredIllustrationHeight = desiredIllustrationWidth * 1.46;
+        final illustrationHeight = constraints.maxHeight.isFinite
+            ? math.min(desiredIllustrationHeight, constraints.maxHeight * 0.38)
+            : desiredIllustrationHeight;
+        final illustrationWidth = illustrationHeight / 1.46;
+        final desiredHeight = illustrationHeight + 200;
+        final minimumHeight = constraints.maxHeight.isFinite
+            ? math.min(desiredHeight, constraints.maxHeight)
+            : desiredHeight;
+        return ConstrainedBox(
+          constraints: BoxConstraints(minHeight: minimumHeight),
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Padding(
+                padding: EdgeInsets.fromLTRB(
+                  24,
+                  24,
+                  24,
+                  illustrationHeight + 12,
+                ),
+                child: Center(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          title,
+                          style: Theme.of(context).textTheme.titleLarge,
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 8),
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 420),
+                          child: Text(message, textAlign: TextAlign.center),
+                        ),
+                        if (actionLabel != null && onAction != null) ...[
+                          const SizedBox(height: 16),
+                          FilledButton(
+                            onPressed: onAction,
+                            child: Text(actionLabel!),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              Positioned(
+                left: -12,
+                bottom: -10,
+                width: illustrationWidth,
+                height: illustrationHeight,
+                child: IgnorePointer(
+                  child: ExcludeSemantics(
+                    child: V2Illustration(name: illustration),
+                  ),
+                ),
+              ),
             ],
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 }
@@ -414,6 +488,25 @@ class V2ErrorState extends StatelessWidget {
       message: message,
       actionLabel: 'Try again',
       onAction: onRetry,
+      illustration: 'error',
+    );
+  }
+}
+
+class V2Illustration extends StatelessWidget {
+  const V2Illustration({required this.name, super.key});
+
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    final mode = Theme.of(context).brightness == Brightness.dark
+        ? 'dark'
+        : 'light';
+    return Image.asset(
+      'assets/images/$name-$mode.png',
+      fit: BoxFit.contain,
+      alignment: Alignment.bottomCenter,
     );
   }
 }
@@ -645,10 +738,7 @@ class V2PageFrame extends StatelessWidget {
                     ),
                 const SizedBox(height: 24),
                 Expanded(
-                  child: Material(
-                    color: palette.background,
-                    child: child,
-                  ),
+                  child: Material(color: palette.background, child: child),
                 ),
               ],
             ),

@@ -82,7 +82,9 @@ class _BudgetContent extends StatelessWidget {
     };
     final groupsById = {for (final group in snapshot.groups) group.id: group};
     final categoryGroups = <String, List<Category>>{};
-    for (final category in categories) {
+    for (final category in categories.where(
+      (category) => amounts.containsKey(category.id),
+    )) {
       final groupId = category.groupId ?? '';
       categoryGroups.putIfAbsent(groupId, () => []).add(category);
     }
@@ -163,32 +165,38 @@ class _BudgetContent extends StatelessWidget {
         (sum, category) => sum + (amounts[category.id] ?? 0),
       );
       lines.add(
-        V2DisclosureCard(
-          title: group?.name ?? 'Ungrouped',
-          summary: formatV2Money(groupTotal, currencyCode),
-          initiallyExpanded: true,
-          child: Column(
-            children: [
-              for (final category in entry.value)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 6),
-                  child: Row(
-                    children: [
-                      Expanded(child: Text(category.name)),
-                      if (category.isSaving) ...[
-                        V2StatusChip(
-                          label: 'Set aside',
-                          color: palette.onTrack,
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: V2DisclosureCard(
+            title: group?.name ?? 'Ungrouped',
+            summary: formatV2Money(groupTotal, currencyCode),
+            initiallyExpanded: true,
+            child: Column(
+              children: [
+                for (final category in entry.value)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    child: Row(
+                      children: [
+                        Expanded(child: Text(category.name)),
+                        if (category.isSaving) ...[
+                          V2StatusChip(
+                            label: 'Set aside',
+                            color: palette.onTrack,
+                          ),
+                          const SizedBox(width: 12),
+                        ],
+                        Text(
+                          formatV2Money(
+                            amounts[category.id] ?? 0,
+                            currencyCode,
+                          ),
                         ),
-                        const SizedBox(width: 12),
                       ],
-                      Text(
-                        formatV2Money(amounts[category.id] ?? 0, currencyCode),
-                      ),
-                    ],
+                    ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
       );
@@ -360,6 +368,7 @@ class _BudgetEditorState extends State<_BudgetEditor> {
   DateTime _effectiveFrom = DateTime.now();
   String? _error;
   bool _saving = false;
+  final Set<String> _includedCategoryIds = {};
 
   List<Category> get _categories => widget.snapshot.categories
       .where((category) => category.archivedAt == null)
@@ -379,6 +388,16 @@ class _BudgetEditorState extends State<_BudgetEditor> {
       final amount = _currentAmounts[category.id] ?? 0;
       _amountControllers[category.id] = TextEditingController(
         text: (amount / 100).toStringAsFixed(amount % 100 == 0 ? 0 : 2),
+      );
+    }
+    if (widget.snapshot.activeBudget == null) {
+      _includedCategoryIds.addAll(_categories.map((category) => category.id));
+    } else {
+      _includedCategoryIds.addAll(
+        _currentAmounts.keys.where(
+          (categoryId) =>
+              _categories.any((category) => category.id == categoryId),
+        ),
       );
     }
     _totalController.text =
@@ -401,16 +420,30 @@ class _BudgetEditorState extends State<_BudgetEditor> {
     setState(() {
       _shape = shape;
       if (shape == 'blank') {
+        _includedCategoryIds
+          ..clear()
+          ..addAll(_categories.map((category) => category.id));
         for (final controller in _amountControllers.values) {
           controller.text = '0';
         }
       } else if (shape == 'copy') {
+        _includedCategoryIds
+          ..clear()
+          ..addAll(
+            _currentAmounts.keys.where(
+              (categoryId) =>
+                  _categories.any((category) => category.id == categoryId),
+            ),
+          );
         for (final category in _categories) {
           final amount = _currentAmounts[category.id] ?? 0;
           _amountControllers[category.id]!.text = (amount / 100)
               .toStringAsFixed(amount % 100 == 0 ? 0 : 2);
         }
       } else {
+        _includedCategoryIds
+          ..clear()
+          ..addAll(_categories.map((category) => category.id));
         _applyFiftyThirtyTwenty();
       }
     });
@@ -454,6 +487,7 @@ class _BudgetEditorState extends State<_BudgetEditor> {
   Future<void> _save() async {
     final amounts = <String, int>{};
     for (final category in _categories) {
+      if (!_includedCategoryIds.contains(category.id)) continue;
       final amount = parseMoneyInput(_amountControllers[category.id]!.text);
       if (amount == null) {
         setState(() => _error = 'Enter a valid amount for every category.');
@@ -461,8 +495,11 @@ class _BudgetEditorState extends State<_BudgetEditor> {
       }
       amounts[category.id] = amount;
     }
-    if (amounts.values.every((amount) => amount == 0)) {
-      setState(() => _error = 'Set at least one category amount above zero.');
+    if (amounts.isEmpty || amounts.values.every((amount) => amount == 0)) {
+      setState(
+        () => _error =
+            'Include at least one category and set an amount above zero.',
+      );
       return;
     }
     setState(() {
@@ -484,6 +521,8 @@ class _BudgetEditorState extends State<_BudgetEditor> {
       setState(
         () => _error = 'One of these categories is no longer available.',
       );
+    } on Exception {
+      setState(() => _error = 'The new budget version could not be saved.');
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -501,12 +540,14 @@ class _BudgetEditorState extends State<_BudgetEditor> {
     final groups = {
       for (final group in widget.snapshot.groups) group.id: group,
     };
-    final totalMinor = _amountControllers.values.fold<int>(0, (
-      sum,
-      controller,
-    ) {
-      return sum + (parseMoneyInput(controller.text) ?? 0);
-    });
+    final totalMinor = _categories.fold<int>(
+      0,
+      (sum, category) =>
+          sum +
+          (_includedCategoryIds.contains(category.id)
+              ? parseMoneyInput(_amountControllers[category.id]!.text) ?? 0
+              : 0),
+    );
     return SizedBox(
       width: 720,
       height: MediaQuery.sizeOf(context).height * 0.82,
@@ -576,36 +617,63 @@ class _BudgetEditorState extends State<_BudgetEditor> {
             child: ListView(
               children: [
                 for (final entry in categoryGroups.entries)
-                  V2DisclosureCard(
-                    title: groups[entry.key]?.name ?? 'Ungrouped',
-                    initiallyExpanded: true,
-                    child: Column(
-                      children: [
-                        for (final category in entry.value)
-                          Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 6),
-                            child: Row(
-                              children: [
-                                Expanded(child: Text(category.name)),
-                                SizedBox(
-                                  width: 150,
-                                  child: TextField(
-                                    controller: _amountControllers[category.id],
-                                    keyboardType:
-                                        const TextInputType.numberWithOptions(
-                                          decimal: true,
-                                        ),
-                                    decoration: InputDecoration(
-                                      labelText: widget.snapshot.currencyCode,
-                                      isDense: true,
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: V2DisclosureCard(
+                      title: groups[entry.key]?.name ?? 'Ungrouped',
+                      initiallyExpanded: true,
+                      child: Column(
+                        children: [
+                          for (final category in entry.value)
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 6),
+                              child: Row(
+                                children: [
+                                  Checkbox(
+                                    value: _includedCategoryIds.contains(
+                                      category.id,
                                     ),
-                                    onChanged: (_) => setState(() {}),
+                                    onChanged: _saving
+                                        ? null
+                                        : (included) => setState(() {
+                                            if (included == true) {
+                                              _includedCategoryIds.add(
+                                                category.id,
+                                              );
+                                            } else {
+                                              _includedCategoryIds.remove(
+                                                category.id,
+                                              );
+                                            }
+                                          }),
                                   ),
-                                ),
-                              ],
+                                  Expanded(child: Text(category.name)),
+                                  SizedBox(
+                                    width: 150,
+                                    child: TextField(
+                                      controller:
+                                          _amountControllers[category.id],
+                                      enabled:
+                                          !_saving &&
+                                          _includedCategoryIds.contains(
+                                            category.id,
+                                          ),
+                                      keyboardType:
+                                          const TextInputType.numberWithOptions(
+                                            decimal: true,
+                                          ),
+                                      decoration: InputDecoration(
+                                        labelText: widget.snapshot.currencyCode,
+                                        isDense: true,
+                                      ),
+                                      onChanged: (_) => setState(() {}),
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
-                          ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
               ],

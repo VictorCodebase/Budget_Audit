@@ -37,13 +37,10 @@ Future<void> main() async {
         ChangeNotifierProvider.value(value: appContext),
         // 2. Provide NavigationViewModel, injecting the AppContext instance
         ChangeNotifierProvider(
-          create: (context) => MenuViewModel(
-            Provider.of<AppContext>(context, listen: false),
-          ),
+          create: (context) =>
+              MenuViewModel(Provider.of<AppContext>(context, listen: false)),
         ),
-        ChangeNotifierProvider<HomeViewModel>.value(
-          value: sl<HomeViewModel>(),
-        ),
+        ChangeNotifierProvider<HomeViewModel>.value(value: sl<HomeViewModel>()),
         ChangeNotifierProvider.value(value: themeProvider),
       ],
       child: BudgetAudit(appContext: appContext),
@@ -62,14 +59,12 @@ class BudgetAudit extends StatelessWidget {
         return MaterialApp(
           title: 'BudgetAudit',
           theme: AppTheme.lightTheme,
-          darkTheme: AppTheme.darkTheme,
+          darkTheme: themeProvider.themeVariant.darkSlot,
           themeMode: themeProvider.themeMode,
           initialRoute: '/splash',
           onGenerateRoute: AppRouter.generateRoute,
           builder: (context, child) {
-            return GradientBackground(
-              child: child!,
-            );
+            return GradientBackground(child: child!);
           },
         );
       },

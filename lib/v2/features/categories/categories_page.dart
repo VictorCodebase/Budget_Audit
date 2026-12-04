@@ -52,6 +52,10 @@ class _CategoriesContent extends StatelessWidget {
         .where((category) => category.archivedAt != null)
         .toList();
     final groups = {for (final group in activeGroups) group.id: group};
+    final budgetAmounts = {
+      for (final line in snapshot.activeBudgetLines)
+        line.categoryId: line.amountMinor,
+    };
     final grouped = <String, List<Category>>{};
     for (final category in activeCategories) {
       grouped.putIfAbsent(category.groupId ?? '', () => []).add(category);
@@ -68,12 +72,30 @@ class _CategoriesContent extends StatelessWidget {
             children: [
               OutlinedButton.icon(
                 onPressed: () => _createGroup(context, reload),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(0, 48),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
                 icon: const Icon(Icons.create_new_folder_outlined),
                 label: const Text('New group'),
               ),
               FilledButton.icon(
-                onPressed: () =>
-                    _editCategory(context, reload, groups: activeGroups),
+                onPressed: () => _editCategory(
+                  context,
+                  reload,
+                  groups: activeGroups,
+                  activeBudget: snapshot.activeBudget,
+                  budgetAmountMinor: null,
+                  currencyCode: snapshot.currencyCode,
+                ),
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size(0, 48),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
                 icon: const Icon(Icons.add),
                 label: const Text('New category'),
               ),
@@ -120,6 +142,9 @@ class _CategoriesContent extends StatelessWidget {
                   context,
                   entry.value,
                   activeGroups,
+                  snapshot.activeBudget,
+                  budgetAmounts,
+                  snapshot.currencyCode,
                   reload,
                 ),
               ),
@@ -132,6 +157,9 @@ class _CategoriesContent extends StatelessWidget {
                   context,
                   entry.value,
                   activeGroups,
+                  snapshot.activeBudget,
+                  budgetAmounts,
+                  snapshot.currencyCode,
                   reload,
                 ),
               ),
@@ -143,8 +171,14 @@ class _CategoriesContent extends StatelessWidget {
               message:
                   'Categories help show where your spending goes and what you set aside.',
               actionLabel: 'New category',
-              onAction: () =>
-                  _editCategory(context, reload, groups: activeGroups),
+              onAction: () => _editCategory(
+                context,
+                reload,
+                groups: activeGroups,
+                activeBudget: snapshot.activeBudget,
+                budgetAmountMinor: null,
+                currencyCode: snapshot.currencyCode,
+              ),
             ),
           if (archived.isNotEmpty)
             V2DisclosureCard(
@@ -169,6 +203,9 @@ class _CategoriesContent extends StatelessWidget {
     BuildContext context,
     List<Category> categories,
     List<Group> groups,
+    Budget? activeBudget,
+    Map<String, int> budgetAmounts,
+    String currencyCode,
     VoidCallback reload,
   ) {
     return Column(
@@ -181,6 +218,9 @@ class _CategoriesContent extends StatelessWidget {
               reload,
               category: category,
               groups: groups,
+              activeBudget: activeBudget,
+              budgetAmountMinor: budgetAmounts[category.id],
+              currencyCode: currencyCode,
             ),
             onArchive: () => _archiveCategory(context, category, reload),
             onManualSaving: category.isSaving
@@ -283,11 +323,21 @@ class _CategoriesContent extends StatelessWidget {
     BuildContext context,
     VoidCallback reload, {
     required List<Group> groups,
+    required Budget? activeBudget,
+    required int? budgetAmountMinor,
+    required String currencyCode,
     Category? category,
   }) async {
     final saved = await V2ResponsiveModal.show<bool>(
       context,
-      child: _CategoryEditor(store: store, category: category, groups: groups),
+      child: _CategoryEditor(
+        store: store,
+        category: category,
+        groups: groups,
+        activeBudget: activeBudget,
+        budgetAmountMinor: budgetAmountMinor,
+        currencyCode: currencyCode,
+      ),
     );
     if (saved == true && context.mounted) reload();
   }
@@ -412,11 +462,17 @@ class _CategoryEditor extends StatefulWidget {
   const _CategoryEditor({
     required this.store,
     required this.groups,
+    required this.activeBudget,
+    required this.budgetAmountMinor,
+    required this.currencyCode,
     this.category,
   });
 
   final V2Store store;
   final List<Group> groups;
+  final Budget? activeBudget;
+  final int? budgetAmountMinor;
+  final String currencyCode;
   final Category? category;
 
   @override
@@ -427,6 +483,14 @@ class _CategoryEditorState extends State<_CategoryEditor> {
   late final TextEditingController _nameController = TextEditingController(
     text: widget.category?.name ?? '',
   );
+  late final TextEditingController _budgetAmountController =
+      TextEditingController(
+        text: widget.budgetAmountMinor == null
+            ? ''
+            : (widget.budgetAmountMinor! / 100).toStringAsFixed(
+                widget.budgetAmountMinor! % 100 == 0 ? 0 : 2,
+              ),
+      );
   late String? _groupId = widget.category?.groupId;
   late bool _isSaving = widget.category?.isSaving ?? false;
   late Color _color =
@@ -437,10 +501,21 @@ class _CategoryEditorState extends State<_CategoryEditor> {
   @override
   void dispose() {
     _nameController.dispose();
+    _budgetAmountController.dispose();
     super.dispose();
   }
 
   Future<void> _save() async {
+    final budgetText = _budgetAmountController.text.trim();
+    final budgetAmount = budgetText.isEmpty
+        ? null
+        : parseMoneyInput(budgetText);
+    if (widget.activeBudget != null &&
+        budgetText.isNotEmpty &&
+        budgetAmount == null) {
+      setState(() => _error = 'Enter a valid budget amount.');
+      return;
+    }
     setState(() {
       _saving = true;
       _error = null;
@@ -452,12 +527,18 @@ class _CategoryEditorState extends State<_CategoryEditor> {
         color: colorToHex(_color),
         groupId: _groupId,
         isSaving: _isSaving,
+        budgetId: widget.activeBudget?.id,
+        budgetAmountMinor: widget.activeBudget == null ? null : budgetAmount,
       );
       if (mounted) Navigator.pop(context, true);
     } on StateError catch (error) {
       setState(() => _error = error.message);
     } on ArgumentError {
       setState(() => _error = 'Enter a name for this category.');
+    } on Exception {
+      setState(
+        () => _error = 'The category or budget amount could not be saved.',
+      );
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -496,6 +577,19 @@ class _CategoryEditorState extends State<_CategoryEditor> {
           ],
           onChanged: (value) => setState(() => _groupId = value),
         ),
+        if (widget.activeBudget != null) ...[
+          const SizedBox(height: 12),
+          TextField(
+            controller: _budgetAmountController,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: InputDecoration(
+              labelText:
+                  '${widget.activeBudget!.name} amount (${widget.currencyCode})',
+              helperText:
+                  'Leave blank to remove this category from the budget.',
+            ),
+          ),
+        ],
         const SizedBox(height: 16),
         Text('Colour', style: Theme.of(context).textTheme.titleSmall),
         const SizedBox(height: 8),

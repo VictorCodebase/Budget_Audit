@@ -70,18 +70,14 @@ const String _setAsideKey = 'set-aside';
 
 class OnboardingViewModel extends ChangeNotifier {
   OnboardingViewModel({
-    required LedgerSetupPort ledger,
+    required this._ledger,
     BackupSetupPort? backup,
-    StatementReaderPort? statements,
+    this._statements,
     DateTime Function()? now,
-    Duration settleDelay = const Duration(milliseconds: 700),
-    Duration resendCooldown = const Duration(seconds: 60),
-  }) : _ledger = ledger,
-       _backup = backup,
-       _statements = statements,
-       _now = now ?? DateTime.now,
-       _settleDelay = settleDelay,
-       _resendCooldown = resendCooldown {
+    this._settleDelay = const Duration(milliseconds: 700),
+    this._resendCooldown = const Duration(seconds: 60),
+  }) : _backup = backup,
+       _now = now ?? DateTime.now {
     _buildCatalog();
   }
 

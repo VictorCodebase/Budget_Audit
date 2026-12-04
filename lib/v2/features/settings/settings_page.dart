@@ -1,6 +1,9 @@
 import 'package:ba_data/ba_data.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import '../../../core/theme/theme_provider.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../app/v2_format.dart';
 import '../../app/v2_store.dart';
 import '../../design/components/v2_components.dart';
@@ -38,6 +41,7 @@ class _SettingsContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final themeProvider = context.watch<ThemeProvider>();
     final archivedCategories = snapshot.categories
         .where((category) => category.archivedAt != null)
         .toList();
@@ -60,6 +64,53 @@ class _SettingsContent extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          V2SectionCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  'Appearance',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<AppThemeVariant>(
+                  key: ValueKey(themeProvider.themeVariant),
+                  initialValue: themeProvider.themeVariant,
+                  decoration: const InputDecoration(labelText: 'Theme'),
+                  items: [
+                    for (final variant in AppThemeVariant.values)
+                      DropdownMenuItem(
+                        value: variant,
+                        child: Text(switch (variant) {
+                          AppThemeVariant.light => 'Light',
+                          AppThemeVariant.dark => 'Dark',
+                          AppThemeVariant.charcoal => 'Charcoal',
+                        }),
+                      ),
+                  ],
+                  onChanged: (variant) async {
+                    if (variant == null) return;
+                    try {
+                      await themeProvider.setThemeVariant(variant);
+                    } on Exception catch (error, stackTrace) {
+                      _reportSettingsError(
+                        error,
+                        stackTrace,
+                        'save the appearance setting',
+                      );
+                      if (context.mounted) {
+                        _message(
+                          context,
+                          'The appearance setting could not be saved.',
+                        );
+                      }
+                    }
+                  },
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
           V2SectionCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -116,29 +167,14 @@ class _SettingsContent extends StatelessWidget {
                           vendor: vendor,
                           categories: activeCategories,
                           allCategories: snapshot.categories,
-                          onChanged: (categoryId) async {
-                            if (categoryId == null) return;
-                            try {
-                              await store.setVendorDefault(
-                                vendorId: vendor.vendorId,
-                                categoryId: categoryId,
-                              );
-                              if (!context.mounted) return;
-                              reload();
-                            } on StateError {
-                              if (context.mounted) {
-                                _message(
-                                  context,
-                                  'That category is no longer available.',
-                                );
-                              }
-                            }
-                          },
-                          onRemove: () async {
-                            await store.removeVendorDefault(vendor.vendorId);
-                            if (!context.mounted) return;
-                            reload();
-                          },
+                          onChanged: (categoryId) => _changeVendorCategory(
+                            context,
+                            vendor,
+                            categoryId,
+                            reload,
+                          ),
+                          onRemove: () =>
+                              _removeVendorDefault(context, vendor, reload),
                         ),
                     ],
                   ),
@@ -218,6 +254,74 @@ class _SettingsContent extends StatelessWidget {
       context,
     ).showSnackBar(SnackBar(content: Text(message)));
   }
+
+  Future<void> _changeVendorCategory(
+    BuildContext context,
+    VendorDefaultView vendor,
+    String? categoryId,
+    VoidCallback reload,
+  ) async {
+    if (categoryId == null) return;
+    try {
+      await store.setVendorDefault(
+        vendorId: vendor.vendorId,
+        categoryId: categoryId,
+      );
+      if (!context.mounted) return;
+      reload();
+    } on StateError {
+      if (context.mounted) {
+        _message(context, 'That category is no longer available.');
+      }
+    } on Exception catch (error, stackTrace) {
+      _reportSettingsError(error, stackTrace, 'update a vendor category');
+      if (context.mounted) {
+        _message(
+          context,
+          'The vendor category could not be updated. Try again.',
+        );
+      }
+    }
+  }
+
+  Future<void> _removeVendorDefault(
+    BuildContext context,
+    VendorDefaultView vendor,
+    VoidCallback reload,
+  ) async {
+    try {
+      await store.removeVendorDefault(vendor.vendorId);
+      if (!context.mounted) return;
+      reload();
+    } on StateError {
+      if (context.mounted) {
+        _message(context, 'That learned vendor is no longer available.');
+      }
+    } on Exception catch (error, stackTrace) {
+      _reportSettingsError(error, stackTrace, 'remove a vendor default');
+      if (context.mounted) {
+        _message(
+          context,
+          'The learned vendor could not be removed. Try again.',
+        );
+      }
+    }
+  }
+
+  void _reportSettingsError(
+    Exception error,
+    StackTrace stackTrace,
+    String operation,
+  ) {
+    FlutterError.reportError(
+      FlutterErrorDetails(
+        exception: error,
+        stack: stackTrace,
+        library: 'settings',
+        context: ErrorDescription('while trying to $operation'),
+      ),
+    );
+  }
 }
 
 class _VendorDefaultRow extends StatelessWidget {
@@ -237,23 +341,38 @@ class _VendorDefaultRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final savedCategory = allCategories
-        .where((category) => category.id == vendor.categoryId)
-        .firstOrNull;
-    final options = [
-      if (savedCategory != null && savedCategory.archivedAt != null)
-        savedCategory,
-      ...categories.where((category) => category.id != savedCategory?.id),
-    ];
+    final categoriesById = <String, Category>{};
+    for (final category in allCategories) {
+      categoriesById.putIfAbsent(category.id, () => category);
+    }
+    final savedCategory = categoriesById[vendor.categoryId];
+    final optionsById = <String, Category>{};
+    for (final category in categories) {
+      optionsById.putIfAbsent(category.id, () => category);
+    }
+    if (savedCategory != null && savedCategory.archivedAt != null) {
+      optionsById.putIfAbsent(savedCategory.id, () => savedCategory);
+    }
+    final options = optionsById.values.toList();
+    final savedCategoryIsUnavailable = !optionsById.containsKey(
+      vendor.categoryId,
+    );
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: LayoutBuilder(
         builder: (context, constraints) {
           final compact = constraints.maxWidth < 620;
           final dropdown = DropdownButtonFormField<String>(
+            key: ValueKey((vendor.vendorId, vendor.categoryId)),
             initialValue: vendor.categoryId,
             decoration: const InputDecoration(labelText: 'Usual category'),
             items: [
+              if (savedCategoryIsUnavailable)
+                DropdownMenuItem(
+                  value: vendor.categoryId,
+                  enabled: false,
+                  child: Text('${vendor.categoryName} (unavailable)'),
+                ),
               for (final category in options)
                 DropdownMenuItem(
                   value: category.id,

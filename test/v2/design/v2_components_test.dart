@@ -70,6 +70,92 @@ void main() {
     }
   }
 
+  for (final (themeName, isDark, suffix) in [
+    ('light', false, 'light'),
+    ('dark', true, 'dark'),
+  ]) {
+    testWidgets('state illustrations follow the $themeName theme', (
+      tester,
+    ) async {
+      tester.view
+        ..physicalSize = const Size(360, 640)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: isDark ? V2Theme.dark() : V2Theme.light(),
+          home: Scaffold(
+            body: ListView(
+              children: const [
+                SizedBox(
+                  height: 420,
+                  child: V2EmptyState(
+                    title: 'Nothing here yet',
+                    message: 'Your activity will appear here.',
+                  ),
+                ),
+                SizedBox(
+                  height: 420,
+                  child: V2ErrorState(message: 'Try again.', onRetry: _noop),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final assets = tester
+          .widgetList<Image>(find.byType(Image))
+          .map((image) => (image.image as AssetImage).assetName)
+          .toList();
+      expect(assets, contains('assets/images/empty-$suffix.png'));
+      expect(assets, contains('assets/images/error-$suffix.png'));
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('category bars explain budget progress and missing budgets', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: V2Theme.light(),
+        home: Scaffold(
+          body: ListView(
+            children: const [
+              V2CategoryBar(
+                name: 'Health',
+                spentMinor: 7500,
+                budgetMinor: 10000,
+                currencyCode: 'KES',
+              ),
+              V2CategoryBar(
+                name: 'Food',
+                spentMinor: 2500,
+                budgetMinor: 0,
+                currencyCode: 'KES',
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('75% of category budget'), findsOneWidget);
+    expect(find.text('No budget set'), findsOneWidget);
+    expect(
+      find.byTooltip(
+        'Health: spent KES 75 of KES 100 (75% of this category budget).',
+      ),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey('category-bar-track')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('disclosure card expands and collapses', (tester) async {
     final semantics = tester.ensureSemantics();
 
@@ -115,8 +201,8 @@ void main() {
               title: 'Add a statement',
               stepNumber: 1,
               stepCount: 1,
-              child: Text('Choose a file'),
               actions: [],
+              child: Text('Choose a file'),
             ),
           ),
         ),
@@ -155,6 +241,8 @@ void main() {
     });
   }
 }
+
+void _noop() {}
 
 double _contrastRatio(Color foreground, Color background) {
   final luminance = [

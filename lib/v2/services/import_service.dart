@@ -32,6 +32,24 @@ abstract class StatementImportAdapter {
 class BuiltInStatementImportAdapter implements StatementImportAdapter {
   const BuiltInStatementImportAdapter();
 
+  Future<StatementImportDocument> adaptAsync(
+    File file, {
+    String? password,
+    void Function(int completedPages, int totalPages)? onPdfProgress,
+  }) async {
+    final extension = file.path.split('.').last.toLowerCase();
+    if (extension == 'pdf') {
+      final words = await PdfPositionedWordAdapter().extractAsync(
+        file,
+        password: password,
+        onProgress: onPdfProgress,
+      );
+      return StatementImportDocument.positionedWords(words);
+    }
+    await Future<void>.delayed(Duration.zero);
+    return adapt(file, password: password);
+  }
+
   @override
   StatementImportDocument adapt(File file, {String? password}) {
     final extension = file.path.split('.').last.toLowerCase();
@@ -219,6 +237,34 @@ class ImportService {
     );
   }
 
+  Future<ImportResult> importExecution({
+    required RuleExecutionResult execution,
+    required BankRule rule,
+    String sourceName = 'document',
+    String? defaultCategoryId,
+    Map<String, String> vendorCategoryIds = const {},
+    Map<int, String> transactionCategoryIds = const {},
+    Set<int> ignoredTransactionIndexes = const {},
+    Map<int, List<ImportAllocationSplit>> transactionSplits = const {},
+    int? openingBalanceMinor,
+    int? endingBalanceMinor,
+    ReconciliationLevel reconciliationLevel = ReconciliationLevel.full,
+  }) {
+    return _importExecution(
+      execution: execution,
+      sourceName: sourceName,
+      rule: rule,
+      defaultCategoryId: defaultCategoryId,
+      vendorCategoryIds: vendorCategoryIds,
+      transactionCategoryIds: transactionCategoryIds,
+      ignoredTransactionIndexes: ignoredTransactionIndexes,
+      transactionSplits: transactionSplits,
+      openingBalanceMinor: openingBalanceMinor,
+      endingBalanceMinor: endingBalanceMinor,
+      reconciliationLevel: reconciliationLevel,
+    );
+  }
+
   RuleExecutionResult _execute(
     BankRule rule,
     StatementImportDocument document,
@@ -254,7 +300,34 @@ class ImportService {
     required int? endingBalanceMinor,
     required ReconciliationLevel reconciliationLevel,
   }) async {
-    final execution = _execute(rule, document);
+    return _importExecution(
+      execution: _execute(rule, document),
+      sourceName: sourceName,
+      rule: rule,
+      defaultCategoryId: defaultCategoryId,
+      vendorCategoryIds: vendorCategoryIds,
+      transactionCategoryIds: transactionCategoryIds,
+      ignoredTransactionIndexes: ignoredTransactionIndexes,
+      transactionSplits: transactionSplits,
+      openingBalanceMinor: openingBalanceMinor,
+      endingBalanceMinor: endingBalanceMinor,
+      reconciliationLevel: reconciliationLevel,
+    );
+  }
+
+  Future<ImportResult> _importExecution({
+    required RuleExecutionResult execution,
+    required String sourceName,
+    required BankRule rule,
+    required String? defaultCategoryId,
+    required Map<String, String> vendorCategoryIds,
+    required Map<int, String> transactionCategoryIds,
+    required Set<int> ignoredTransactionIndexes,
+    required Map<int, List<ImportAllocationSplit>> transactionSplits,
+    required int? openingBalanceMinor,
+    required int? endingBalanceMinor,
+    required ReconciliationLevel reconciliationLevel,
+  }) async {
     final reconciliation = reconciler.reconcile(
       execution.rows,
       openingBalanceMinor: openingBalanceMinor,

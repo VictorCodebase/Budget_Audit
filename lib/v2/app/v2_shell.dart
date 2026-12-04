@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../design/tokens/v2_theme.dart';
 
@@ -103,14 +104,32 @@ class _V2ShellState extends State<V2Shell> {
               ),
               child: Tooltip(
                 message: '(c) VictorCodebase',
-                child: Text(
-                  collapsed ? '(c)' : '(c) VictorCodebase',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: palette.textMuted,
-                    fontSize: 11,
+                child: InkWell(
+                  onTap: () async {
+                    final Uri url = Uri.parse(
+                      'https://victorcodebase-remote.vercel.app/',
+                    ); // 2. Set your URL
+                    if (!await launchUrl(
+                      url,
+                      mode: LaunchMode.externalApplication,
+                    )) {
+                      // Optional: Handle error if the URL fails to open
+                      debugPrint('Could not launch $url');
+                    }
+                  },
+                  // Optional: removes the default gray hover/splash box if you only want clean text
+                  hoverColor: Colors.transparent,
+                  splashColor: Colors.transparent,
+                  highlightColor: Colors.transparent,
+                  child: Text(
+                    collapsed ? '(c)' : '(c) VictorCodebase',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: palette.textMuted,
+                      fontSize: 11,
+                    ),
                   ),
                 ),
               ),

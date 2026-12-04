@@ -75,6 +75,25 @@ class V2Palette extends ThemeExtension<V2Palette> {
     focus: Color(0xFF8AD8FF),
   );
 
+  static const charcoal = V2Palette(
+    brand: Color(0xFFD4C2C7),
+    brandSoft: Color(0xFFC2CED4),
+    sky: Color(0xFF8EA6CC),
+    skyInk: Color(0xFFB8C9E5),
+    background: Color(0xFF1D1C1E),
+    surface: Color(0xFF272528),
+    surfaceLow: Color(0xFF373437),
+    surfaceHigh: Color(0xFF3F3D41),
+    text: Color(0xFFFFFFFF),
+    textMuted: Color(0xFFD3D1D4),
+    outline: Color(0xFF4E4C4F),
+    onTrack: Color(0xFF8ECCB8),
+    close: Color(0xFFCCB68E),
+    over: Color(0xFFCC8E8E),
+    neutralBar: Color(0xFF858386),
+    focus: Color(0xFFD4C2C7),
+  );
+
   static const categorySwatches = <Color>[
     Color(0xFFFF8FB1),
     Color(0xFF7DD3FC),
@@ -161,6 +180,8 @@ class V2Theme {
 
   static ThemeData dark() => _build(Brightness.dark, V2Palette.dark);
 
+  static ThemeData charcoal() => _build(Brightness.dark, V2Palette.charcoal);
+
   static ThemeData _build(Brightness brightness, V2Palette palette) {
     final scheme = ColorScheme.fromSeed(
       seedColor: palette.brand,
@@ -168,11 +189,15 @@ class V2Theme {
       surface: palette.surface,
       error: palette.over,
     );
-    final baseTextTheme = Typography.material2021().black.apply(
-      bodyColor: palette.text,
-      displayColor: palette.text,
-      fontFamily: 'Inter',
-    );
+    final baseTextTheme =
+        (brightness == Brightness.dark
+                ? Typography.material2021().white
+                : Typography.material2021().black)
+            .apply(
+              bodyColor: palette.text,
+              displayColor: palette.text,
+              fontFamily: 'Inter',
+            );
     final textTheme = baseTextTheme.copyWith(
       displayLarge: baseTextTheme.displayLarge?.copyWith(
         fontFamily: 'Inter',

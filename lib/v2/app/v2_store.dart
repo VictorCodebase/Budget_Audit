@@ -14,6 +14,8 @@ import 'v1_cutover.dart';
 import 'v2_format.dart';
 
 class V2Store {
+  static const _importReviewDraftKey = 'import_review_draft';
+
   V2Store(this.database, {required this.insightTemplates, Uuid? uuid})
     : uuid = uuid ?? const Uuid(),
       setup = SetupService(database);
@@ -41,6 +43,27 @@ class V2Store {
   }
 
   Future<void> close() => database.close();
+
+  Future<String?> loadImportReviewDraft() async {
+    final row = await (database.select(
+      database.meta,
+    )..where((item) => item.key.equals(_importReviewDraftKey))).getSingleOrNull();
+    return row?.value;
+  }
+
+  Future<void> saveImportReviewDraft(String value) async {
+    await database
+        .into(database.meta)
+        .insertOnConflictUpdate(
+          MetaCompanion.insert(key: _importReviewDraftKey, value: value),
+        );
+  }
+
+  Future<void> clearImportReviewDraft() async {
+    await (database.delete(
+      database.meta,
+    )..where((item) => item.key.equals(_importReviewDraftKey))).go();
+  }
 
   Future<String> currencyCode() async {
     final row = await (database.select(
@@ -127,50 +150,91 @@ class V2Store {
         .write(GroupsCompanion(archivedAt: Value(now), updatedAt: Value(now)));
   }
 
-  Future<void> saveCategory({
+  Future<String> saveCategory({
     String? id,
     required String name,
     required String color,
     String? groupId,
     required bool isSaving,
+    String? budgetId,
+    int? budgetAmountMinor,
   }) async {
     final cleanName = name.trim();
     if (cleanName.isEmpty) throw ArgumentError.value(name, 'name');
-    final existing = await categories();
-    if (existing.any(
-      (category) =>
-          category.id != id &&
-          category.name.toLowerCase() == cleanName.toLowerCase(),
-    )) {
-      throw StateError('A category with that name already exists');
+    if (budgetAmountMinor != null && budgetAmountMinor < 0) {
+      throw ArgumentError.value(budgetAmountMinor, 'budgetAmountMinor');
     }
     final now = DateTime.now().toUtc().millisecondsSinceEpoch;
-    if (id == null) {
-      await database
-          .into(database.categories)
-          .insert(
-            CategoriesCompanion.insert(
-              id: uuid.v4(),
-              groupId: Value(groupId),
-              name: cleanName,
-              isSaving: isSaving,
-              color: color,
-              updatedAt: now,
-            ),
-          );
-    } else {
-      await (database.update(
-        database.categories,
-      )..where((row) => row.id.equals(id))).write(
-        CategoriesCompanion(
-          groupId: Value(groupId),
-          name: Value(cleanName),
-          isSaving: Value(isSaving),
-          color: Value(color),
-          updatedAt: Value(now),
-        ),
-      );
-    }
+    final categoryId = id ?? uuid.v4();
+    await database.transaction(() async {
+      final existing = await categories();
+      if (existing.any(
+        (category) =>
+            category.id != id &&
+            category.name.toLowerCase() == cleanName.toLowerCase(),
+      )) {
+        throw StateError('A category with that name already exists');
+      }
+
+      if (id == null) {
+        await database
+            .into(database.categories)
+            .insert(
+              CategoriesCompanion.insert(
+                id: categoryId,
+                groupId: Value(groupId),
+                name: cleanName,
+                isSaving: isSaving,
+                color: color,
+                updatedAt: now,
+              ),
+            );
+      } else {
+        await (database.update(
+          database.categories,
+        )..where((row) => row.id.equals(id))).write(
+          CategoriesCompanion(
+            groupId: Value(groupId),
+            name: Value(cleanName),
+            isSaving: Value(isSaving),
+            color: Value(color),
+            updatedAt: Value(now),
+          ),
+        );
+      }
+
+      if (budgetId != null) {
+        final budgets = await this.budgets(includeArchived: false);
+        final latest = budgets
+            .where(
+              (budget) =>
+                  budget.effectiveFrom <=
+                  v2MonthEnd(DateTime.now()).millisecondsSinceEpoch,
+            )
+            .firstOrNull;
+        if (latest?.id != budgetId) {
+          throw StateError('The current budget is no longer available');
+        }
+
+        if (budgetAmountMinor == null) {
+          await (database.delete(database.budgetLines)
+                ..where((line) => line.budgetId.equals(budgetId))
+                ..where((line) => line.categoryId.equals(categoryId)))
+              .go();
+        } else {
+          await database
+              .into(database.budgetLines)
+              .insertOnConflictUpdate(
+                BudgetLinesCompanion.insert(
+                  budgetId: budgetId,
+                  categoryId: categoryId,
+                  amountMinor: budgetAmountMinor,
+                ),
+              );
+        }
+      }
+    });
+    return categoryId;
   }
 
   Future<void> archiveCategory(String id) async {

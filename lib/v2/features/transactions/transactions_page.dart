@@ -14,6 +14,7 @@ class V2TransactionsPage extends StatefulWidget {
     this.categoryId,
     this.vendorId,
     this.period,
+    this.unbudgetedOnly = false,
     super.key,
   });
 
@@ -21,6 +22,7 @@ class V2TransactionsPage extends StatefulWidget {
   final String? categoryId;
   final String? vendorId;
   final String? period;
+  final bool unbudgetedOnly;
 
   @override
   State<V2TransactionsPage> createState() => _V2TransactionsPageState();
@@ -32,18 +34,89 @@ class _V2TransactionsPageState extends State<V2TransactionsPage> {
   late String? _period = widget.period ?? _periodKey(DateTime.now());
   late Future<_TransactionData> _data = _load();
 
+  @override
+  void didUpdateWidget(covariant V2TransactionsPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.categoryId != widget.categoryId ||
+        oldWidget.vendorId != widget.vendorId ||
+        oldWidget.period != widget.period ||
+        oldWidget.unbudgetedOnly != widget.unbudgetedOnly) {
+      _categoryId = widget.categoryId;
+      _vendorId = widget.vendorId;
+      _period = widget.period ?? _periodKey(DateTime.now());
+      _data = _load();
+    }
+  }
+
   Future<_TransactionData> _load() async {
     final period = _parsePeriod(_period);
     final start = DateTime.utc(period.year, period.month);
-    final end = DateTime.utc(period.year, period.month + 1)
-        .subtract(const Duration(days: 1));
+    final end = DateTime.utc(
+      period.year,
+      period.month + 1,
+    ).subtract(const Duration(days: 1));
     final categories = await widget.store.categories(includeArchived: true);
-    final transactions = await widget.store.transactions(start: start, end: end);
+    final transactions = await widget.store.transactions(
+      start: start,
+      end: end,
+    );
+    final selectedCategoryId =
+        categories.any((category) => category.id == _categoryId)
+        ? _categoryId
+        : null;
+    final selectedVendorId =
+        transactions.any((transaction) => transaction.vendorId == _vendorId)
+        ? _vendorId
+        : null;
+    final budgets = <BudgetVersion>[];
+    if (widget.unbudgetedOnly) {
+      for (final budget in await widget.store.budgets()) {
+        final lines = await widget.store.budgetLines(budget.id);
+        budgets.add(
+          BudgetVersion(
+            id: budget.id,
+            effectiveFrom: DateTime.fromMillisecondsSinceEpoch(
+              budget.effectiveFrom,
+              isUtc: true,
+            ),
+            archived: budget.archivedAt != null,
+            lines: [
+              for (final line in lines)
+                ReportBudgetLine(
+                  categoryId: line.categoryId,
+                  amountMinor: line.amountMinor,
+                ),
+            ],
+          ),
+        );
+      }
+    }
+    final categoriesById = {
+      for (final category in categories) category.id: category,
+    };
     final filtered = transactions.where((transaction) {
-      if (_categoryId != null && transaction.categoryId != _categoryId) {
+      if (selectedCategoryId != null &&
+          transaction.categoryId != selectedCategoryId) {
         return false;
       }
-      if (_vendorId != null && transaction.vendorId != _vendorId) return false;
+      if (selectedVendorId != null &&
+          transaction.vendorId != selectedVendorId) {
+        return false;
+      }
+      if (widget.unbudgetedOnly) {
+        final category = categoriesById[transaction.categoryId];
+        if (category == null || category.isSaving) return false;
+        final activeBudget = const BudgetResolver().resolve(
+          date: transaction.date,
+          budgets: budgets,
+        );
+        final hasBudget =
+            activeBudget?.lines.any(
+              (line) => line.categoryId == category.id && line.amountMinor > 0,
+            ) ??
+            false;
+        if (hasBudget) return false;
+      }
       return true;
     }).toList();
     return _TransactionData(
@@ -51,6 +124,8 @@ class _V2TransactionsPageState extends State<V2TransactionsPage> {
       transactions: filtered,
       allTransactions: transactions,
       currencyCode: await widget.store.currencyCode(),
+      categoryId: selectedCategoryId,
+      vendorId: selectedVendorId,
     );
   }
 
@@ -104,8 +179,8 @@ class _V2TransactionsPageState extends State<V2TransactionsPage> {
           }
           return _TransactionList(
             data: result.requireData,
-            categoryId: _categoryId,
-            vendorId: _vendorId,
+            categoryId: result.requireData.categoryId,
+            vendorId: result.requireData.vendorId,
             period: _period!,
             onCategoryChanged: (value) => _setFilter(categoryId: value),
             onVendorChanged: (value) => _setFilter(vendorId: value),
@@ -121,7 +196,9 @@ class _V2TransactionsPageState extends State<V2TransactionsPage> {
                 if (!context.mounted) return;
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
-                    content: Text('That transaction or category is no longer available.'),
+                    content: Text(
+                      'That transaction or category is no longer available.',
+                    ),
                   ),
                 );
               }
@@ -139,12 +216,16 @@ class _TransactionData {
     required this.transactions,
     required this.allTransactions,
     required this.currencyCode,
+    required this.categoryId,
+    required this.vendorId,
   });
 
   final List<Category> categories;
   final List<ReportTransactionDetail> transactions;
   final List<ReportTransactionDetail> allTransactions;
   final String currencyCode;
+  final String? categoryId;
+  final String? vendorId;
 }
 
 class _TransactionList extends StatelessWidget {
@@ -169,7 +250,8 @@ class _TransactionList extends StatelessWidget {
   final Future<void> Function(
     ReportTransactionDetail transaction,
     String categoryId,
-  ) onRecategorize;
+  )
+  onRecategorize;
 
   @override
   Widget build(BuildContext context) {
@@ -196,13 +278,18 @@ class _TransactionList extends StatelessWidget {
               width: 180,
               child: DropdownButtonFormField<String>(
                 initialValue: period,
+                isExpanded: true,
                 decoration: const InputDecoration(labelText: 'Month'),
                 items: [
                   for (final month in months)
                     DropdownMenuItem(
                       value:
                           '${month.year}-${month.month.toString().padLeft(2, '0')}',
-                      child: Text(v2MonthName(month)),
+                      child: Text(
+                        v2MonthName(month),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                 ],
                 onChanged: onPeriodChanged,
@@ -212,9 +299,17 @@ class _TransactionList extends StatelessWidget {
               width: 220,
               child: DropdownButtonFormField<String?>(
                 initialValue: categoryId,
+                isExpanded: true,
                 decoration: const InputDecoration(labelText: 'Category'),
                 items: [
-                  const DropdownMenuItem<String?>(value: null, child: Text('All categories')),
+                  const DropdownMenuItem<String?>(
+                    value: null,
+                    child: Text(
+                      'All categories',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
                   for (final category in data.categories)
                     DropdownMenuItem<String?>(
                       value: category.id,
@@ -223,6 +318,8 @@ class _TransactionList extends StatelessWidget {
                         category.archivedAt == null
                             ? category.name
                             : '${category.name} (archived)',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                 ],
@@ -233,9 +330,17 @@ class _TransactionList extends StatelessWidget {
               width: 220,
               child: DropdownButtonFormField<String?>(
                 initialValue: vendorId,
+                isExpanded: true,
                 decoration: const InputDecoration(labelText: 'Vendor'),
                 items: [
-                  const DropdownMenuItem<String?>(value: null, child: Text('All vendors')),
+                  const DropdownMenuItem<String?>(
+                    value: null,
+                    child: Text(
+                      'All vendors',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
                   for (final entry in vendors.entries)
                     DropdownMenuItem<String?>(
                       value: entry.key,
@@ -299,7 +404,7 @@ class _TransactionTile extends StatelessWidget {
         .where((category) => category.id == transaction.categoryId)
         .firstOrNull;
     final choices = [
-      if (current != null && current.archivedAt != null) current,
+      if (current != null) current,
       ...categories.where((category) => category.id != current?.id),
     ];
     return V2SectionCard(
@@ -321,8 +426,8 @@ class _TransactionTile extends StatelessWidget {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: V2Palette.of(context).textMuted,
-                    ),
+                  color: V2Palette.of(context).textMuted,
+                ),
               ),
             ],
           );
@@ -341,9 +446,12 @@ class _TransactionTile extends StatelessWidget {
                     category.archivedAt == null
                         ? category.name
                         : '${category.name} (archived)',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
             ],
+            isExpanded: true,
             onChanged: onCategoryChanged,
           );
           if (compact) {

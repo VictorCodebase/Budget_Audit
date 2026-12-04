@@ -479,9 +479,9 @@ class _OnboardingFlowState extends State<_OnboardingFlow> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _OnboardingHero(
-            title: 'Build a budget that fits your life.',
+            title: 'Let\'s get you started with your first budget!',
             body: _text('welcome', 'body'),
-            mascot: widget.mascot,
+            mascot: widget.mascot ?? const V2Illustration(name: 'moving-in'),
           ),
           const SizedBox(height: 20),
           V2SectionCard(
@@ -514,60 +514,64 @@ class _OnboardingFlowState extends State<_OnboardingFlow> {
                 ),
                 const SizedBox(height: 16),
                 for (final entry in grouped.entries)
-                  V2DisclosureCard(
-                    title: groupsById[entry.key]?.name ?? 'Ungrouped',
-                    summary: '${entry.value.length} suggestions',
-                    initiallyExpanded: true,
-                    child: Column(
-                      children: [
-                        for (final category in entry.value)
-                          CheckboxListTile(
-                            contentPadding: EdgeInsets.zero,
-                            title: Text(category.name),
-                            subtitle: category.isSaving
-                                ? const Text('Set aside')
-                                : category.groupId == 'charges'
-                                ? const Text('Tracked, with no budget limit')
-                                : category.groupId == 'other'
-                                ? const Text('For spending outside your plan')
-                                : null,
-                            value: selectedIds.contains(category.id),
-                            controlAffinity: ListTileControlAffinity.leading,
-                            secondary: IconButton(
-                              tooltip: 'Edit category',
-                              onPressed: selectedIds.contains(category.id)
-                                  ? () => _editCategory(
-                                      _categories.firstWhere(
-                                        (item) => item.starterId == category.id,
-                                      ),
-                                    )
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: V2DisclosureCard(
+                      title: groupsById[entry.key]?.name ?? 'Ungrouped',
+                      summary: '${entry.value.length} suggestions',
+                      initiallyExpanded: true,
+                      child: Column(
+                        children: [
+                          for (final category in entry.value)
+                            CheckboxListTile(
+                              contentPadding: EdgeInsets.zero,
+                              title: Text(category.name),
+                              subtitle: category.isSaving
+                                  ? const Text('Set aside')
+                                  : category.groupId == 'charges'
+                                  ? const Text('Tracked, with no budget limit')
+                                  : category.groupId == 'other'
+                                  ? const Text('For spending outside your plan')
                                   : null,
-                              icon: const Icon(Icons.edit_outlined),
+                              value: selectedIds.contains(category.id),
+                              controlAffinity: ListTileControlAffinity.leading,
+                              secondary: IconButton(
+                                tooltip: 'Edit category',
+                                onPressed: selectedIds.contains(category.id)
+                                    ? () => _editCategory(
+                                        _categories.firstWhere(
+                                          (item) =>
+                                              item.starterId == category.id,
+                                        ),
+                                      )
+                                    : null,
+                                icon: const Icon(Icons.edit_outlined),
+                              ),
+                              onChanged: (selected) {
+                                setState(() {
+                                  if (selected == true) {
+                                    _categories.add(
+                                      SetupCategoryDraft(
+                                        starterId: category.id,
+                                        name: category.name,
+                                        groupId: category.groupId,
+                                        isSaving: category.isSaving,
+                                        color: category.color,
+                                      ),
+                                    );
+                                  } else {
+                                    _categories.removeWhere(
+                                      (item) => item.starterId == category.id,
+                                    );
+                                  }
+                                  _error = null;
+                                });
+                                _syncAmountControllers();
+                                unawaited(_saveDraft());
+                              },
                             ),
-                            onChanged: (selected) {
-                              setState(() {
-                                if (selected == true) {
-                                  _categories.add(
-                                    SetupCategoryDraft(
-                                      starterId: category.id,
-                                      name: category.name,
-                                      groupId: category.groupId,
-                                      isSaving: category.isSaving,
-                                      color: category.color,
-                                    ),
-                                  );
-                                } else {
-                                  _categories.removeWhere(
-                                    (item) => item.starterId == category.id,
-                                  );
-                                }
-                                _error = null;
-                              });
-                              _syncAmountControllers();
-                              unawaited(_saveDraft());
-                            },
-                          ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 for (final category in _categories.where(
@@ -838,7 +842,10 @@ class _OnboardingFlowState extends State<_OnboardingFlow> {
   }
 
   Widget _doneBody() {
-    return _CenteredStepContent(body: _text('done', 'body'), mascotSize: 72);
+    return _CenteredStepContent(
+      body: _text('done', 'body'),
+      illustration: 'privacy',
+    );
   }
 
   @override
@@ -909,24 +916,68 @@ class _OnboardingFlowState extends State<_OnboardingFlow> {
 }
 
 class _CenteredStepContent extends StatelessWidget {
-  const _CenteredStepContent({required this.body, this.mascotSize = 64});
+  const _CenteredStepContent({
+    required this.body,
+    this.mascotSize = 64,
+    this.illustration,
+  });
 
   final String body;
   final double mascotSize;
+  final String? illustration;
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
+    final content = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (illustration == null) ...[
+          V2MascotSlot(size: mascotSize),
+          const SizedBox(height: 20),
+        ],
+        Text(body, textAlign: TextAlign.center),
+      ],
+    );
+    if (illustration == null) {
+      return Center(child: SingleChildScrollView(child: content));
+    }
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final availableWidth = constraints.maxWidth.isFinite
+            ? constraints.maxWidth
+            : 560.0;
+        final desiredIllustrationWidth = (availableWidth * 0.62)
+            .clamp(0.0, 380.0)
+            .toDouble();
+        final desiredIllustrationHeight = desiredIllustrationWidth * 0.56;
+        final illustrationHeight = constraints.maxHeight.isFinite
+            ? desiredIllustrationHeight
+                  .clamp(0.0, constraints.maxHeight * 0.36)
+                  .toDouble()
+            : desiredIllustrationHeight;
+        final illustrationWidth = illustrationHeight / 0.56;
+        return Stack(
+          clipBehavior: Clip.none,
           children: [
-            V2MascotSlot(size: mascotSize),
-            const SizedBox(height: 20),
-            Text(body, textAlign: TextAlign.center),
+            Padding(
+              padding: EdgeInsets.fromLTRB(24, 16, 24, illustrationHeight + 12),
+              child: Center(child: SingleChildScrollView(child: content)),
+            ),
+            Positioned(
+              right: 0,
+              bottom: -8,
+              width: illustrationWidth,
+              height: illustrationHeight,
+              child: IgnorePointer(
+                child: ExcludeSemantics(
+                  child: V2Illustration(name: illustration!),
+                ),
+              ),
+            ),
           ],
-        ),
-      ),
+        );
+      },
     );
   }
 }
@@ -938,45 +989,103 @@ class _OnboardingHero extends StatelessWidget {
   final String body;
   final Widget? mascot;
 
+  // Tunables. Adjust by eye.
+  static const double _compactBreakpoint = 560;
+  static const double _artAspect = 0.40; // width / height of the cropped PNG
+  static const double _heightFactor =
+      0.38; // hero height as a fraction of width
+  static const double _minHeroHeight = 220;
+  static const double _maxHeroHeight = 420;
+  static const double _artOverscale =
+      1.30; // art height vs hero height (bottom bleed)
+  static const double _topInset = 14; // keeps the head clear of the top edge
+  static const double _rightBleedFactor =
+      0.04; // fraction of art height pushed off the right
+  static const double _compactOpacity = 0.35;
+
   @override
   Widget build(BuildContext context) {
     final palette = V2Palette.of(context);
+    final theme = Theme.of(context);
+
+    final content = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: theme.textTheme.headlineMedium?.copyWith(
+            fontWeight: FontWeight.w600,
+            height: 1.1,
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(height: 20),
+        Text(
+          body,
+          style: theme.textTheme.bodyLarge?.copyWith(color: palette.textMuted),
+        ),
+      ],
+    );
+
     return Container(
-      padding: const EdgeInsets.all(24),
+      clipBehavior:
+          Clip.antiAlias, // trims the art's overflow to the rounded card
       decoration: BoxDecoration(
         color: palette.surfaceLow,
         borderRadius: BorderRadius.circular(20),
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          if (mascot == null) {
+            return Padding(padding: const EdgeInsets.all(24), child: content);
+          }
+
+          final w = constraints.maxWidth;
+          final compact = w < _compactBreakpoint;
+
+          final heroH = (w * _heightFactor).clamp(
+            _minHeroHeight,
+            _maxHeroHeight,
+          );
+          final artH = heroH * _artOverscale;
+          final artW = artH * _artAspect;
+          final rightBleed = artH * _rightBleedFactor;
+
+          // Wide: keep text clear of the art. Compact: text uses full width.
+          final textRightPad = compact ? 24.0 : (artW - rightBleed) + 24;
+
+          return ConstrainedBox(
+            constraints: BoxConstraints(minHeight: heroH),
+            child: Stack(
+              clipBehavior: Clip.none,
               children: [
-                Text(
-                  title,
-                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    height: 1.05,
+                Positioned(
+                  top: _topInset,
+                  right: -rightBleed,
+                  height: artH,
+                  child: IgnorePointer(
+                    child: ExcludeSemantics(
+                      child: Opacity(
+                        opacity: compact ? _compactOpacity : 1.0,
+                        child: mascot!,
+                      ),
+                    ),
                   ),
                 ),
-                const SizedBox(height: 10),
-                Text(
-                  body,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodyLarge?.copyWith(color: palette.textMuted),
+                Padding(
+                  padding: EdgeInsets.fromLTRB(24, 24, textRightPad, 24),
+                  child: Align(alignment: Alignment.centerLeft, child: content),
                 ),
               ],
             ),
-          ),
-          if (mascot != null) ...[const SizedBox(width: 20), mascot!],
-        ],
+          );
+        },
       ),
     );
   }
 }
+
 
 class _SetupCategoryEditor extends StatefulWidget {
   const _SetupCategoryEditor({

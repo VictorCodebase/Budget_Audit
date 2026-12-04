@@ -1,7 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
+import '../../core/theme/theme_provider.dart';
+import '../../core/theme/app_theme.dart';
 import '../features/analysis/analysis_page.dart';
 import '../features/budget/budget_page.dart';
 import '../features/categories/categories_page.dart';
@@ -25,15 +28,28 @@ class V2Application extends StatefulWidget {
   State<V2Application> createState() => _V2ApplicationState();
 }
 
+ThemeData _v2DarkTheme(ThemeProvider provider) =>
+    provider.themeVariant == AppThemeVariant.charcoal
+    ? V2Theme.charcoal()
+    : V2Theme.dark();
+
 class _V2ApplicationState extends State<V2Application> {
   late Future<V2Store> _storeFuture;
+  late final ThemeProvider _themeProvider;
 
   @override
   void initState() {
     super.initState();
+    _themeProvider = ThemeProvider();
     _storeFuture = widget.store == null
         ? V2Store.open()
         : Future.value(widget.store!);
+  }
+
+  @override
+  void dispose() {
+    _themeProvider.dispose();
+    super.dispose();
   }
 
   void _retry() {
@@ -44,35 +60,40 @@ class _V2ApplicationState extends State<V2Application> {
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<V2Store>(
-      future: _storeFuture,
-      builder: (context, snapshot) {
-        final store = snapshot.data;
-        if (snapshot.hasError) {
-          return MaterialApp(
-            theme: V2Theme.light(),
-            darkTheme: V2Theme.dark(),
-            themeMode: ThemeMode.light,
-            home: Scaffold(
-              body: V2ErrorState(
-                message: 'Your local data could not be opened.',
-                onRetry: _retry,
+    return ChangeNotifierProvider.value(
+      value: _themeProvider,
+      child: FutureBuilder<V2Store>(
+        future: _storeFuture,
+        builder: (context, snapshot) {
+          final themeMode = context.watch<ThemeProvider>().themeMode;
+          final themeProvider = context.watch<ThemeProvider>();
+          final store = snapshot.data;
+          if (snapshot.hasError) {
+            return MaterialApp(
+              theme: V2Theme.light(),
+              darkTheme: _v2DarkTheme(themeProvider),
+              themeMode: themeMode,
+              home: Scaffold(
+                body: V2ErrorState(
+                  message: 'Your local data could not be opened.',
+                  onRetry: _retry,
+                ),
               ),
-            ),
-          );
-        }
-        if (store == null) {
-          return MaterialApp(
-            theme: V2Theme.light(),
-            darkTheme: V2Theme.dark(),
-            themeMode: ThemeMode.light,
-            home: const Scaffold(
-              body: Center(child: CircularProgressIndicator()),
-            ),
-          );
-        }
-        return _SetupRouter(store: store);
-      },
+            );
+          }
+          if (store == null) {
+            return MaterialApp(
+              theme: V2Theme.light(),
+              darkTheme: _v2DarkTheme(themeProvider),
+              themeMode: themeMode,
+              home: const Scaffold(
+                body: Center(child: CircularProgressIndicator()),
+              ),
+            );
+          }
+          return _SetupRouter(store: store);
+        },
+      ),
     );
   }
 }
@@ -102,14 +123,16 @@ class _SetupRouterState extends State<_SetupRouter> {
 
   @override
   Widget build(BuildContext context) {
+    final themeMode = context.watch<ThemeProvider>().themeMode;
+    final themeProvider = context.watch<ThemeProvider>();
     return FutureBuilder<bool>(
       future: _needsSetup,
       builder: (context, snapshot) {
         if (snapshot.hasError) {
           return MaterialApp(
             theme: V2Theme.light(),
-            darkTheme: V2Theme.dark(),
-            themeMode: ThemeMode.light,
+            darkTheme: _v2DarkTheme(themeProvider),
+            themeMode: themeMode,
             home: Scaffold(
               body: V2ErrorState(
                 message: 'Your setup progress could not be read.',
@@ -123,8 +146,8 @@ class _SetupRouterState extends State<_SetupRouter> {
         if (!snapshot.hasData) {
           return MaterialApp(
             theme: V2Theme.light(),
-            darkTheme: V2Theme.dark(),
-            themeMode: ThemeMode.light,
+            darkTheme: _v2DarkTheme(themeProvider),
+            themeMode: themeMode,
             home: const Scaffold(
               body: Center(child: CircularProgressIndicator()),
             ),
@@ -201,6 +224,7 @@ class _V2RouterAppState extends State<_V2RouterApp> {
               categoryId: state.uri.queryParameters['category'],
               vendorId: state.uri.queryParameters['vendor'],
               period: state.uri.queryParameters['period'],
+              unbudgetedOnly: state.uri.queryParameters['unbudgeted'] == 'true',
             ),
           ),
           if (kDebugMode)
@@ -221,11 +245,13 @@ class _V2RouterAppState extends State<_V2RouterApp> {
 
   @override
   Widget build(BuildContext context) {
+    final themeMode = context.watch<ThemeProvider>().themeMode;
+    final themeProvider = context.watch<ThemeProvider>();
     return MaterialApp.router(
       title: 'Budget Audit',
       theme: V2Theme.light(),
-      darkTheme: V2Theme.dark(),
-      themeMode: ThemeMode.light,
+      darkTheme: _v2DarkTheme(themeProvider),
+      themeMode: themeMode,
       routerConfig: _router,
     );
   }
