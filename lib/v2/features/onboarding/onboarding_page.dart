@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:ba_core/ba_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -25,6 +26,7 @@ class V2OnboardingPage extends StatefulWidget {
 
 class _V2OnboardingPageState extends State<V2OnboardingPage> {
   late Future<_OnboardingData> _data = _load();
+  final _backdrop = ValueNotifier<String?>(null);
 
   Future<_OnboardingData> _load() async {
     final starterPack = StarterPack.decode(
@@ -69,38 +71,51 @@ class _V2OnboardingPageState extends State<V2OnboardingPage> {
   }
 
   @override
+  void dispose() {
+    _backdrop.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Material(
       color: V2Palette.of(context).background,
-      child: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 760),
-            child: Padding(
-              padding: const EdgeInsets.all(20),
-              child: FutureBuilder<_OnboardingData>(
-                future: _data,
-                builder: (context, result) {
-                  if (result.hasError) {
-                    return V2ErrorState(
-                      message:
-                          'Setup could not be loaded. Your saved progress has not been changed.',
-                      onRetry: _retry,
-                    );
-                  }
-                  if (!result.hasData) {
-                    return const Center(child: CircularProgressIndicator());
-                  }
-                  return _OnboardingFlow(
-                    store: widget.store,
-                    data: result.requireData,
-                    mascot: widget.mascot,
-                  );
-                },
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          _OnboardingBackdrop(illustration: _backdrop),
+          SafeArea(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 760),
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: FutureBuilder<_OnboardingData>(
+                    future: _data,
+                    builder: (context, result) {
+                      if (result.hasError) {
+                        return V2ErrorState(
+                          message:
+                              'Setup could not be loaded. Your saved progress has not been changed.',
+                          onRetry: _retry,
+                        );
+                      }
+                      if (!result.hasData) {
+                        return const Center(child: CircularProgressIndicator());
+                      }
+                      return _OnboardingFlow(
+                        store: widget.store,
+                        data: result.requireData,
+                        backdrop: _backdrop,
+                        mascot: widget.mascot,
+                      );
+                    },
+                  ),
+                ),
               ),
             ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -121,10 +136,16 @@ class _OnboardingData {
 }
 
 class _OnboardingFlow extends StatefulWidget {
-  const _OnboardingFlow({required this.store, required this.data, this.mascot});
+  const _OnboardingFlow({
+    required this.store,
+    required this.data,
+    required this.backdrop,
+    this.mascot,
+  });
 
   final V2Store store;
   final _OnboardingData data;
+  final ValueNotifier<String?> backdrop;
   final Widget? mascot;
 
   @override
@@ -834,7 +855,7 @@ class _OnboardingFlowState extends State<_OnboardingFlow> {
   }
 
   Widget _gateBody() {
-    return _CenteredStepContent(
+    return _OnboardingStepText(
       body: _importedCount == null
           ? _text('gate', 'body')
           : '$_importedCount transactions were added. ${_text('gate', 'body')}',
@@ -842,15 +863,22 @@ class _OnboardingFlowState extends State<_OnboardingFlow> {
   }
 
   Widget _doneBody() {
-    return _CenteredStepContent(
-      body: _text('done', 'body'),
-      illustration: 'privacy',
-    );
+    return _OnboardingStepText(body: _text('done', 'body'));
   }
 
   @override
   Widget build(BuildContext context) {
     final step = _currentStep;
+    final wantedBackdrop = switch (step.id) {
+      'gate' => 'privacy',
+      'done' => 'empty',
+      _ => null,
+    };
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && widget.backdrop.value != wantedBackdrop) {
+        widget.backdrop.value = wantedBackdrop;
+      }
+    });
     final title = step.id == 'statement'
         ? _text('statement', 'title')
         : step.id == 'gate'
@@ -915,69 +943,170 @@ class _OnboardingFlowState extends State<_OnboardingFlow> {
   }
 }
 
-class _CenteredStepContent extends StatelessWidget {
-  const _CenteredStepContent({
-    required this.body,
-    this.mascotSize = 64,
-    this.illustration,
-  });
+class _OnboardingStepText extends StatelessWidget {
+  const _OnboardingStepText({required this.body});
 
   final String body;
-  final double mascotSize;
-  final String? illustration;
+
+  static const double _maxTextWidth = 460;
 
   @override
   Widget build(BuildContext context) {
-    final content = Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (illustration == null) ...[
-          V2MascotSlot(size: mascotSize),
-          const SizedBox(height: 20),
-        ],
-        Text(body, textAlign: TextAlign.center),
-      ],
-    );
-    if (illustration == null) {
-      return Center(child: SingleChildScrollView(child: content));
-    }
+    final theme = Theme.of(context);
+    final palette = V2Palette.of(context);
+    final split = body.indexOf('. ');
+    final lead = split == -1 ? body : body.substring(0, split + 1);
+    final rest = split == -1 ? '' : body.substring(split + 2);
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final availableWidth = constraints.maxWidth.isFinite
-            ? constraints.maxWidth
-            : 560.0;
-        final desiredIllustrationWidth = (availableWidth * 0.62)
-            .clamp(0.0, 380.0)
-            .toDouble();
-        final desiredIllustrationHeight = desiredIllustrationWidth * 0.56;
-        final illustrationHeight = constraints.maxHeight.isFinite
-            ? desiredIllustrationHeight
-                  .clamp(0.0, constraints.maxHeight * 0.36)
-                  .toDouble()
-            : desiredIllustrationHeight;
-        final illustrationWidth = illustrationHeight / 0.56;
-        return Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Padding(
-              padding: EdgeInsets.fromLTRB(24, 16, 24, illustrationHeight + 12),
-              child: Center(child: SingleChildScrollView(child: content)),
-            ),
-            Positioned(
-              right: 0,
-              bottom: -8,
-              width: illustrationWidth,
-              height: illustrationHeight,
-              child: IgnorePointer(
-                child: ExcludeSemantics(
-                  child: V2Illustration(name: illustration!),
+    return Align(
+      alignment: Alignment.topLeft,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: _maxTextWidth),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.only(top: 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                lead,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
                 ),
               ),
-            ),
+              if (rest.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Text(
+                  rest,
+                  style: theme.textTheme.bodyLarge?.copyWith(
+                    color: palette.textMuted,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _OnboardingBackdrop extends StatelessWidget {
+  const _OnboardingBackdrop({required this.illustration});
+
+  final ValueListenable<String?> illustration;
+
+  static const double _privacyAspect = 1376 / 768;
+  static const double _emptyAspect = 525 / 768;
+  static const double _compactBreakpoint = 700;
+  static const double _compactWidthFactor = 1.15;
+  static const double _compactBottomBleed = 0.08;
+  static const double _compactMaxHeightFraction = 0.5;
+  static const double _wideWidthFactor = 0.52;
+  static const double _wideMinWidth = 480;
+  static const double _wideMaxWidth = 1100;
+  static const double _wideMaxHeightFraction = 0.68;
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: ExcludeSemantics(
+        child: ValueListenableBuilder<String?>(
+          valueListenable: illustration,
+          builder: (context, name, _) {
+            return AnimatedSwitcher(
+              duration: const Duration(milliseconds: 250),
+              child: name == null
+                  ? const SizedBox.expand(key: ValueKey('none'))
+                  : SizedBox.expand(
+                      key: ValueKey(name),
+                      child: LayoutBuilder(
+                        builder: (context, constraints) =>
+                            _art(name, constraints.biggest),
+                      ),
+                    ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _art(String name, Size screen) {
+    final width = screen.width;
+    final height = screen.height;
+    final compact = width < _compactBreakpoint;
+    final isEmptyIllustration = name == 'empty';
+    final aspect = isEmptyIllustration ? _emptyAspect : _privacyAspect;
+
+    late double artWidth;
+    late double artHeight;
+    if (compact) {
+      artWidth = width * _compactWidthFactor;
+      artHeight = artWidth / aspect;
+      final maxHeight =
+          height * (isEmptyIllustration ? 0.62 : _compactMaxHeightFraction);
+      if (artHeight > maxHeight) {
+        artHeight = maxHeight;
+        artWidth = artHeight * aspect;
+      }
+    } else {
+      artWidth = (width * _wideWidthFactor)
+          .clamp(_wideMinWidth, _wideMaxWidth)
+          .toDouble();
+      artHeight = artWidth / aspect;
+      final maxHeight =
+          height * (isEmptyIllustration ? 0.82 : _wideMaxHeightFraction);
+      if (artHeight > maxHeight) {
+        artHeight = maxHeight;
+        artWidth = artHeight * aspect;
+      }
+    }
+
+    final overflowsRight = compact && artWidth >= width;
+    return Stack(
+      clipBehavior: Clip.hardEdge,
+      children: [
+        Positioned(
+          left: isEmptyIllustration
+              ? (width - artWidth) / 2
+              : overflowsRight
+              ? 0
+              : null,
+          right: isEmptyIllustration
+              ? null
+              : overflowsRight
+              ? null
+              : 0,
+          bottom: compact ? -artHeight * _compactBottomBleed : 0,
+          width: artWidth,
+          height: artHeight,
+          child: V2Illustration(name: name),
+        ),
+      ],
+    );
+  }
+}
+
+class _CenteredStepContent extends StatelessWidget {
+  const _CenteredStepContent({required this.body, this.mascotSize = 64});
+
+  final String body;
+  final double mascotSize;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            V2MascotSlot(size: mascotSize),
+            const SizedBox(height: 20),
+            Text(body, textAlign: TextAlign.center),
           ],
-        );
-      },
+        ),
+      ),
     );
   }
 }
@@ -1085,7 +1214,6 @@ class _OnboardingHero extends StatelessWidget {
     );
   }
 }
-
 
 class _SetupCategoryEditor extends StatefulWidget {
   const _SetupCategoryEditor({

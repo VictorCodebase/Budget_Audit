@@ -389,6 +389,8 @@ class V2EmptyState extends StatelessWidget {
     this.actionLabel,
     this.onAction,
     this.illustration = 'empty',
+    this.centerIllustration = false,
+    this.illustrationScale = 1,
     super.key,
   });
 
@@ -397,6 +399,8 @@ class V2EmptyState extends StatelessWidget {
   final String? actionLabel;
   final VoidCallback? onAction;
   final String illustration;
+  final bool centerIllustration;
+  final double illustrationScale;
 
   @override
   Widget build(BuildContext context) {
@@ -405,9 +409,9 @@ class V2EmptyState extends StatelessWidget {
         final availableWidth = constraints.maxWidth.isFinite
             ? constraints.maxWidth
             : 560.0;
-        final desiredIllustrationWidth = (availableWidth * 0.43)
-            .clamp(0.0, 220.0)
-            .toDouble();
+        final desiredIllustrationWidth =
+            (availableWidth * 0.43).clamp(0.0, 220.0).toDouble() *
+            illustrationScale;
         final desiredIllustrationHeight = desiredIllustrationWidth * 1.46;
         final illustrationHeight = constraints.maxHeight.isFinite
             ? math.min(desiredIllustrationHeight, constraints.maxHeight * 0.38)
@@ -457,7 +461,9 @@ class V2EmptyState extends StatelessWidget {
                 ),
               ),
               Positioned(
-                left: -12,
+                left: centerIllustration
+                    ? (availableWidth - illustrationWidth) / 2
+                    : -12,
                 bottom: -10,
                 width: illustrationWidth,
                 height: illustrationHeight,

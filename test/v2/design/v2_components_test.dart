@@ -117,6 +117,41 @@ void main() {
     });
   }
 
+  testWidgets('empty state can center and enlarge its illustration', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(800, 900)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: V2Theme.light(),
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: SizedBox(
+              width: 800,
+              child: const V2EmptyState(
+                title: 'No spending',
+                message: 'Add transactions to see your spending.',
+                centerIllustration: true,
+                illustrationScale: 1.7,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final illustration = tester.getRect(find.byType(Image).first);
+    expect(illustration.width, greaterThan(220));
+    expect(illustration.center.dx, closeTo(400, 1));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('category bars explain budget progress and missing budgets', (
     tester,
   ) async {

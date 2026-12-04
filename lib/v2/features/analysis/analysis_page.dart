@@ -214,6 +214,8 @@ class _GroupBreakdown extends StatelessWidget {
         title: 'No spending to break down',
         message:
             'Once you add transactions, groups and categories will appear here.',
+        centerIllustration: true,
+        illustrationScale: 1.7,
       );
     }
     return Column(
