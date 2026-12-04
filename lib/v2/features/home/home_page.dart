@@ -114,69 +114,7 @@ class _FirstRunHome extends StatelessWidget {
     return SingleChildScrollView(
       child: Column(
         children: [
-          V2SectionCard(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final content = Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      "Let's find out where your money goes",
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.headlineMedium,
-                    ),
-                    const SizedBox(height: 8),
-                    const Text(
-                      "Add a bank or M-PESA statement and I'll read it right "
-                      'here on your device. Nothing leaves it.',
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 20),
-                    FilledButton.icon(
-                      onPressed: () => context.go('/import'),
-                      icon: const Icon(Icons.add),
-                      label: const Text('Add your first statement'),
-                    ),
-                    TextButton(
-                      onPressed: () => context.go('/budget'),
-                      child: Text(
-                        hasBudget
-                            ? 'View my budget first'
-                            : 'Set up my budget first',
-                      ),
-                    ),
-                  ],
-                );
-                if (constraints.maxWidth < 560) {
-                  return Column(
-                    children: [
-                      content,
-                      const SizedBox(height: 8),
-                      const Align(
-                        alignment: Alignment.centerRight,
-                        child: SizedBox(
-                          width: 124,
-                          height: 220,
-                          child: V2Illustration(name: 'moving-in'),
-                        ),
-                      ),
-                    ],
-                  );
-                }
-                return Row(
-                  children: [
-                    Expanded(child: content),
-                    const SizedBox(width: 20),
-                    const SizedBox(
-                      width: 150,
-                      height: 260,
-                      child: V2Illustration(name: 'moving-in'),
-                    ),
-                  ],
-                );
-              },
-            ),
-          ),
+          _HomeEmptyCard(hasBudget: hasBudget),
           const SizedBox(height: 20),
           const Wrap(
             spacing: 20,
@@ -190,6 +128,160 @@ class _FirstRunHome extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _HomeEmptyCard extends StatelessWidget {
+  const _HomeEmptyCard({required this.hasBudget});
+
+  final bool hasBudget;
+
+  static const double _compactBreakpoint = 560;
+  static const double _artAspect = 0.45;
+  static const double _topInset = 12;
+  static const double _rightBleedFactor = 0.03;
+  static const double _heightFactor = 0.34;
+  static const double _minHeroHeight = 240;
+  static const double _maxHeroHeight = 380;
+  static const double _wideOverscale = 1.18;
+  static const double _compactArtWidthFactor = 0.55;
+  static const double _minCompactArt = 180;
+  static const double _maxCompactArt = 280;
+  static const double _compactVisible = 0.86;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = V2Palette.of(context);
+
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: palette.surfaceLow,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final width = constraints.maxWidth;
+          final compact = width < _compactBreakpoint;
+          return compact
+              ? _compact(context, width)
+              : _wide(context, width);
+        },
+      ),
+    );
+  }
+
+  Widget _content(BuildContext context) {
+    final theme = Theme.of(context);
+    final palette = V2Palette.of(context);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          "Let's find out where your money goes",
+          style: theme.textTheme.headlineMedium,
+        ),
+        const SizedBox(height: 8),
+        Text(
+          "Add a bank or M-PESA statement and I'll read it right "
+          'here on your device. Nothing leaves it.',
+          style: theme.textTheme.bodyLarge?.copyWith(color: palette.textMuted),
+        ),
+        const SizedBox(height: 20),
+        Wrap(
+          spacing: 8,
+          runSpacing: 4,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            FilledButton.icon(
+              onPressed: () => context.go('/import'),
+              icon: const Icon(Icons.add),
+              label: const Text('Add your first statement'),
+            ),
+            TextButton(
+              onPressed: () => context.go('/budget'),
+              child: Text(
+                hasBudget
+                    ? 'View my budget first'
+                    : 'Set up my budget first',
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _art(double height) => IgnorePointer(
+    child: ExcludeSemantics(
+      child: SizedBox(
+        height: height,
+        child: const V2Illustration(name: 'moving-in'),
+      ),
+    ),
+  );
+
+  Widget _wide(BuildContext context, double width) {
+    final heroHeight = (width * _heightFactor)
+        .clamp(_minHeroHeight, _maxHeroHeight)
+        .toDouble();
+    final artHeight = heroHeight * _wideOverscale;
+    final artWidth = artHeight * _artAspect;
+    final bleed = artHeight * _rightBleedFactor;
+
+    return ConstrainedBox(
+      constraints: BoxConstraints(minHeight: heroHeight),
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned(top: _topInset, right: -bleed, child: _art(artHeight)),
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              24,
+              24,
+              (artWidth - bleed) + 24,
+              24,
+            ),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: _content(context),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _compact(BuildContext context, double width) {
+    final artHeight = (width * _compactArtWidthFactor)
+        .clamp(_minCompactArt, _maxCompactArt)
+        .toDouble();
+    final stripHeight = artHeight * _compactVisible;
+    final bleed = artHeight * _rightBleedFactor;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
+          child: _content(context),
+        ),
+        SizedBox(
+          height: stripHeight + _topInset,
+          child: Stack(
+            clipBehavior: Clip.hardEdge,
+            children: [
+              Positioned(
+                top: _topInset,
+                right: -bleed,
+                child: _art(artHeight),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

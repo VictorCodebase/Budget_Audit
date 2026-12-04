@@ -78,6 +78,13 @@ dev_dependencies:
     drift_dev: ^2.29.0
     flutter_native_splash: ^2.4.7
 
+flutter_launcher_icons:
+  android: "launcher_icon"
+  ios: true
+  image_path: "assets/icons/logo-update.ico"
+  min_sdk_android: 21
+  remove_alpha_ios: true
+
 msix_config:
     display_name: Budget Audit
     publisher_display_name: victorcodebase

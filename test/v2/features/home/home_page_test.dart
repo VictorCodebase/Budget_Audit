@@ -13,6 +13,51 @@ import '../../../../packages/ba_data/test/sqlite_test_setup.dart';
 void main() {
   setUpAll(configureSqliteTestLibrary);
 
+  testWidgets('first-run card renders at narrow, wide, and short sizes', (
+    tester,
+  ) async {
+    for (final (width, height) in [
+      (360.0, 900.0),
+      (1280.0, 900.0),
+      (360.0, 480.0),
+    ]) {
+      tester.view
+        ..physicalSize = Size(width, height)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final store = _TestV2Store(
+        AppDatabase(),
+        _snapshotFor(DateTime.now(), noTransactions: true),
+      );
+      try {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: V2Theme.light(),
+            home: V2HomePage(store: store),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text("Let's find out where your money goes"),
+          findsOneWidget,
+        );
+        expect(
+          find.byWidgetPredicate(
+            (widget) => widget is V2Illustration && widget.name == 'moving-in',
+          ),
+          findsOneWidget,
+        );
+        expect(tester.takeException(), isNull);
+      } finally {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await store.close();
+      }
+    }
+  });
+
   for (final width in [360.0, 1280.0]) {
     testWidgets('home dashboard layout works at $width dp', (tester) async {
       tester.view
@@ -59,7 +104,7 @@ void main() {
   }
 }
 
-V2Snapshot _snapshotFor(DateTime now) {
+V2Snapshot _snapshotFor(DateTime now, {bool noTransactions = false}) {
   final start = DateTime.utc(now.year, now.month);
   final end = DateTime.utc(
     now.year,
@@ -91,19 +136,21 @@ V2Snapshot _snapshotFor(DateTime now) {
         ),
       ],
     ),
-    transactions: [
-      ReportTransactionDetail(
-        id: 'tx-1',
-        date: date,
-        categoryId: 'food',
-        categoryName: 'Food',
-        categoryArchived: false,
-        vendorId: 'market',
-        vendorName: 'Market',
-        amountMinor: 12000,
-        note: '',
-      ),
-    ],
+    transactions: noTransactions
+        ? const []
+        : [
+            ReportTransactionDetail(
+              id: 'tx-1',
+              date: date,
+              categoryId: 'food',
+              categoryName: 'Food',
+              categoryArchived: false,
+              vendorId: 'market',
+              vendorName: 'Market',
+              amountMinor: 12000,
+              note: '',
+            ),
+          ],
     homeInsights: const [],
     analysisInsights: const [],
     comparisonsAvailable: false,
