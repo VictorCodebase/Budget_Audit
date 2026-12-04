@@ -145,10 +145,14 @@ class _HomeEmptyCard extends StatelessWidget {
   static const double _minHeroHeight = 240;
   static const double _maxHeroHeight = 380;
   static const double _wideOverscale = 1.18;
-  static const double _compactArtWidthFactor = 0.55;
-  static const double _minCompactArt = 180;
-  static const double _maxCompactArt = 280;
-  static const double _compactVisible = 0.86;
+  // Compact
+  static const double _compactArtWidthFactor =
+      1.0; // art height vs card width (was 0.55)
+  static const double _minCompactArt = 260; // was 180
+  static const double _maxCompactArt = 440; // was 280
+  static const double _compactVisible = 0.86; // fraction of art shown (ankles)
+  static const double _compactRise =
+      64; // how far she climbs beside the text button
 
   @override
   Widget build(BuildContext context) {
@@ -172,9 +176,22 @@ class _HomeEmptyCard extends StatelessWidget {
     );
   }
 
-  Widget _content(BuildContext context) {
+  Widget _content(BuildContext context, {bool stackButtons = false}) {
     final theme = Theme.of(context);
     final palette = V2Palette.of(context);
+    final buttons = [
+      FilledButton.icon(
+        onPressed: () => context.go('/import'),
+        icon: const Icon(Icons.add),
+        label: const Text('Add your first statement'),
+      ),
+      TextButton(
+        onPressed: () => context.go('/budget'),
+        child: Text(
+          hasBudget ? 'View my budget first' : 'Set up my budget first',
+        ),
+      ),
+    ];
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -190,25 +207,16 @@ class _HomeEmptyCard extends StatelessWidget {
           style: theme.textTheme.bodyLarge?.copyWith(color: palette.textMuted),
         ),
         const SizedBox(height: 20),
-        Wrap(
+        stackButtons
+            ? Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: buttons,
+        )
+            : Wrap(
           spacing: 8,
           runSpacing: 4,
           crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            FilledButton.icon(
-              onPressed: () => context.go('/import'),
-              icon: const Icon(Icons.add),
-              label: const Text('Add your first statement'),
-            ),
-            TextButton(
-              onPressed: () => context.go('/budget'),
-              child: Text(
-                hasBudget
-                    ? 'View my budget first'
-                    : 'Set up my budget first',
-              ),
-            ),
-          ],
+          children: buttons,
         ),
       ],
     );
@@ -254,36 +262,30 @@ class _HomeEmptyCard extends StatelessWidget {
     );
   }
 
-  Widget _compact(BuildContext context, double width) {
-    final artHeight = (width * _compactArtWidthFactor)
-        .clamp(_minCompactArt, _maxCompactArt)
-        .toDouble();
-    final stripHeight = artHeight * _compactVisible;
-    final bleed = artHeight * _rightBleedFactor;
+  Widget _compact(BuildContext context, double w) {
+  final artH = (w * _compactArtWidthFactor)
+      .clamp(_minCompactArt, _maxCompactArt)
+      .toDouble();
+  final stripH = artH * _compactVisible; // visible part of her
+  final crop = artH - stripH; // cut off below the card edge (ankles)
+  final bleed = artH * _rightBleedFactor;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
-          child: _content(context),
-        ),
-        SizedBox(
-          height: stripHeight + _topInset,
-          child: Stack(
-            clipBehavior: Clip.hardEdge,
-            children: [
-              Positioned(
-                top: _topInset,
-                right: -bleed,
-                child: _art(artHeight),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
+  return Stack(
+    clipBehavior: Clip.hardEdge,
+    children: [
+      Padding(
+        // Space under the content so she has room; she rises by _compactRise.
+        padding: EdgeInsets.fromLTRB(20, 24, 20, stripH - _compactRise),
+        child: _content(context, stackButtons: true),
+      ),
+      Positioned(
+        right: -bleed,
+        bottom: -crop,
+        child: _art(artH),
+      ),
+    ],
+  );
+}
 }
 
 class _FirstRunStep extends StatelessWidget {

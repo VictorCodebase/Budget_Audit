@@ -57,7 +57,7 @@ class BudgetAudit extends StatelessWidget {
     return Consumer<ThemeProvider>(
       builder: (context, themeProvider, child) {
         return MaterialApp(
-          title: 'BudgetAudit',
+          title: 'Budget Audit',
           theme: AppTheme.lightTheme,
           darkTheme: themeProvider.themeVariant.darkSlot,
           themeMode: themeProvider.themeMode,
