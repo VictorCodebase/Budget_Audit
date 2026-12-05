@@ -56,6 +56,21 @@ enum FinancialInstitution {
     }
   }
 
+  String get fileExtension {
+    switch (this) {
+      case FinancialInstitution.csv:
+        return 'csv';
+      case FinancialInstitution.ofx:
+        return 'ofx';
+      case FinancialInstitution.equity:
+      case FinancialInstitution.mpesa:
+        return 'pdf';
+    }
+  }
+
+  bool acceptsFileName(String fileName) =>
+      fileName.toLowerCase().endsWith('.$fileExtension');
+
   String get logoPath {
     switch (this) {
       // case FinancialInstitution.hsbc:

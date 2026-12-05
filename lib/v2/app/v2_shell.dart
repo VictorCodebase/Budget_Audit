@@ -328,7 +328,7 @@ class V2BrandMark extends StatelessWidget {
       ),
       clipBehavior: Clip.antiAlias,
       child: Image.asset(
-        'assets/images/logo-update.png',
+        'assets/images/300x300.png',
         fit: BoxFit.contain,
         errorBuilder: (context, error, stackTrace) =>
             Icon(Icons.auto_stories_outlined, color: palette.brand),

@@ -418,15 +418,16 @@ class HomeViewModel extends ChangeNotifier {
     try {
       _errorMessage = null;
 
-      // if (!_documentService.isValidPdf(filePath) ||
-      //     !_documentService.isValidOfx(filePath) ||
-      //     !_documentService.isValidCsv(filePath)) {
-      //   const error = 'Invalid file format. Please select a valid PDF, OFX, or CSV document.';
-      //   _errorMessage = error;
-      //   notifyListeners();
-      //   return const ValidationResult.failure(
-      //       error: error, type: ValidationErrorType.invalidFormat);
-      // }
+      if (!institution.acceptsFileName(fileName)) {
+        final error =
+            '${institution.displayName} statements must use the .${institution.fileExtension} file format.';
+        _errorMessage = error;
+        notifyListeners();
+        return ValidationResult.failure(
+          error: error,
+          type: ValidationErrorType.invalidFormat,
+        );
+      }
 
       final document = _documentService.createUploadedDocument(
         fileName: fileName,

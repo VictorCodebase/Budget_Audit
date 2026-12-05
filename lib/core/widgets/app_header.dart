@@ -35,7 +35,7 @@ class AppHeader extends StatelessWidget {
             children: [
               // Logo
               Image.asset(
-                'assets/images/logo.png',
+                'assets/images/300x300.png',
                 height: effectiveLogoHeight,
                 cacheHeight:
                     (effectiveLogoHeight * mediaQuery.devicePixelRatio).round(),

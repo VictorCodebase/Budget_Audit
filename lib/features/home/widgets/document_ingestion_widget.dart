@@ -25,7 +25,6 @@ class _DocumentIngestionWidgetState extends State<DocumentIngestionWidget> {
   int? _selectedOwnerId;
   FinancialInstitution? _selectedInstitution;
   bool _isPickingFile = false;
-  bool _isCustomFormat = false;
 
   @override
   void dispose() {
@@ -307,7 +306,7 @@ class _DocumentIngestionWidgetState extends State<DocumentIngestionWidget> {
           children: [
             const Expanded(
               child: Text(
-                "Select the document's financial institution",
+                'Select your bank or statement format',
                 style: AppTheme.label,
               ),
             ),
@@ -320,95 +319,30 @@ class _DocumentIngestionWidgetState extends State<DocumentIngestionWidget> {
         ),
         const SizedBox(height: AppTheme.spacingXs),
         const Text(
-          "Can't find your bank here? Choose Custom to upload standard formats",
+          'Use CSV or OFX for statements from other banks',
           style: AppTheme.caption,
         ),
         const SizedBox(height: AppTheme.spacingMd),
-        // Main Banks + Custom Toggle
         Wrap(
           spacing: AppTheme.spacingMd,
           runSpacing: AppTheme.spacingMd,
-          children: [
-            ...[FinancialInstitution.equity, FinancialInstitution.mpesa]
-                .map((institution) {
-              final isSelected = _selectedInstitution == institution;
-              return InkWell(
-                onTap: () {
-                  setState(() {
-                    _selectedInstitution = institution;
-                    _isCustomFormat = false;
-                    _selectedFilePath = null;
-                    _selectedFileName = null;
-                  });
-                },
-                child: _buildSelectorCard(
-                  label: institution.displayName,
-                  isSelected: isSelected,
-                ),
-              );
-            }).toList(),
-            InkWell(
+          children: FinancialInstitution.values.map((institution) {
+            final isSelected = _selectedInstitution == institution;
+            return InkWell(
               onTap: () {
                 setState(() {
-                  _isCustomFormat = true;
-                  _selectedInstitution = null; // Reset selection initially
+                  _selectedInstitution = institution;
                   _selectedFilePath = null;
                   _selectedFileName = null;
                 });
               },
               child: _buildSelectorCard(
-                label: 'Custom',
-                isSelected: _isCustomFormat,
+                label: institution.displayName,
+                isSelected: isSelected,
               ),
-            ),
-          ],
+            );
+          }).toList(),
         ),
-        // Custom Formats (Sub-options)
-        if (_isCustomFormat) ...[
-          const SizedBox(height: AppTheme.spacingMd),
-          Container(
-            padding: const EdgeInsets.all(AppTheme.spacingSm),
-            decoration: BoxDecoration(
-              color: context.colors.surface,
-              borderRadius: BorderRadius.circular(AppTheme.radiusSm),
-              border: Border.all(color: context.colors.border),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Select Format',
-                  style: AppTheme.label.copyWith(fontSize: 12),
-                ),
-                const SizedBox(height: AppTheme.spacingSm),
-                Wrap(
-                  spacing: AppTheme.spacingMd,
-                  runSpacing: AppTheme.spacingMd,
-                  children: [
-                    ...[FinancialInstitution.csv, FinancialInstitution.ofx]
-                        .map((institution) {
-                      final isSelected = _selectedInstitution == institution;
-                      return InkWell(
-                        onTap: () {
-                          setState(() {
-                            _selectedInstitution = institution;
-                            _selectedFilePath = null;
-                            _selectedFileName = null;
-                          });
-                        },
-                        child: _buildSelectorCard(
-                          label: institution.displayName,
-                          isSelected: isSelected,
-                          isSmall: true,
-                        ),
-                      );
-                    }).toList(),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ],
       ],
     );
   }
@@ -416,12 +350,11 @@ class _DocumentIngestionWidgetState extends State<DocumentIngestionWidget> {
   Widget _buildSelectorCard({
     required String label,
     required bool isSelected,
-    bool isSmall = false,
   }) {
     return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: isSmall ? AppTheme.spacingSm : AppTheme.spacingMd,
-        vertical: isSmall ? AppTheme.spacingXs : AppTheme.spacingSm,
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppTheme.spacingMd,
+        vertical: AppTheme.spacingSm,
       ),
       decoration: BoxDecoration(
         color: isSelected
@@ -439,7 +372,7 @@ class _DocumentIngestionWidgetState extends State<DocumentIngestionWidget> {
           color:
               isSelected ? context.colors.primary : context.colors.textPrimary,
           fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-          fontSize: isSmall ? 13 : 14,
+          fontSize: 14,
         ),
       ),
     );
@@ -507,14 +440,7 @@ class _DocumentIngestionWidgetState extends State<DocumentIngestionWidget> {
   }
 
   String _getFileExtension(FinancialInstitution institution) {
-    switch (institution) {
-      case FinancialInstitution.csv:
-        return 'csv';
-      case FinancialInstitution.ofx:
-        return 'ofx';
-      default:
-        return 'pdf';
-    }
+    return institution.fileExtension;
   }
 
   Future<void> _pickFile() async {
@@ -539,10 +465,13 @@ class _DocumentIngestionWidgetState extends State<DocumentIngestionWidget> {
         allowedExtensions: [allowedExtension],
       );
 
-      if (result.single.path != null) {
+      if (result.isEmpty) return;
+
+      final selectedFile = result.first;
+      if (selectedFile.path != null) {
         setState(() {
-          _selectedFilePath = result.single.path;
-          _selectedFileName = result.single.name;
+          _selectedFilePath = selectedFile.path;
+          _selectedFileName = selectedFile.name;
         });
       }
     } finally {

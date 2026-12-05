@@ -500,7 +500,7 @@ class _OnboardingFlowState extends State<_OnboardingFlow> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _OnboardingHero(
-            title: 'Let\'s get you started with your first budget!',
+            title: 'Your first budget!',
             body: _text('welcome', 'body'),
             mascot: widget.mascot ?? const V2Illustration(name: 'moving-in'),
           ),

@@ -2,7 +2,7 @@
     package="com.example.budget_audit">
    <application
         android:label="Budget Audit"
-        android:name="${BudgetAudit}"
+        android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
             android:name=".MainActivity"
