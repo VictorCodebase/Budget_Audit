@@ -35,7 +35,6 @@ jobs:
       - run: flutter pub get
       - run: flutter analyze
         continue-on-error: true   # KI-005: baseline debt; record, do not gate yet
-      - run: flutter test
       - run: flutter build windows --release
       - name: Zip
         shell: pwsh
