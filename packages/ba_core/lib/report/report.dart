@@ -100,19 +100,22 @@ class BudgetResolver {
     required List<BudgetVersion> budgets,
   }) {
     BudgetVersion? resolved;
+    BudgetVersion? earliest;
     for (final budget in budgets) {
       if (budget.archived) {
         continue;
       }
-      if (budget.effectiveFrom.isAfter(date)) {
-        continue;
+      if (earliest == null ||
+          budget.effectiveFrom.isBefore(earliest.effectiveFrom)) {
+        earliest = budget;
       }
-      if (resolved == null ||
-          budget.effectiveFrom.isAfter(resolved.effectiveFrom)) {
+      if (!budget.effectiveFrom.isAfter(date) &&
+          (resolved == null ||
+              budget.effectiveFrom.isAfter(resolved.effectiveFrom))) {
         resolved = budget;
       }
     }
-    return resolved;
+    return resolved ?? earliest;
   }
 
   BudgetVersion? resolveForDate(DateTime date, List<BudgetVersion> budgets) {
@@ -132,11 +135,45 @@ class ReportBuilder {
     required List<BudgetVersion> budgets,
     required List<ReportTransaction> transactions,
   }) {
-    final activeAtEnd = resolver.resolve(date: end, budgets: budgets);
-    final budgetAtEnd = activeAtEnd?.lines ?? const <ReportBudgetLine>[];
-    final endBudgetByCategory = <String, int>{
-      for (final line in budgetAtEnd) line.categoryId: line.amountMinor,
-    };
+    if (DateTime(
+      end.year,
+      end.month,
+      end.day,
+    ).isBefore(DateTime(start.year, start.month, start.day))) {
+      throw ArgumentError.value(end, 'end', 'Must not be before start');
+    }
+
+    final budgetByCategory = <String, int>{};
+    final endOfRangeDay = DateTime.utc(
+      end.year,
+      end.month,
+      end.day,
+      23,
+      59,
+      59,
+      999,
+    );
+    for (
+      var month = DateTime.utc(start.year, start.month);
+      !month.isAfter(DateTime.utc(end.year, end.month));
+      month = DateTime.utc(month.year, month.month + 1)
+    ) {
+      final monthEnd = DateTime.utc(
+        month.year,
+        month.month + 1,
+      ).subtract(const Duration(milliseconds: 1));
+      final budgetDate = monthEnd.isAfter(endOfRangeDay)
+          ? endOfRangeDay
+          : monthEnd;
+      final resolved = resolver.resolve(date: budgetDate, budgets: budgets);
+      for (final line in resolved?.lines ?? const <ReportBudgetLine>[]) {
+        budgetByCategory.update(
+          line.categoryId,
+          (value) => value + line.amountMinor,
+          ifAbsent: () => line.amountMinor,
+        );
+      }
+    }
 
     final spentByCategory = <String, int>{};
     final setAsideByCategory = <String, int>{};
@@ -192,7 +229,7 @@ class ReportBuilder {
 
     final categoryIds = <String>{
       ...categories.map((category) => category.id),
-      ...endBudgetByCategory.keys,
+      ...budgetByCategory.keys,
       ...spentByCategory.keys,
       ...setAsideByCategory.keys,
     };
@@ -207,7 +244,7 @@ class ReportBuilder {
       if (category == null) {
         continue;
       }
-      final categoryBudget = endBudgetByCategory[categoryId] ?? 0;
+      final categoryBudget = budgetByCategory[categoryId] ?? 0;
       if (!category.isSaving) {
         totalBudget += categoryBudget;
       }

@@ -368,6 +368,7 @@ class _BudgetEditorState extends State<_BudgetEditor> {
   DateTime _effectiveFrom = DateTime.now();
   String? _error;
   bool _saving = false;
+  bool _historyHasSpending = true;
   final Set<String> _includedCategoryIds = {};
 
   List<Category> get _categories => widget.snapshot.categories
@@ -416,9 +417,24 @@ class _BudgetEditorState extends State<_BudgetEditor> {
     super.dispose();
   }
 
-  void _selectShape(String shape) {
+  Future<void> _selectShape(String shape) async {
+    Map<String, int> historyAmounts = const {};
+    if (shape == 'history') {
+      try {
+        historyAmounts = await widget.store.averageMonthlySpendByCategory();
+      } on Exception {
+        if (mounted) {
+          setState(
+            () => _error = 'Recent spending could not be loaded. Try again.',
+          );
+        }
+        return;
+      }
+    }
+    if (!mounted) return;
     setState(() {
       _shape = shape;
+      _error = null;
       if (shape == 'blank') {
         _includedCategoryIds
           ..clear()
@@ -437,6 +453,20 @@ class _BudgetEditorState extends State<_BudgetEditor> {
           );
         for (final category in _categories) {
           final amount = _currentAmounts[category.id] ?? 0;
+          _amountControllers[category.id]!.text = (amount / 100)
+              .toStringAsFixed(amount % 100 == 0 ? 0 : 2);
+        }
+      } else if (shape == 'history') {
+        _historyHasSpending = historyAmounts.values.any((amount) => amount > 0);
+        _includedCategoryIds
+          ..clear()
+          ..addAll(
+            historyAmounts.entries
+                .where((entry) => entry.value > 0)
+                .map((entry) => entry.key),
+          );
+        for (final category in _categories) {
+          final amount = historyAmounts[category.id] ?? 0;
           _amountControllers[category.id]!.text = (amount / 100)
               .toStringAsFixed(amount % 100 == 0 ? 0 : 2);
         }
@@ -548,109 +578,145 @@ class _BudgetEditorState extends State<_BudgetEditor> {
               ? parseMoneyInput(_amountControllers[category.id]!.text) ?? 0
               : 0),
     );
-    return SizedBox(
-      width: 720,
-      height: MediaQuery.sizeOf(context).height * 0.82,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            'Create a new budget version',
-            style: Theme.of(context).textTheme.headlineSmall,
-          ),
-          const SizedBox(height: 16),
-          TextField(
-            controller: _nameController,
-            decoration: const InputDecoration(labelText: 'Budget name'),
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  'Starts ${_effectiveFrom.year}-'
-                  '${_effectiveFrom.month.toString().padLeft(2, '0')}-'
-                  '${_effectiveFrom.day.toString().padLeft(2, '0')}',
-                ),
-              ),
-              TextButton(
-                onPressed: _pickEffectiveDate,
-                child: const Text('Change date'),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final (id, label) in const [
-                ('blank', 'Start blank'),
-                ('copy', 'Copy last month'),
-                ('split', '50/30/20 by group'),
-              ])
-                ChoiceChip(
-                  label: Text(label),
-                  selected: _shape == id,
-                  onSelected:
-                      id == 'copy' && widget.snapshot.activeBudget == null
-                      ? null
-                      : (_) => _selectShape(id),
-                ),
-            ],
-          ),
-          if (_shape == 'split') ...[
-            const SizedBox(height: 12),
-            TextField(
-              controller: _totalController,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              decoration: InputDecoration(
-                labelText: 'Monthly total (${widget.snapshot.currencyCode})',
-              ),
-              onChanged: (_) => setState(_applyFiftyThirtyTwenty),
-            ),
-          ],
-          const SizedBox(height: 12),
-          Expanded(
-            child: ListView(
-              children: [
-                for (final entry in categoryGroups.entries)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: V2DisclosureCard(
-                      title: groups[entry.key]?.name ?? 'Ungrouped',
-                      initiallyExpanded: true,
-                      child: Column(
-                        children: [
-                          for (final category in entry.value)
-                            Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 6),
-                              child: Row(
-                                children: [
-                                  Checkbox(
-                                    value: _includedCategoryIds.contains(
-                                      category.id,
+    final leftToAllocateMinor =
+        (parseMoneyInput(_totalController.text) ?? 0) - totalMinor;
+    final allocationLabel = _shape == 'split'
+        ? 'Left to allocate ${formatV2Money(leftToAllocateMinor, widget.snapshot.currencyCode)}'
+        : 'Total ${formatV2Money(totalMinor, widget.snapshot.currencyCode)}';
+    return LayoutBuilder(
+      builder: (context, constraints) => SizedBox(
+        width: 720,
+        height: constraints.hasBoundedHeight
+            ? constraints.maxHeight
+            : MediaQuery.sizeOf(context).height * 0.82,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: ListView(
+                padding: EdgeInsets.zero,
+                children: [
+                  Text(
+                    'Create a new budget version',
+                    style: Theme.of(context).textTheme.headlineSmall,
+                  ),
+                  const SizedBox(height: 16),
+                  TextField(
+                    controller: _nameController,
+                    decoration: const InputDecoration(labelText: 'Budget name'),
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Starts ${_effectiveFrom.year}-'
+                          '${_effectiveFrom.month.toString().padLeft(2, '0')}-'
+                          '${_effectiveFrom.day.toString().padLeft(2, '0')}',
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: _pickEffectiveDate,
+                        child: const Text('Change date'),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final (id, label) in const [
+                        ('blank', 'Start blank'),
+                        ('copy', 'Copy last month'),
+                        ('split', '50/30/20 by group'),
+                        ('history', 'From my spending'),
+                      ])
+                        ChoiceChip(
+                          label: Text(label),
+                          selected: _shape == id,
+                          onSelected:
+                              id == 'copy' &&
+                                  widget.snapshot.activeBudget == null
+                              ? null
+                              : (_) => _selectShape(id),
+                        ),
+                    ],
+                  ),
+                  if (_shape == 'split') ...[
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: _totalController,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      decoration: InputDecoration(
+                        labelText:
+                            'Monthly total (${widget.snapshot.currencyCode})',
+                      ),
+                      onChanged: (_) => setState(_applyFiftyThirtyTwenty),
+                    ),
+                  ],
+                  if (_shape == 'history') ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      _historyHasSpending
+                          ? 'Uses the average for the last 3 complete months. '
+                                'Months with no recorded spending count as zero.'
+                          : 'No categorized spending was found in the last 3 '
+                                'complete months. You can still add amounts.',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ],
+                  const SizedBox(height: 12),
+                  for (final entry in categoryGroups.entries)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: V2DisclosureCard(
+                        title: groups[entry.key]?.name ?? 'Ungrouped',
+                        initiallyExpanded: true,
+                        child: Column(
+                          children: [
+                            for (final category in entry.value)
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 6,
+                                ),
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        Checkbox(
+                                          value: _includedCategoryIds.contains(
+                                            category.id,
+                                          ),
+                                          onChanged: _saving
+                                              ? null
+                                              : (included) => setState(() {
+                                                  if (included == true) {
+                                                    _includedCategoryIds.add(
+                                                      category.id,
+                                                    );
+                                                  } else {
+                                                    _includedCategoryIds.remove(
+                                                      category.id,
+                                                    );
+                                                  }
+                                                }),
+                                        ),
+                                        Expanded(
+                                          child: Text(
+                                            category.name,
+                                            style: Theme.of(
+                                              context,
+                                            ).textTheme.titleSmall,
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                    onChanged: _saving
-                                        ? null
-                                        : (included) => setState(() {
-                                            if (included == true) {
-                                              _includedCategoryIds.add(
-                                                category.id,
-                                              );
-                                            } else {
-                                              _includedCategoryIds.remove(
-                                                category.id,
-                                              );
-                                            }
-                                          }),
-                                  ),
-                                  Expanded(child: Text(category.name)),
-                                  SizedBox(
-                                    width: 150,
-                                    child: TextField(
+                                    TextField(
                                       controller:
                                           _amountControllers[category.id],
                                       enabled:
@@ -658,6 +724,13 @@ class _BudgetEditorState extends State<_BudgetEditor> {
                                           _includedCategoryIds.contains(
                                             category.id,
                                           ),
+                                      scrollPadding: EdgeInsets.only(
+                                        bottom:
+                                            MediaQuery.viewInsetsOf(
+                                              context,
+                                            ).bottom +
+                                            24,
+                                      ),
                                       keyboardType:
                                           const TextInputType.numberWithOptions(
                                             decimal: true,
@@ -668,42 +741,71 @@ class _BudgetEditorState extends State<_BudgetEditor> {
                                       ),
                                       onChanged: (_) => setState(() {}),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
-                            ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
-          ),
-          if (_error != null) ...[
-            const SizedBox(height: 8),
-            Text(_error!, style: TextStyle(color: V2Palette.of(context).over)),
-          ],
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  'Total ${formatV2Money(totalMinor, widget.snapshot.currencyCode)}',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-              ),
-              TextButton(
-                onPressed: _saving ? null : () => Navigator.pop(context, false),
-                child: const Text('Cancel'),
-              ),
-              const SizedBox(width: 8),
-              FilledButton(
-                onPressed: _saving ? null : _save,
-                child: Text(_saving ? 'Saving…' : 'Save as new version'),
+            if (_error != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                _error!,
+                style: TextStyle(color: V2Palette.of(context).over),
               ),
             ],
-          ),
-        ],
+            const SizedBox(height: 12),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final total = Text(
+                  allocationLabel,
+                  style: Theme.of(context).textTheme.titleMedium,
+                );
+                final cancel = TextButton(
+                  onPressed: _saving
+                      ? null
+                      : () => Navigator.pop(context, false),
+                  child: const Text('Cancel'),
+                );
+                if (constraints.maxWidth < 460) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      total,
+                      Row(
+                        children: [
+                          cancel,
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: FilledButton(
+                              onPressed: _saving ? null : _save,
+                              child: Text(_saving ? 'Saving…' : 'Save'),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  );
+                }
+                return Row(
+                  children: [
+                    Expanded(child: total),
+                    cancel,
+                    const SizedBox(width: 8),
+                    FilledButton(
+                      onPressed: _saving ? null : _save,
+                      child: Text(_saving ? 'Saving…' : 'Save as new version'),
+                    ),
+                  ],
+                );
+              },
+            ),
+          ],
+        ),
       ),
     );
   }

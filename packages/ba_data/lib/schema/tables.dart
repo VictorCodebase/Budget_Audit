@@ -59,6 +59,36 @@ class VendorDefaults extends Table {
   String get tableName => 'vendor_defaults';
 }
 
+class VendorAliases extends Table {
+  TextColumn get aliasName =>
+      text().customConstraint('NOT NULL COLLATE NOCASE')();
+  TextColumn get vendorId =>
+      text().references(Vendors, #id, onDelete: KeyAction.cascade)();
+
+  @override
+  Set<Column<Object>> get primaryKey => {aliasName};
+
+  @override
+  String get tableName => 'vendor_aliases';
+}
+
+class ReferenceDefaults extends Table {
+  TextColumn get vendorId =>
+      text().references(Vendors, #id, onDelete: KeyAction.cascade)();
+  TextColumn get referenceRaw => text()();
+  TextColumn get categoryId =>
+      text().references(Categories, #id, onDelete: KeyAction.cascade)();
+  IntColumn get useCount => integer()();
+  IntColumn get lastUsed => integer()();
+  IntColumn get updatedAt => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {vendorId, referenceRaw};
+
+  @override
+  String get tableName => 'reference_defaults';
+}
+
 class Transactions extends Table {
   TextColumn get id => text()();
   IntColumn get date => integer()();
@@ -67,6 +97,7 @@ class Transactions extends Table {
       text().references(Categories, #id, onDelete: KeyAction.restrict)();
   IntColumn get amountMinor => integer()();
   TextColumn get note => text()();
+  TextColumn get referenceRaw => text().nullable()();
   TextColumn get sourceRef => text().nullable()();
   BoolColumn get isManual => boolean()();
   IntColumn get deletedAt => integer().nullable()();
@@ -84,8 +115,7 @@ class Budgets extends Table {
   TextColumn get name => text()();
   TextColumn get period => text()();
   IntColumn get effectiveFrom => integer()();
-  TextColumn get supersedesId =>
-      text().nullable().references(Budgets, #id)();
+  TextColumn get supersedesId => text().nullable().references(Budgets, #id)();
   IntColumn get archivedAt => integer().nullable()();
   IntColumn get updatedAt => integer()();
 

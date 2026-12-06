@@ -95,6 +95,257 @@ void main() {
     }
   });
 
+  test('suggests cautious merges and keeps the strongest defaults', () async {
+    final database = AppDatabase();
+    final store = V2Store(
+      database,
+      insightTemplates: InsightTemplatePack.decode(
+        await File('assets/copy/insights.en.json').readAsString(),
+      ),
+    );
+    try {
+      for (final (id, name) in [('food', 'Food'), ('transport', 'Transport')]) {
+        await database
+            .into(database.categories)
+            .insert(
+              CategoriesCompanion.insert(
+                id: id,
+                name: name,
+                isSaving: false,
+                color: '#123456',
+                updatedAt: 1,
+              ),
+            );
+      }
+      for (final (id, name) in [
+        ('source', 'River Lodge'),
+        ('target', 'River Lodges'),
+        ('different-code', 'MERU COUNTI (440113)'),
+        ('county', 'MERU COUNTY (440112)'),
+      ]) {
+        await database
+            .into(database.vendors)
+            .insert(VendorsCompanion.insert(id: id, name: name, updatedAt: 1));
+      }
+      await database
+          .into(database.transactions)
+          .insert(
+            TransactionsCompanion.insert(
+              id: 'source-transaction',
+              date: 1,
+              vendorId: 'source',
+              categoryId: 'food',
+              amountMinor: 100,
+              note: '',
+              isManual: false,
+              updatedAt: 1,
+            ),
+          );
+      for (final id in ['target-transaction-1', 'target-transaction-2']) {
+        await database
+            .into(database.transactions)
+            .insert(
+              TransactionsCompanion.insert(
+                id: id,
+                date: 2,
+                vendorId: 'target',
+                categoryId: 'transport',
+                amountMinor: 100,
+                note: '',
+                isManual: false,
+                updatedAt: 1,
+              ),
+            );
+      }
+      await database
+          .into(database.vendorDefaults)
+          .insert(
+            VendorDefaultsCompanion.insert(
+              vendorId: 'source',
+              categoryId: 'food',
+              useCount: 5,
+              lastUsed: 5,
+              updatedAt: 5,
+            ),
+          );
+      await database
+          .into(database.vendorDefaults)
+          .insert(
+            VendorDefaultsCompanion.insert(
+              vendorId: 'target',
+              categoryId: 'transport',
+              useCount: 3,
+              lastUsed: 6,
+              updatedAt: 6,
+            ),
+          );
+      await database
+          .into(database.referenceDefaults)
+          .insert(
+            ReferenceDefaultsCompanion.insert(
+              vendorId: 'source',
+              referenceRaw: 'REF-1',
+              categoryId: 'food',
+              useCount: 2,
+              lastUsed: 5,
+              updatedAt: 5,
+            ),
+          );
+      await database
+          .into(database.referenceDefaults)
+          .insert(
+            ReferenceDefaultsCompanion.insert(
+              vendorId: 'target',
+              referenceRaw: 'REF-1',
+              categoryId: 'transport',
+              useCount: 1,
+              lastUsed: 6,
+              updatedAt: 6,
+            ),
+          );
+      await database
+          .into(database.vendorAliases)
+          .insert(
+            VendorAliasesCompanion.insert(
+              aliasName: 'previous river lodge',
+              vendorId: 'source',
+            ),
+          );
+
+      final suggestions = await store.vendorMergeSuggestions();
+      expect(
+        suggestions.where(
+          (item) =>
+              item.sourceVendorId == 'source' &&
+              item.targetVendorId == 'target',
+        ),
+        hasLength(1),
+      );
+      expect(
+        suggestions.any(
+          (item) =>
+              item.sourceVendorId == 'different-code' ||
+              item.targetVendorId == 'different-code',
+        ),
+        isFalse,
+      );
+
+      await store.mergeVendors(
+        sourceVendorId: 'source',
+        targetVendorId: 'target',
+      );
+
+      expect(
+        await (database.select(
+          database.vendors,
+        )..where((row) => row.id.equals('source'))).getSingleOrNull(),
+        null,
+      );
+      expect(
+        (await database.select(database.transactions).get())
+            .map((item) => item.vendorId)
+            .toSet(),
+        {'target'},
+      );
+      final mergedDefault = await (database.select(
+        database.vendorDefaults,
+      )..where((row) => row.vendorId.equals('target'))).getSingle();
+      expect(mergedDefault.categoryId, 'food');
+      expect(mergedDefault.useCount, 8);
+      final mergedReference =
+          await (database.select(database.referenceDefaults)..where(
+                (row) =>
+                    row.vendorId.equals('target') &
+                    row.referenceRaw.equals('REF-1'),
+              ))
+              .getSingle();
+      expect(mergedReference.categoryId, 'food');
+      expect(mergedReference.useCount, 3);
+      final aliases = await database.select(database.vendorAliases).get();
+      expect(
+        aliases
+            .where(
+              (item) =>
+                  item.aliasName == 'river lodge' ||
+                  item.aliasName == 'previous river lodge',
+            )
+            .map((item) => item.vendorId)
+            .toSet(),
+        {'target'},
+      );
+      expect(
+        (await store.importVendorDefaultCategoryMap())['river lodge'],
+        'food',
+      );
+      expect(
+        (await store.referenceDefaultCategoryMap())[(
+          'previous river lodge',
+          'REF-1',
+        )],
+        'food',
+      );
+    } finally {
+      await store.close();
+    }
+  });
+
+  test('averages spend across the last three complete months', () async {
+    final database = AppDatabase();
+    final store = V2Store(
+      database,
+      insightTemplates: InsightTemplatePack.decode(
+        await File('assets/copy/insights.en.json').readAsString(),
+      ),
+    );
+    try {
+      await database
+          .into(database.categories)
+          .insert(
+            CategoriesCompanion.insert(
+              id: 'food',
+              name: 'Food',
+              isSaving: false,
+              color: '#123456',
+              updatedAt: 1,
+            ),
+          );
+      await database
+          .into(database.vendors)
+          .insert(
+            VendorsCompanion.insert(id: 'vendor', name: 'Market', updatedAt: 1),
+          );
+      for (final (id, date, amount) in [
+        ('may', DateTime.utc(2026, 5, 10), 600),
+        ('july', DateTime.utc(2026, 7, 10), 900),
+        ('august', DateTime.utc(2026, 8, 10), 3000),
+      ]) {
+        await database
+            .into(database.transactions)
+            .insert(
+              TransactionsCompanion.insert(
+                id: id,
+                date: date.millisecondsSinceEpoch,
+                vendorId: 'vendor',
+                categoryId: 'food',
+                amountMinor: amount,
+                note: '',
+                isManual: false,
+                updatedAt: date.millisecondsSinceEpoch,
+              ),
+            );
+      }
+
+      expect(
+        await store.averageMonthlySpendByCategory(
+          asOf: DateTime.utc(2026, 8, 15),
+        ),
+        {'food': 500},
+      );
+    } finally {
+      await store.close();
+    }
+  });
+
   test('updates category and current budget amount together', () async {
     final database = AppDatabase();
     final store = V2Store(

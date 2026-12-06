@@ -232,17 +232,15 @@ class _CategoriesContent extends StatelessWidget {
   }
 
   Future<void> _createGroup(BuildContext context, VoidCallback reload) async {
-    final controller = TextEditingController();
     final color = V2Palette.of(context).brand;
     final name = await V2ResponsiveModal.show<String>(
       context,
       child: _SimpleNameForm(
         title: 'New group',
-        controller: controller,
+        submitLabel: 'Create group',
         onSave: (value) => Navigator.pop(context, value),
       ),
     );
-    controller.dispose();
     if (name == null || !context.mounted) return;
     try {
       await store.saveGroup(name: name, color: colorToHex(color));
@@ -264,16 +262,15 @@ class _CategoriesContent extends StatelessWidget {
     Group group,
     VoidCallback reload,
   ) async {
-    final controller = TextEditingController(text: group.name);
     final name = await V2ResponsiveModal.show<String>(
       context,
       child: _SimpleNameForm(
         title: 'Rename group',
-        controller: controller,
+        initialName: group.name,
+        submitLabel: 'Save group',
         onSave: (value) => Navigator.pop(context, value),
       ),
     );
-    controller.dispose();
     if (name == null || !context.mounted) return;
     try {
       await store.saveGroup(id: group.id, name: name, color: group.color);
@@ -546,105 +543,109 @@ class _CategoryEditorState extends State<_CategoryEditor> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          widget.category == null ? 'New category' : 'Edit category',
-          style: Theme.of(context).textTheme.titleLarge,
-        ),
-        const SizedBox(height: 16),
-        TextField(
-          controller: _nameController,
-          autofocus: true,
-          decoration: const InputDecoration(labelText: 'Category name'),
-        ),
-        const SizedBox(height: 12),
-        DropdownButtonFormField<String?>(
-          initialValue: _groupId,
-          decoration: const InputDecoration(labelText: 'Group'),
-          items: [
-            const DropdownMenuItem<String?>(
-              value: null,
-              child: Text('No group'),
-            ),
-            for (final group in widget.groups)
-              DropdownMenuItem<String?>(
-                value: group.id,
-                child: Text(group.name),
-              ),
-          ],
-          onChanged: (value) => setState(() => _groupId = value),
-        ),
-        if (widget.activeBudget != null) ...[
-          const SizedBox(height: 12),
+    return SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            widget.category == null ? 'New category' : 'Edit category',
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+          const SizedBox(height: 16),
           TextField(
-            controller: _budgetAmountController,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: InputDecoration(
-              labelText:
-                  '${widget.activeBudget!.name} amount (${widget.currencyCode})',
-              helperText:
-                  'Leave blank to remove this category from the budget.',
+            controller: _nameController,
+            autofocus: true,
+            decoration: const InputDecoration(labelText: 'Category name'),
+          ),
+          const SizedBox(height: 12),
+          DropdownButtonFormField<String?>(
+            initialValue: _groupId,
+            decoration: const InputDecoration(labelText: 'Group'),
+            items: [
+              const DropdownMenuItem<String?>(
+                value: null,
+                child: Text('No group'),
+              ),
+              for (final group in widget.groups)
+                DropdownMenuItem<String?>(
+                  value: group.id,
+                  child: Text(group.name),
+                ),
+            ],
+            onChanged: (value) => setState(() => _groupId = value),
+          ),
+          if (widget.activeBudget != null) ...[
+            const SizedBox(height: 12),
+            TextField(
+              controller: _budgetAmountController,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              decoration: InputDecoration(
+                labelText:
+                    '${widget.activeBudget!.name} amount (${widget.currencyCode})',
+                helperText:
+                    'Leave blank to remove this category from the budget.',
+              ),
+            ),
+          ],
+          const SizedBox(height: 16),
+          Text('Colour', style: Theme.of(context).textTheme.titleSmall),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              for (final swatch in V2Palette.categorySwatches)
+                InkWell(
+                  onTap: () => setState(() => _color = swatch),
+                  borderRadius: BorderRadius.circular(20),
+                  child: Container(
+                    width: 32,
+                    height: 32,
+                    decoration: BoxDecoration(
+                      color: swatch,
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: _color.toARGB32() == swatch.toARGB32()
+                            ? V2Palette.of(context).text
+                            : swatch,
+                        width: 2,
+                      ),
+                    ),
+                    child: _color.toARGB32() == swatch.toARGB32()
+                        ? const Icon(Icons.check, size: 18)
+                        : null,
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text("This is money I'm setting aside"),
+            value: _isSaving,
+            onChanged: (value) => setState(() => _isSaving = value),
+          ),
+          if (_error != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                _error!,
+                style: TextStyle(color: V2Palette.of(context).over),
+              ),
+            ),
+          const SizedBox(height: 12),
+          Align(
+            alignment: Alignment.centerRight,
+            child: FilledButton(
+              onPressed: _saving ? null : _save,
+              child: Text(_saving ? 'Saving…' : 'Save category'),
             ),
           ),
         ],
-        const SizedBox(height: 16),
-        Text('Colour', style: Theme.of(context).textTheme.titleSmall),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 10,
-          runSpacing: 10,
-          children: [
-            for (final swatch in V2Palette.categorySwatches)
-              InkWell(
-                onTap: () => setState(() => _color = swatch),
-                borderRadius: BorderRadius.circular(20),
-                child: Container(
-                  width: 32,
-                  height: 32,
-                  decoration: BoxDecoration(
-                    color: swatch,
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: _color.toARGB32() == swatch.toARGB32()
-                          ? V2Palette.of(context).text
-                          : swatch,
-                      width: 2,
-                    ),
-                  ),
-                  child: _color.toARGB32() == swatch.toARGB32()
-                      ? const Icon(Icons.check, size: 18)
-                      : null,
-                ),
-              ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        SwitchListTile(
-          contentPadding: EdgeInsets.zero,
-          title: const Text("This is money I'm setting aside"),
-          value: _isSaving,
-          onChanged: (value) => setState(() => _isSaving = value),
-        ),
-        if (_error != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Text(
-              _error!,
-              style: TextStyle(color: V2Palette.of(context).over),
-            ),
-          ),
-        const SizedBox(height: 12),
-        Align(
-          alignment: Alignment.centerRight,
-          child: FilledButton(
-            onPressed: _saving ? null : _save,
-            child: Text(_saving ? 'Saving…' : 'Save category'),
-          ),
-        ),
-      ],
+      ),
     );
   }
 }
@@ -752,16 +753,31 @@ class _ManualSavingFormState extends State<_ManualSavingForm> {
   }
 }
 
-class _SimpleNameForm extends StatelessWidget {
+class _SimpleNameForm extends StatefulWidget {
   const _SimpleNameForm({
     required this.title,
-    required this.controller,
+    required this.submitLabel,
     required this.onSave,
+    this.initialName = '',
   });
 
   final String title;
-  final TextEditingController controller;
+  final String submitLabel;
+  final String initialName;
   final ValueChanged<String> onSave;
+
+  @override
+  State<_SimpleNameForm> createState() => _SimpleNameFormState();
+}
+
+class _SimpleNameFormState extends State<_SimpleNameForm> {
+  late final _controller = TextEditingController(text: widget.initialName);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -769,20 +785,20 @@ class _SimpleNameForm extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(title, style: Theme.of(context).textTheme.titleLarge),
+        Text(widget.title, style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 16),
         TextField(
-          controller: controller,
+          controller: _controller,
           autofocus: true,
           decoration: const InputDecoration(labelText: 'Name'),
-          onSubmitted: onSave,
+          onSubmitted: widget.onSave,
         ),
         const SizedBox(height: 16),
         Align(
           alignment: Alignment.centerRight,
           child: FilledButton(
-            onPressed: () => onSave(controller.text),
-            child: const Text('Create group'),
+            onPressed: () => widget.onSave(_controller.text),
+            child: Text(widget.submitLabel),
           ),
         ),
       ],

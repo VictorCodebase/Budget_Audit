@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:ba_data/ba_data.dart';
+import 'package:drift/native.dart';
 import 'package:sqlite3/sqlite3.dart';
 import 'package:test/test.dart';
 
@@ -7,12 +10,16 @@ import 'sqlite_test_setup.dart';
 void main() {
   setUpAll(configureSqliteTestLibrary);
   late AppDatabase database;
+  var shouldCloseDatabase = true;
 
   setUp(() {
     database = AppDatabase();
+    shouldCloseDatabase = true;
   });
 
-  tearDown(() => database.close());
+  tearDown(() async {
+    if (shouldCloseDatabase) await database.close();
+  });
 
   test('creates all v2 tables', () async {
     final tables = await database
@@ -30,12 +37,21 @@ void main() {
         'categories',
         'vendors',
         'vendor_defaults',
+        'vendor_aliases',
+        'reference_defaults',
         'transactions',
         'budgets',
         'budget_lines',
         'sync_state',
         'meta',
       }),
+    );
+    final transactionColumns = await database
+        .customSelect('PRAGMA table_info(transactions)')
+        .get();
+    expect(
+      transactionColumns.map((row) => row.read<String>('name')),
+      contains('reference_raw'),
     );
   });
 
@@ -105,4 +121,80 @@ void main() {
       throwsA(isA<SqliteException>()),
     );
   });
+
+  test(
+    'upgrades a version 1 database with reference metadata tables',
+    () async {
+      await database.close();
+      shouldCloseDatabase = false;
+      final directory = await Directory.systemTemp.createTemp(
+        'budget-audit-schema-',
+      );
+      final file = File('${directory.path}/legacy.sqlite');
+      final legacy = sqlite3.open(file.path);
+      legacy.execute(
+        'CREATE TABLE vendors ('
+        'id TEXT PRIMARY KEY, name TEXT NOT NULL, updated_at INTEGER NOT NULL)',
+      );
+      legacy.execute(
+        'CREATE TABLE categories ('
+        'id TEXT PRIMARY KEY, group_id TEXT NULL, name TEXT NOT NULL, '
+        'is_saving INTEGER NOT NULL, color TEXT NOT NULL, archived_at INTEGER, '
+        'updated_at INTEGER NOT NULL)',
+      );
+      legacy.execute(
+        'CREATE TABLE transactions ('
+        'id TEXT PRIMARY KEY, date INTEGER NOT NULL, vendor_id TEXT NOT NULL, '
+        'category_id TEXT NOT NULL, amount_minor INTEGER NOT NULL, '
+        'note TEXT NOT NULL, source_ref TEXT NULL, is_manual INTEGER NOT NULL, '
+        'deleted_at INTEGER NULL, updated_at INTEGER NOT NULL)',
+      );
+      legacy.execute("INSERT INTO vendors VALUES ('vendor-1', 'Market', 1)");
+      legacy.execute(
+        "INSERT INTO categories VALUES "
+        "('category-1', NULL, 'Food', 0, '#123456', NULL, 1)",
+      );
+      legacy.execute(
+        "INSERT INTO transactions VALUES "
+        "('transaction-1', 1, 'vendor-1', 'category-1', 500, 'REF-1', "
+        "'source-1', 0, NULL, 1)",
+      );
+      legacy.execute('PRAGMA user_version = 1');
+      legacy.dispose();
+
+      final upgraded = AppDatabase(NativeDatabase(file));
+      try {
+        final columns = await upgraded
+            .customSelect('PRAGMA table_info(transactions)')
+            .get();
+        expect(
+          columns.map((row) => row.read<String>('name')),
+          contains('reference_raw'),
+        );
+        final preservedTransaction = await upgraded
+            .customSelect(
+              'SELECT id, note, reference_raw FROM transactions '
+              "WHERE id = 'transaction-1'",
+            )
+            .getSingle();
+        expect(preservedTransaction.read<String>('note'), 'REF-1');
+        expect(preservedTransaction.read<String?>('reference_raw'), null);
+        final newTables = await upgraded
+            .customSelect(
+              "SELECT name FROM sqlite_master WHERE type = 'table' "
+              "AND name IN ('vendor_aliases', 'reference_defaults')",
+            )
+            .get();
+        expect(newTables, hasLength(2));
+        final version = await upgraded
+            .customSelect('PRAGMA user_version')
+            .getSingle();
+        expect(version.read<int>('user_version'), 2);
+      } finally {
+        await upgraded.close();
+        await file.delete();
+        await directory.delete();
+      }
+    },
+  );
 }

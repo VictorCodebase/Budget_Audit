@@ -147,6 +147,51 @@ class _SettingsContent extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           V2DisclosureCard(
+            title: 'Similar vendors',
+            summary: '${snapshot.vendorMergeSuggestions.length} suggestions',
+            initiallyExpanded: snapshot.vendorMergeSuggestions.isNotEmpty,
+            child: snapshot.vendorMergeSuggestions.isEmpty
+                ? Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Text(
+                      "I'll suggest close vendor names here. Nothing is grouped unless you choose it.",
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: V2Palette.of(context).textMuted,
+                      ),
+                    ),
+                  )
+                : Column(
+                    children: [
+                      for (final suggestion in snapshot.vendorMergeSuggestions)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 6),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Text(
+                                suggestion.sourceName,
+                                style: Theme.of(context).textTheme.titleSmall,
+                              ),
+                              Text('Could be ${suggestion.targetName}'),
+                              Align(
+                                alignment: Alignment.centerLeft,
+                                child: TextButton(
+                                  onPressed: () => _mergeVendors(
+                                    context,
+                                    suggestion,
+                                    reload,
+                                  ),
+                                  child: const Text('Group'),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                    ],
+                  ),
+          ),
+          const SizedBox(height: 12),
+          V2DisclosureCard(
             title: "Vendors I've learned",
             summary: '${snapshot.vendorDefaults.length} saved categories',
             initiallyExpanded: true,
@@ -304,6 +349,53 @@ class _SettingsContent extends StatelessWidget {
           context,
           'The learned vendor could not be removed. Try again.',
         );
+      }
+    }
+  }
+
+  Future<void> _mergeVendors(
+    BuildContext context,
+    VendorMergeSuggestion suggestion,
+    VoidCallback reload,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Group these vendors?'),
+        content: Text(
+          'Move purchases from ${suggestion.sourceName} to '
+          '${suggestion.targetName}? Future imports with either name will be '
+          'grouped together. This cannot be undone.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Group vendors'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    try {
+      await store.mergeVendors(
+        sourceVendorId: suggestion.sourceVendorId,
+        targetVendorId: suggestion.targetVendorId,
+      );
+      if (!context.mounted) return;
+      reload();
+      _message(context, 'Vendors grouped.');
+    } on StateError {
+      if (context.mounted) {
+        _message(context, 'One of these vendors is no longer available.');
+      }
+    } on Exception catch (error, stackTrace) {
+      _reportSettingsError(error, stackTrace, 'group similar vendors');
+      if (context.mounted) {
+        _message(context, 'The vendors could not be grouped. Try again.');
       }
     }
   }

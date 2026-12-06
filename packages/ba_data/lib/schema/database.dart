@@ -7,23 +7,27 @@ export 'tables.dart';
 
 part 'database.g.dart';
 
-@DriftDatabase(tables: [
-  Groups,
-  Categories,
-  Vendors,
-  VendorDefaults,
-  Transactions,
-  Budgets,
-  BudgetLines,
-  SyncState,
-  Meta,
-])
+@DriftDatabase(
+  tables: [
+    Groups,
+    Categories,
+    Vendors,
+    VendorDefaults,
+    VendorAliases,
+    ReferenceDefaults,
+    Transactions,
+    Budgets,
+    BudgetLines,
+    SyncState,
+    Meta,
+  ],
+)
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor])
-      : super(executor ?? NativeDatabase.memory());
+    : super(executor ?? NativeDatabase.memory());
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration {
@@ -56,10 +60,26 @@ class AppDatabase extends _$AppDatabase {
           'FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE CASCADE)',
         );
         await customStatement(
+          'CREATE TABLE vendor_aliases ('
+          'alias_name TEXT NOT NULL COLLATE NOCASE PRIMARY KEY, '
+          'vendor_id TEXT NOT NULL, '
+          'FOREIGN KEY (vendor_id) REFERENCES vendors(id) ON DELETE CASCADE)',
+        );
+        await customStatement(
+          'CREATE TABLE reference_defaults ('
+          'vendor_id TEXT NOT NULL, reference_raw TEXT NOT NULL, '
+          'category_id TEXT NOT NULL, use_count INTEGER NOT NULL, '
+          'last_used INTEGER NOT NULL, updated_at INTEGER NOT NULL, '
+          'PRIMARY KEY (vendor_id, reference_raw), '
+          'FOREIGN KEY (vendor_id) REFERENCES vendors(id) ON DELETE CASCADE, '
+          'FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE CASCADE)',
+        );
+        await customStatement(
           'CREATE TABLE transactions ('
           'id TEXT PRIMARY KEY, date INTEGER NOT NULL, vendor_id TEXT NOT NULL, '
           'category_id TEXT NOT NULL, amount_minor INTEGER NOT NULL, '
-          'note TEXT NOT NULL, source_ref TEXT NULL, is_manual INTEGER NOT NULL '
+          'note TEXT NOT NULL, reference_raw TEXT NULL, source_ref TEXT NULL, '
+          'is_manual INTEGER NOT NULL '
           'CHECK (is_manual IN (0, 1)), deleted_at INTEGER NULL, '
           'updated_at INTEGER NOT NULL, '
           'FOREIGN KEY (vendor_id) REFERENCES vendors(id), '
@@ -94,6 +114,13 @@ class AppDatabase extends _$AppDatabase {
           'unique_transactions_source_ref '
           'ON transactions(source_ref) WHERE source_ref IS NOT NULL',
         );
+      },
+      onUpgrade: (migrator, from, to) async {
+        if (from < 2) {
+          await migrator.addColumn(transactions, transactions.referenceRaw);
+          await migrator.createTable(vendorAliases);
+          await migrator.createTable(referenceDefaults);
+        }
       },
       beforeOpen: (details) async {
         await customStatement('PRAGMA foreign_keys = ON');
