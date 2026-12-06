@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Budget Audit
+Comment=See where your money went and how it compares with your budget
+Exec=budget-audit
+Icon=io.github.victorcodebase.BudgetAudit
+Terminal=false
+Categories=Office;Finance;

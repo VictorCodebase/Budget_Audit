@@ -63,4 +63,95 @@ void main() {
       ThemeMode.dark.toString(),
     );
   });
+
+  testWidgets('similar vendors are only grouped after confirmation', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final themeProvider = ThemeProvider();
+    await themeProvider.ready;
+    final database = AppDatabase();
+    final store = V2Store(
+      database,
+      insightTemplates: InsightTemplatePack.decode(
+        File('assets/copy/insights.en.json').readAsStringSync(),
+      ),
+    );
+    addTearDown(themeProvider.dispose);
+    addTearDown(store.close);
+    await database
+        .into(database.categories)
+        .insert(
+          CategoriesCompanion.insert(
+            id: 'food',
+            name: 'Food',
+            isSaving: false,
+            color: '#123456',
+            updatedAt: 1,
+          ),
+        );
+    for (final (id, name) in [
+      ('source', 'River Lodge'),
+      ('target', 'River Lodges'),
+    ]) {
+      await database
+          .into(database.vendors)
+          .insert(VendorsCompanion.insert(id: id, name: name, updatedAt: 1));
+    }
+    for (final (id, vendorId) in [
+      ('source-transaction', 'source'),
+      ('target-transaction-1', 'target'),
+      ('target-transaction-2', 'target'),
+    ]) {
+      await database
+          .into(database.transactions)
+          .insert(
+            TransactionsCompanion.insert(
+              id: id,
+              date: 1,
+              vendorId: vendorId,
+              categoryId: 'food',
+              amountMinor: 100,
+              note: '',
+              isManual: false,
+              updatedAt: 1,
+            ),
+          );
+    }
+
+    await tester.pumpWidget(
+      ChangeNotifierProvider.value(
+        value: themeProvider,
+        child: MaterialApp(
+          theme: V2Theme.light(),
+          darkTheme: V2Theme.dark(),
+          home: Scaffold(body: V2SettingsPage(store: store)),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Could be River Lodges'), findsOneWidget);
+
+    final groupAction = find.widgetWithText(TextButton, 'Group').first;
+    await tester.ensureVisible(groupAction);
+    await tester.pumpAndSettle();
+    await tester.tap(groupAction);
+    await tester.pumpAndSettle();
+    expect(find.text('Group these vendors?'), findsOneWidget);
+    await tester.tap(find.text('Group vendors'));
+    await tester.pumpAndSettle();
+
+    expect(
+      await (database.select(
+        database.vendors,
+      )..where((row) => row.id.equals('source'))).getSingleOrNull(),
+      null,
+    );
+    expect(
+      await (database.select(
+        database.vendorAliases,
+      )..where((row) => row.aliasName.equals('river lodge'))).getSingleOrNull(),
+      isNotNull,
+    );
+  });
 }

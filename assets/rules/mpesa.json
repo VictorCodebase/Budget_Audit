@@ -1,7 +1,7 @@
 {
   "institution": "M-PESA",
-  "rule_version": 1,
-  "engine_min": 1,
+  "rule_version": 2,
+  "engine_min": 2,
   "extractor": "pdf_words",
   "detect": {
     "markers": ["M-PESA", "Receipt No", "Completion Time", "Paid In", "Withdrawn"]
@@ -14,6 +14,7 @@
     "inherit_previous": ["Receipt No", "Completion Time"]
   },
   "direction": "drcr_column",
+  "channel_words": ["Fuliza", "Online", "M-Pesa"],
   "fields": {
     "source_ref": "Receipt No",
     "date": "Completion Time",
@@ -43,6 +44,9 @@
     {"contains": "Bundle Purchase", "normalize": "Safaricom Data Bundles"},
     {"contains": "Customer Payment", "normalize": "Mobile Money Payment"},
     {"contains": "Funds received", "normalize": "Funds Received"},
+    {
+      "match": "(?:Pay Bill Online|Merchant Payment)(?:\\s+(?:Fuliza|Online|M-Pesa))*\\s+to\\s+(?<code>\\d{6,})(?:\\s*-\\s*|\\s+)(?<name>[\\s\\S]*?)(?:\\s+Acc\\.\\s*(?<reference>[\\s\\S]*))?$"
+    },
     {"match": ".*", "normalize": "Preserve"}
   ]
 }

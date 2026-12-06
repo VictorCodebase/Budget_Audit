@@ -14,6 +14,19 @@ import '../import/import_page.dart';
 import '../shared/v2_snapshot_view.dart';
 import '../../services/setup/setup_service.dart';
 
+const _forgottenBudgetItems = <({String name, String groupId, bool isSaving})>[
+  (name: 'Airtime and data', groupId: 'needs', isSaving: false),
+  (name: 'Rent', groupId: 'needs', isSaving: false),
+  (name: 'Electricity', groupId: 'needs', isSaving: false),
+  (name: 'Water', groupId: 'needs', isSaving: false),
+  (name: 'Transport', groupId: 'needs', isSaving: false),
+  (name: 'School fees', groupId: 'needs', isSaving: false),
+  (name: 'Subscriptions', groupId: 'wants', isSaving: false),
+  (name: 'Medical', groupId: 'needs', isSaving: false),
+  (name: 'Giving', groupId: 'wants', isSaving: false),
+  (name: 'Savings', groupId: 'savings', isSaving: true),
+];
+
 class V2OnboardingPage extends StatefulWidget {
   const V2OnboardingPage({required this.store, this.mascot, super.key});
 
@@ -304,8 +317,9 @@ class _OnboardingFlowState extends State<_OnboardingFlow> {
     }
     for (final category in selected.where((item) => !_isUnbudgeted(item))) {
       final value = _amountControllers[_categoryKey(category)]?.text.trim();
-      if (value == null || value.isEmpty || parseMoneyInput(value) == null) {
-        setState(() => _error = 'Enter an amount for every budget category.');
+      if (value == null || value.isEmpty) continue;
+      if (parseMoneyInput(value) == null) {
+        setState(() => _error = 'Check the amount for ${category.name}.');
         return;
       }
     }
@@ -414,7 +428,7 @@ class _OnboardingFlowState extends State<_OnboardingFlow> {
     await _saveDraft();
   }
 
-  Future<void> _addCategory() async {
+  Future<void> _addCategory({String? groupId}) async {
     final groups = widget.data.starterPack.groups;
     final swatches = widget.data.starterPack.swatches;
     final created = await V2ResponsiveModal.show<SetupCategoryDraft>(
@@ -422,7 +436,7 @@ class _OnboardingFlowState extends State<_OnboardingFlow> {
       child: _SetupCategoryEditor(
         category: SetupCategoryDraft(
           name: '',
-          groupId: groups.firstOrNull?.id,
+          groupId: groupId ?? groups.firstOrNull?.id,
           isSaving: false,
           color: swatches.first,
         ),
@@ -441,6 +455,33 @@ class _OnboardingFlowState extends State<_OnboardingFlow> {
     }
     setState(() {
       _categories.add(created);
+      _error = null;
+    });
+    _syncAmountControllers();
+    await _saveDraft();
+  }
+
+  Future<void> _addSuggestedCategory(
+    ({String name, String groupId, bool isSaving}) suggestion,
+  ) async {
+    if (_categories.any(
+      (category) =>
+          category.name.trim().toLowerCase() == suggestion.name.toLowerCase(),
+    )) {
+      return;
+    }
+    final group = widget.data.starterPack.groups.firstWhere(
+      (item) => item.id == suggestion.groupId,
+    );
+    setState(() {
+      _categories.add(
+        SetupCategoryDraft(
+          name: suggestion.name,
+          groupId: suggestion.groupId,
+          isSaving: suggestion.isSaving,
+          color: group.color,
+        ),
+      );
       _error = null;
     });
     _syncAmountControllers();
@@ -482,6 +523,14 @@ class _OnboardingFlowState extends State<_OnboardingFlow> {
     for (final category in pack.categories) {
       grouped.putIfAbsent(category.groupId ?? '', () => []).add(category);
     }
+    for (final categories in grouped.values) {
+      categories.sort((a, b) => _compareCategoryNames(a.name, b.name));
+    }
+    final customCategories =
+        _categories.where((category) => category.starterId == null).toList()
+          ..sort((a, b) => _compareCategoryNames(a.name, b.name));
+    final budgetCategories = [..._categories]
+      ..sort((a, b) => _compareCategoryNames(a.name, b.name));
     final groupsById = {for (final group in pack.groups) group.id: group};
     final budgetableCategories = _categories
         .where((category) => !_isUnbudgeted(category))
@@ -591,13 +640,23 @@ class _OnboardingFlowState extends State<_OnboardingFlow> {
                                 unawaited(_saveDraft());
                               },
                             ),
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: TextButton.icon(
+                              onPressed: () => _addCategory(
+                                groupId: entry.key.isEmpty ? null : entry.key,
+                              ),
+                              icon: const Icon(Icons.add),
+                              label: const Text(
+                                'Add a new item to your budget',
+                              ),
+                            ),
+                          ),
                         ],
                       ),
                     ),
                   ),
-                for (final category in _categories.where(
-                  (item) => item.starterId == null,
-                ))
+                for (final category in customCategories)
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     title: Text(category.name),
@@ -627,8 +686,33 @@ class _OnboardingFlowState extends State<_OnboardingFlow> {
                   child: TextButton.icon(
                     onPressed: _addCategory,
                     icon: const Icon(Icons.add),
-                    label: const Text('Add a category'),
+                    label: const Text('Add a new item to your budget'),
                   ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Commonly forgotten items',
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final suggestion in _forgottenBudgetItems)
+                      ActionChip(
+                        label: Text(suggestion.name),
+                        onPressed:
+                            _categories.any(
+                              (category) =>
+                                  category.name.trim().toLowerCase() ==
+                                  suggestion.name.toLowerCase(),
+                            )
+                            ? null
+                            : () =>
+                                  unawaited(_addSuggestedCategory(suggestion)),
+                      ),
+                  ],
                 ),
               ],
             ),
@@ -687,95 +771,108 @@ class _OnboardingFlowState extends State<_OnboardingFlow> {
                   ],
                 ),
                 const SizedBox(height: 16),
+                const Text(
+                  "Don't worry about missing something. Anything not in your "
+                  'budget shows up as unbudgeted, and you can add it later.',
+                ),
+                const SizedBox(height: 16),
                 if (_categories.isEmpty)
-                  const Text('Choose at least one category above.')
+                  const Text(
+                    'Add one item above to start. You can fill in its amount later.',
+                  )
                 else
-                  for (final category in _categories)
+                  for (final category in budgetCategories)
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 5),
-                      child: Row(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  category.name,
-                                  style: Theme.of(
-                                    context,
-                                  ).textTheme.titleMedium,
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      category.name,
+                                      style: Theme.of(
+                                        context,
+                                      ).textTheme.titleMedium,
+                                    ),
+                                    if (category.isSaving)
+                                      Text(
+                                        'Set aside',
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .bodySmall
+                                            ?.copyWith(
+                                              color: V2Palette.of(
+                                                context,
+                                              ).textMuted,
+                                            ),
+                                      ),
+                                  ],
                                 ),
-                                if (category.isSaving)
-                                  Text(
-                                    'Set aside',
-                                    style: Theme.of(context).textTheme.bodySmall
-                                        ?.copyWith(
-                                          color: V2Palette.of(
-                                            context,
-                                          ).textMuted,
-                                        ),
-                                  ),
-                              ],
-                            ),
+                              ),
+                              IconButton(
+                                tooltip: 'Remove category',
+                                onPressed: () => _removeCategory(category),
+                                icon: const Icon(Icons.remove_circle_outline),
+                              ),
+                            ],
                           ),
                           if (_isUnbudgeted(category))
                             const V2StatusChip(label: 'Tracked, not budgeted')
                           else
-                            SizedBox(
-                              width: 155,
-                              child: TextField(
-                                controller:
-                                    _amountControllers[_categoryKey(category)],
-                                keyboardType:
-                                    const TextInputType.numberWithOptions(
-                                      decimal: true,
-                                    ),
-                                textInputAction: TextInputAction.next,
-                                decoration: InputDecoration(
-                                  labelText: _currency,
-                                  hintText: 'Amount',
-                                  isDense: true,
-                                ),
-                                onTap: () {
-                                  final controller =
-                                      _amountControllers[_categoryKey(
-                                        category,
-                                      )]!;
-                                  controller.selection = TextSelection(
-                                    baseOffset: 0,
-                                    extentOffset: controller.text.length,
-                                  );
-                                },
-                                focusNode:
-                                    _amountFocusNodes[_categoryKey(category)],
-                                onSubmitted: (_) {
-                                  final budgetable = _categories
-                                      .where((item) => !_isUnbudgeted(item))
-                                      .toList();
-                                  final index = budgetable.indexOf(category);
-                                  if (index >= 0 &&
-                                      index + 1 < budgetable.length) {
-                                    FocusScope.of(context).requestFocus(
-                                      _amountFocusNodes[_categoryKey(
-                                        budgetable[index + 1],
-                                      )],
-                                    );
-                                  } else {
-                                    FocusScope.of(context).unfocus();
-                                  }
-                                },
-                                onChanged: (_) {
-                                  setState(() => _error = null);
-                                  unawaited(_saveDraft());
-                                },
+                            TextField(
+                              controller:
+                                  _amountControllers[_categoryKey(category)],
+                              scrollPadding: EdgeInsets.only(
+                                bottom:
+                                    MediaQuery.viewInsetsOf(context).bottom +
+                                    24,
                               ),
+                              keyboardType:
+                                  const TextInputType.numberWithOptions(
+                                    decimal: true,
+                                  ),
+                              textInputAction: TextInputAction.next,
+                              decoration: InputDecoration(
+                                labelText: _currency,
+                                hintText: 'Amount',
+                                isDense: true,
+                              ),
+                              onTap: () {
+                                final controller =
+                                    _amountControllers[_categoryKey(category)]!;
+                                controller.selection = TextSelection(
+                                  baseOffset: 0,
+                                  extentOffset: controller.text.length,
+                                );
+                              },
+                              focusNode:
+                                  _amountFocusNodes[_categoryKey(category)],
+                              onSubmitted: (_) {
+                                final budgetable = budgetCategories
+                                    .where((item) => !_isUnbudgeted(item))
+                                    .toList();
+                                final index = budgetable.indexOf(category);
+                                if (index >= 0 &&
+                                    index + 1 < budgetable.length) {
+                                  FocusScope.of(context).requestFocus(
+                                    _amountFocusNodes[_categoryKey(
+                                      budgetable[index + 1],
+                                    )],
+                                  );
+                                } else {
+                                  FocusScope.of(context).unfocus();
+                                }
+                              },
+                              onChanged: (_) {
+                                setState(() => _error = null);
+                                unawaited(_saveDraft());
+                              },
                             ),
-                          const SizedBox(width: 4),
-                          IconButton(
-                            tooltip: 'Remove category',
-                            onPressed: () => _removeCategory(category),
-                            icon: const Icon(Icons.remove_circle_outline),
-                          ),
                         ],
                       ),
                     ),
@@ -786,19 +883,9 @@ class _OnboardingFlowState extends State<_OnboardingFlow> {
                     color: V2Palette.of(context).surfaceLow,
                     borderRadius: BorderRadius.circular(14),
                   ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          'MONTHLY TOTAL',
-                          style: Theme.of(context).textTheme.labelLarge
-                              ?.copyWith(
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: 0.7,
-                              ),
-                        ),
-                      ),
-                      Text(
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final total = Text(
                         '$_currency ${(amountTotal / 100).toStringAsFixed(2)}',
                         style: Theme.of(context).textTheme.headlineSmall
                             ?.copyWith(
@@ -807,8 +894,30 @@ class _OnboardingFlowState extends State<_OnboardingFlow> {
                                 FontFeature.tabularFigures(),
                               ],
                             ),
-                      ),
-                    ],
+                      );
+                      final label = Text(
+                        'MONTHLY TOTAL',
+                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 0.7,
+                        ),
+                      );
+                      return constraints.maxWidth < 280
+                          ? Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                label,
+                                const SizedBox(height: 4),
+                                total,
+                              ],
+                            )
+                          : Row(
+                              children: [
+                                Expanded(child: label),
+                                total,
+                              ],
+                            );
+                    },
                   ),
                 ),
                 if (!_canApplyFirstBudget)
@@ -816,8 +925,8 @@ class _OnboardingFlowState extends State<_OnboardingFlow> {
                     padding: const EdgeInsets.only(top: 12),
                     child: Text(
                       _categories.isEmpty
-                          ? 'Add at least one category to continue.'
-                          : 'Enter an amount for each budget category and make at least one amount greater than zero.',
+                          ? 'Add one item above to start your budget.'
+                          : 'Enter at least one amount above zero. Other lines can stay blank.',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: V2Palette.of(context).textMuted,
                       ),
@@ -837,12 +946,24 @@ class _OnboardingFlowState extends State<_OnboardingFlow> {
     for (final category in _categories) {
       if (_isUnbudgeted(category)) continue;
       final value = _amountControllers[_categoryKey(category)]?.text.trim();
-      if (value == null || value.isEmpty) return false;
+      if (value == null || value.isEmpty) continue;
       final amount = parseMoneyInput(value);
       if (amount == null || amount < 0) return false;
       if (amount > 0) hasPositiveAmount = true;
     }
     return hasPositiveAmount;
+  }
+
+  bool get _hasCompleteBudgetAmounts {
+    if (!_canApplyFirstBudget) return false;
+    for (final category in _categories) {
+      if (_isUnbudgeted(category)) continue;
+      final value = _amountControllers[_categoryKey(category)]?.text.trim();
+      if (value == null || value.isEmpty || parseMoneyInput(value) == null) {
+        return false;
+      }
+    }
+    return true;
   }
 
   void _removeCategory(SetupCategoryDraft category) {
@@ -907,16 +1028,25 @@ class _OnboardingFlowState extends State<_OnboardingFlow> {
           child: Text(_text('gate', 'acknowledge')),
         ),
       );
+    } else if (needsBudget) {
+      actions.add(
+        FilledButton(
+          onPressed: _busy || !_hasCompleteBudgetAmounts ? null : _advance,
+          child: const Text('Create my budget'),
+        ),
+      );
+      actions.add(
+        TextButton(
+          onPressed: _busy || !_canApplyFirstBudget ? null : _advance,
+          child: const Text("I'll finish this later"),
+        ),
+      );
     } else {
       actions.add(
         FilledButton(
-          onPressed: _busy || (needsBudget && !_canApplyFirstBudget)
-              ? null
-              : _advance,
+          onPressed: _busy ? null : _advance,
           child: Text(
-            needsBudget
-                ? 'Create my budget'
-                : step.id == 'welcome'
+            step.id == 'welcome'
                 ? _text('welcome_back', 'continue')
                 : _text('done', 'continue'),
           ),
@@ -926,12 +1056,25 @@ class _OnboardingFlowState extends State<_OnboardingFlow> {
     return Column(
       children: [
         Expanded(
-          child: V2StepScaffold(
-            title: title,
-            stepNumber: needsBudget ? 0 : step.stepNumber,
-            stepCount: needsBudget ? 0 : step.stepCount,
-            actions: actions,
-            child: _stepBody(),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final scaffold = V2StepScaffold(
+                title: title,
+                stepNumber: needsBudget ? 0 : step.stepNumber,
+                stepCount: needsBudget ? 0 : step.stepCount,
+                actions: actions,
+                child: _stepBody(),
+              );
+              if (constraints.maxHeight >= 560) {
+                return scaffold;
+              }
+              return SingleChildScrollView(
+                child: SizedBox(
+                  height: constraints.maxHeight + 64,
+                  child: scaffold,
+                ),
+              );
+            },
           ),
         ),
         if (_error != null) ...[
@@ -1305,4 +1448,9 @@ class _SetupCategoryEditorState extends State<_SetupCategoryEditor> {
       ],
     );
   }
+}
+
+int _compareCategoryNames(String first, String second) {
+  final normalized = first.toLowerCase().compareTo(second.toLowerCase());
+  return normalized != 0 ? normalized : first.compareTo(second);
 }

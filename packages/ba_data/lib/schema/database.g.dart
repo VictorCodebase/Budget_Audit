@@ -1491,6 +1491,653 @@ class VendorDefaultsCompanion extends UpdateCompanion<VendorDefault> {
   }
 }
 
+class $VendorAliasesTable extends VendorAliases
+    with TableInfo<$VendorAliasesTable, VendorAliase> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $VendorAliasesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _aliasNameMeta = const VerificationMeta(
+    'aliasName',
+  );
+  @override
+  late final GeneratedColumn<String> aliasName = GeneratedColumn<String>(
+    'alias_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL COLLATE NOCASE',
+  );
+  static const VerificationMeta _vendorIdMeta = const VerificationMeta(
+    'vendorId',
+  );
+  @override
+  late final GeneratedColumn<String> vendorId = GeneratedColumn<String>(
+    'vendor_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [aliasName, vendorId];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'vendor_aliases';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<VendorAliase> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('alias_name')) {
+      context.handle(
+        _aliasNameMeta,
+        aliasName.isAcceptableOrUnknown(data['alias_name']!, _aliasNameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_aliasNameMeta);
+    }
+    if (data.containsKey('vendor_id')) {
+      context.handle(
+        _vendorIdMeta,
+        vendorId.isAcceptableOrUnknown(data['vendor_id']!, _vendorIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_vendorIdMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {aliasName};
+  @override
+  VendorAliase map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return VendorAliase(
+      aliasName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}alias_name'],
+      )!,
+      vendorId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}vendor_id'],
+      )!,
+    );
+  }
+
+  @override
+  $VendorAliasesTable createAlias(String alias) {
+    return $VendorAliasesTable(attachedDatabase, alias);
+  }
+}
+
+class VendorAliase extends DataClass implements Insertable<VendorAliase> {
+  final String aliasName;
+  final String vendorId;
+  const VendorAliase({required this.aliasName, required this.vendorId});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['alias_name'] = Variable<String>(aliasName);
+    map['vendor_id'] = Variable<String>(vendorId);
+    return map;
+  }
+
+  VendorAliasesCompanion toCompanion(bool nullToAbsent) {
+    return VendorAliasesCompanion(
+      aliasName: Value(aliasName),
+      vendorId: Value(vendorId),
+    );
+  }
+
+  factory VendorAliase.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return VendorAliase(
+      aliasName: serializer.fromJson<String>(json['aliasName']),
+      vendorId: serializer.fromJson<String>(json['vendorId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'aliasName': serializer.toJson<String>(aliasName),
+      'vendorId': serializer.toJson<String>(vendorId),
+    };
+  }
+
+  VendorAliase copyWith({String? aliasName, String? vendorId}) => VendorAliase(
+    aliasName: aliasName ?? this.aliasName,
+    vendorId: vendorId ?? this.vendorId,
+  );
+  VendorAliase copyWithCompanion(VendorAliasesCompanion data) {
+    return VendorAliase(
+      aliasName: data.aliasName.present ? data.aliasName.value : this.aliasName,
+      vendorId: data.vendorId.present ? data.vendorId.value : this.vendorId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('VendorAliase(')
+          ..write('aliasName: $aliasName, ')
+          ..write('vendorId: $vendorId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(aliasName, vendorId);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is VendorAliase &&
+          other.aliasName == this.aliasName &&
+          other.vendorId == this.vendorId);
+}
+
+class VendorAliasesCompanion extends UpdateCompanion<VendorAliase> {
+  final Value<String> aliasName;
+  final Value<String> vendorId;
+  final Value<int> rowid;
+  const VendorAliasesCompanion({
+    this.aliasName = const Value.absent(),
+    this.vendorId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  VendorAliasesCompanion.insert({
+    required String aliasName,
+    required String vendorId,
+    this.rowid = const Value.absent(),
+  }) : aliasName = Value(aliasName),
+       vendorId = Value(vendorId);
+  static Insertable<VendorAliase> custom({
+    Expression<String>? aliasName,
+    Expression<String>? vendorId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (aliasName != null) 'alias_name': aliasName,
+      if (vendorId != null) 'vendor_id': vendorId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  VendorAliasesCompanion copyWith({
+    Value<String>? aliasName,
+    Value<String>? vendorId,
+    Value<int>? rowid,
+  }) {
+    return VendorAliasesCompanion(
+      aliasName: aliasName ?? this.aliasName,
+      vendorId: vendorId ?? this.vendorId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (aliasName.present) {
+      map['alias_name'] = Variable<String>(aliasName.value);
+    }
+    if (vendorId.present) {
+      map['vendor_id'] = Variable<String>(vendorId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('VendorAliasesCompanion(')
+          ..write('aliasName: $aliasName, ')
+          ..write('vendorId: $vendorId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ReferenceDefaultsTable extends ReferenceDefaults
+    with TableInfo<$ReferenceDefaultsTable, ReferenceDefault> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ReferenceDefaultsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _vendorIdMeta = const VerificationMeta(
+    'vendorId',
+  );
+  @override
+  late final GeneratedColumn<String> vendorId = GeneratedColumn<String>(
+    'vendor_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _referenceRawMeta = const VerificationMeta(
+    'referenceRaw',
+  );
+  @override
+  late final GeneratedColumn<String> referenceRaw = GeneratedColumn<String>(
+    'reference_raw',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _categoryIdMeta = const VerificationMeta(
+    'categoryId',
+  );
+  @override
+  late final GeneratedColumn<String> categoryId = GeneratedColumn<String>(
+    'category_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _useCountMeta = const VerificationMeta(
+    'useCount',
+  );
+  @override
+  late final GeneratedColumn<int> useCount = GeneratedColumn<int>(
+    'use_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _lastUsedMeta = const VerificationMeta(
+    'lastUsed',
+  );
+  @override
+  late final GeneratedColumn<int> lastUsed = GeneratedColumn<int>(
+    'last_used',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    vendorId,
+    referenceRaw,
+    categoryId,
+    useCount,
+    lastUsed,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'reference_defaults';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ReferenceDefault> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('vendor_id')) {
+      context.handle(
+        _vendorIdMeta,
+        vendorId.isAcceptableOrUnknown(data['vendor_id']!, _vendorIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_vendorIdMeta);
+    }
+    if (data.containsKey('reference_raw')) {
+      context.handle(
+        _referenceRawMeta,
+        referenceRaw.isAcceptableOrUnknown(
+          data['reference_raw']!,
+          _referenceRawMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_referenceRawMeta);
+    }
+    if (data.containsKey('category_id')) {
+      context.handle(
+        _categoryIdMeta,
+        categoryId.isAcceptableOrUnknown(data['category_id']!, _categoryIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_categoryIdMeta);
+    }
+    if (data.containsKey('use_count')) {
+      context.handle(
+        _useCountMeta,
+        useCount.isAcceptableOrUnknown(data['use_count']!, _useCountMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_useCountMeta);
+    }
+    if (data.containsKey('last_used')) {
+      context.handle(
+        _lastUsedMeta,
+        lastUsed.isAcceptableOrUnknown(data['last_used']!, _lastUsedMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_lastUsedMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {vendorId, referenceRaw};
+  @override
+  ReferenceDefault map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ReferenceDefault(
+      vendorId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}vendor_id'],
+      )!,
+      referenceRaw: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reference_raw'],
+      )!,
+      categoryId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category_id'],
+      )!,
+      useCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}use_count'],
+      )!,
+      lastUsed: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}last_used'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $ReferenceDefaultsTable createAlias(String alias) {
+    return $ReferenceDefaultsTable(attachedDatabase, alias);
+  }
+}
+
+class ReferenceDefault extends DataClass
+    implements Insertable<ReferenceDefault> {
+  final String vendorId;
+  final String referenceRaw;
+  final String categoryId;
+  final int useCount;
+  final int lastUsed;
+  final int updatedAt;
+  const ReferenceDefault({
+    required this.vendorId,
+    required this.referenceRaw,
+    required this.categoryId,
+    required this.useCount,
+    required this.lastUsed,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['vendor_id'] = Variable<String>(vendorId);
+    map['reference_raw'] = Variable<String>(referenceRaw);
+    map['category_id'] = Variable<String>(categoryId);
+    map['use_count'] = Variable<int>(useCount);
+    map['last_used'] = Variable<int>(lastUsed);
+    map['updated_at'] = Variable<int>(updatedAt);
+    return map;
+  }
+
+  ReferenceDefaultsCompanion toCompanion(bool nullToAbsent) {
+    return ReferenceDefaultsCompanion(
+      vendorId: Value(vendorId),
+      referenceRaw: Value(referenceRaw),
+      categoryId: Value(categoryId),
+      useCount: Value(useCount),
+      lastUsed: Value(lastUsed),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory ReferenceDefault.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ReferenceDefault(
+      vendorId: serializer.fromJson<String>(json['vendorId']),
+      referenceRaw: serializer.fromJson<String>(json['referenceRaw']),
+      categoryId: serializer.fromJson<String>(json['categoryId']),
+      useCount: serializer.fromJson<int>(json['useCount']),
+      lastUsed: serializer.fromJson<int>(json['lastUsed']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'vendorId': serializer.toJson<String>(vendorId),
+      'referenceRaw': serializer.toJson<String>(referenceRaw),
+      'categoryId': serializer.toJson<String>(categoryId),
+      'useCount': serializer.toJson<int>(useCount),
+      'lastUsed': serializer.toJson<int>(lastUsed),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+    };
+  }
+
+  ReferenceDefault copyWith({
+    String? vendorId,
+    String? referenceRaw,
+    String? categoryId,
+    int? useCount,
+    int? lastUsed,
+    int? updatedAt,
+  }) => ReferenceDefault(
+    vendorId: vendorId ?? this.vendorId,
+    referenceRaw: referenceRaw ?? this.referenceRaw,
+    categoryId: categoryId ?? this.categoryId,
+    useCount: useCount ?? this.useCount,
+    lastUsed: lastUsed ?? this.lastUsed,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  ReferenceDefault copyWithCompanion(ReferenceDefaultsCompanion data) {
+    return ReferenceDefault(
+      vendorId: data.vendorId.present ? data.vendorId.value : this.vendorId,
+      referenceRaw: data.referenceRaw.present
+          ? data.referenceRaw.value
+          : this.referenceRaw,
+      categoryId: data.categoryId.present
+          ? data.categoryId.value
+          : this.categoryId,
+      useCount: data.useCount.present ? data.useCount.value : this.useCount,
+      lastUsed: data.lastUsed.present ? data.lastUsed.value : this.lastUsed,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ReferenceDefault(')
+          ..write('vendorId: $vendorId, ')
+          ..write('referenceRaw: $referenceRaw, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('useCount: $useCount, ')
+          ..write('lastUsed: $lastUsed, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    vendorId,
+    referenceRaw,
+    categoryId,
+    useCount,
+    lastUsed,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ReferenceDefault &&
+          other.vendorId == this.vendorId &&
+          other.referenceRaw == this.referenceRaw &&
+          other.categoryId == this.categoryId &&
+          other.useCount == this.useCount &&
+          other.lastUsed == this.lastUsed &&
+          other.updatedAt == this.updatedAt);
+}
+
+class ReferenceDefaultsCompanion extends UpdateCompanion<ReferenceDefault> {
+  final Value<String> vendorId;
+  final Value<String> referenceRaw;
+  final Value<String> categoryId;
+  final Value<int> useCount;
+  final Value<int> lastUsed;
+  final Value<int> updatedAt;
+  final Value<int> rowid;
+  const ReferenceDefaultsCompanion({
+    this.vendorId = const Value.absent(),
+    this.referenceRaw = const Value.absent(),
+    this.categoryId = const Value.absent(),
+    this.useCount = const Value.absent(),
+    this.lastUsed = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ReferenceDefaultsCompanion.insert({
+    required String vendorId,
+    required String referenceRaw,
+    required String categoryId,
+    required int useCount,
+    required int lastUsed,
+    required int updatedAt,
+    this.rowid = const Value.absent(),
+  }) : vendorId = Value(vendorId),
+       referenceRaw = Value(referenceRaw),
+       categoryId = Value(categoryId),
+       useCount = Value(useCount),
+       lastUsed = Value(lastUsed),
+       updatedAt = Value(updatedAt);
+  static Insertable<ReferenceDefault> custom({
+    Expression<String>? vendorId,
+    Expression<String>? referenceRaw,
+    Expression<String>? categoryId,
+    Expression<int>? useCount,
+    Expression<int>? lastUsed,
+    Expression<int>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (vendorId != null) 'vendor_id': vendorId,
+      if (referenceRaw != null) 'reference_raw': referenceRaw,
+      if (categoryId != null) 'category_id': categoryId,
+      if (useCount != null) 'use_count': useCount,
+      if (lastUsed != null) 'last_used': lastUsed,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ReferenceDefaultsCompanion copyWith({
+    Value<String>? vendorId,
+    Value<String>? referenceRaw,
+    Value<String>? categoryId,
+    Value<int>? useCount,
+    Value<int>? lastUsed,
+    Value<int>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return ReferenceDefaultsCompanion(
+      vendorId: vendorId ?? this.vendorId,
+      referenceRaw: referenceRaw ?? this.referenceRaw,
+      categoryId: categoryId ?? this.categoryId,
+      useCount: useCount ?? this.useCount,
+      lastUsed: lastUsed ?? this.lastUsed,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (vendorId.present) {
+      map['vendor_id'] = Variable<String>(vendorId.value);
+    }
+    if (referenceRaw.present) {
+      map['reference_raw'] = Variable<String>(referenceRaw.value);
+    }
+    if (categoryId.present) {
+      map['category_id'] = Variable<String>(categoryId.value);
+    }
+    if (useCount.present) {
+      map['use_count'] = Variable<int>(useCount.value);
+    }
+    if (lastUsed.present) {
+      map['last_used'] = Variable<int>(lastUsed.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ReferenceDefaultsCompanion(')
+          ..write('vendorId: $vendorId, ')
+          ..write('referenceRaw: $referenceRaw, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('useCount: $useCount, ')
+          ..write('lastUsed: $lastUsed, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $TransactionsTable extends Transactions
     with TableInfo<$TransactionsTable, Transaction> {
   @override
@@ -1557,6 +2204,17 @@ class $TransactionsTable extends Transactions
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _referenceRawMeta = const VerificationMeta(
+    'referenceRaw',
+  );
+  @override
+  late final GeneratedColumn<String> referenceRaw = GeneratedColumn<String>(
+    'reference_raw',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _sourceRefMeta = const VerificationMeta(
     'sourceRef',
   );
@@ -1612,6 +2270,7 @@ class $TransactionsTable extends Transactions
     categoryId,
     amountMinor,
     note,
+    referenceRaw,
     sourceRef,
     isManual,
     deletedAt,
@@ -1677,6 +2336,15 @@ class $TransactionsTable extends Transactions
     } else if (isInserting) {
       context.missing(_noteMeta);
     }
+    if (data.containsKey('reference_raw')) {
+      context.handle(
+        _referenceRawMeta,
+        referenceRaw.isAcceptableOrUnknown(
+          data['reference_raw']!,
+          _referenceRawMeta,
+        ),
+      );
+    }
     if (data.containsKey('source_ref')) {
       context.handle(
         _sourceRefMeta,
@@ -1738,6 +2406,10 @@ class $TransactionsTable extends Transactions
         DriftSqlType.string,
         data['${effectivePrefix}note'],
       )!,
+      referenceRaw: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reference_raw'],
+      ),
       sourceRef: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}source_ref'],
@@ -1770,6 +2442,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
   final String categoryId;
   final int amountMinor;
   final String note;
+  final String? referenceRaw;
   final String? sourceRef;
   final bool isManual;
   final int? deletedAt;
@@ -1781,6 +2454,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
     required this.categoryId,
     required this.amountMinor,
     required this.note,
+    this.referenceRaw,
     this.sourceRef,
     required this.isManual,
     this.deletedAt,
@@ -1795,6 +2469,9 @@ class Transaction extends DataClass implements Insertable<Transaction> {
     map['category_id'] = Variable<String>(categoryId);
     map['amount_minor'] = Variable<int>(amountMinor);
     map['note'] = Variable<String>(note);
+    if (!nullToAbsent || referenceRaw != null) {
+      map['reference_raw'] = Variable<String>(referenceRaw);
+    }
     if (!nullToAbsent || sourceRef != null) {
       map['source_ref'] = Variable<String>(sourceRef);
     }
@@ -1814,6 +2491,9 @@ class Transaction extends DataClass implements Insertable<Transaction> {
       categoryId: Value(categoryId),
       amountMinor: Value(amountMinor),
       note: Value(note),
+      referenceRaw: referenceRaw == null && nullToAbsent
+          ? const Value.absent()
+          : Value(referenceRaw),
       sourceRef: sourceRef == null && nullToAbsent
           ? const Value.absent()
           : Value(sourceRef),
@@ -1837,6 +2517,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
       categoryId: serializer.fromJson<String>(json['categoryId']),
       amountMinor: serializer.fromJson<int>(json['amountMinor']),
       note: serializer.fromJson<String>(json['note']),
+      referenceRaw: serializer.fromJson<String?>(json['referenceRaw']),
       sourceRef: serializer.fromJson<String?>(json['sourceRef']),
       isManual: serializer.fromJson<bool>(json['isManual']),
       deletedAt: serializer.fromJson<int?>(json['deletedAt']),
@@ -1853,6 +2534,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
       'categoryId': serializer.toJson<String>(categoryId),
       'amountMinor': serializer.toJson<int>(amountMinor),
       'note': serializer.toJson<String>(note),
+      'referenceRaw': serializer.toJson<String?>(referenceRaw),
       'sourceRef': serializer.toJson<String?>(sourceRef),
       'isManual': serializer.toJson<bool>(isManual),
       'deletedAt': serializer.toJson<int?>(deletedAt),
@@ -1867,6 +2549,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
     String? categoryId,
     int? amountMinor,
     String? note,
+    Value<String?> referenceRaw = const Value.absent(),
     Value<String?> sourceRef = const Value.absent(),
     bool? isManual,
     Value<int?> deletedAt = const Value.absent(),
@@ -1878,6 +2561,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
     categoryId: categoryId ?? this.categoryId,
     amountMinor: amountMinor ?? this.amountMinor,
     note: note ?? this.note,
+    referenceRaw: referenceRaw.present ? referenceRaw.value : this.referenceRaw,
     sourceRef: sourceRef.present ? sourceRef.value : this.sourceRef,
     isManual: isManual ?? this.isManual,
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
@@ -1895,6 +2579,9 @@ class Transaction extends DataClass implements Insertable<Transaction> {
           ? data.amountMinor.value
           : this.amountMinor,
       note: data.note.present ? data.note.value : this.note,
+      referenceRaw: data.referenceRaw.present
+          ? data.referenceRaw.value
+          : this.referenceRaw,
       sourceRef: data.sourceRef.present ? data.sourceRef.value : this.sourceRef,
       isManual: data.isManual.present ? data.isManual.value : this.isManual,
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
@@ -1911,6 +2598,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
           ..write('categoryId: $categoryId, ')
           ..write('amountMinor: $amountMinor, ')
           ..write('note: $note, ')
+          ..write('referenceRaw: $referenceRaw, ')
           ..write('sourceRef: $sourceRef, ')
           ..write('isManual: $isManual, ')
           ..write('deletedAt: $deletedAt, ')
@@ -1927,6 +2615,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
     categoryId,
     amountMinor,
     note,
+    referenceRaw,
     sourceRef,
     isManual,
     deletedAt,
@@ -1942,6 +2631,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
           other.categoryId == this.categoryId &&
           other.amountMinor == this.amountMinor &&
           other.note == this.note &&
+          other.referenceRaw == this.referenceRaw &&
           other.sourceRef == this.sourceRef &&
           other.isManual == this.isManual &&
           other.deletedAt == this.deletedAt &&
@@ -1955,6 +2645,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
   final Value<String> categoryId;
   final Value<int> amountMinor;
   final Value<String> note;
+  final Value<String?> referenceRaw;
   final Value<String?> sourceRef;
   final Value<bool> isManual;
   final Value<int?> deletedAt;
@@ -1967,6 +2658,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
     this.categoryId = const Value.absent(),
     this.amountMinor = const Value.absent(),
     this.note = const Value.absent(),
+    this.referenceRaw = const Value.absent(),
     this.sourceRef = const Value.absent(),
     this.isManual = const Value.absent(),
     this.deletedAt = const Value.absent(),
@@ -1980,6 +2672,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
     required String categoryId,
     required int amountMinor,
     required String note,
+    this.referenceRaw = const Value.absent(),
     this.sourceRef = const Value.absent(),
     required bool isManual,
     this.deletedAt = const Value.absent(),
@@ -2000,6 +2693,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
     Expression<String>? categoryId,
     Expression<int>? amountMinor,
     Expression<String>? note,
+    Expression<String>? referenceRaw,
     Expression<String>? sourceRef,
     Expression<bool>? isManual,
     Expression<int>? deletedAt,
@@ -2013,6 +2707,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
       if (categoryId != null) 'category_id': categoryId,
       if (amountMinor != null) 'amount_minor': amountMinor,
       if (note != null) 'note': note,
+      if (referenceRaw != null) 'reference_raw': referenceRaw,
       if (sourceRef != null) 'source_ref': sourceRef,
       if (isManual != null) 'is_manual': isManual,
       if (deletedAt != null) 'deleted_at': deletedAt,
@@ -2028,6 +2723,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
     Value<String>? categoryId,
     Value<int>? amountMinor,
     Value<String>? note,
+    Value<String?>? referenceRaw,
     Value<String?>? sourceRef,
     Value<bool>? isManual,
     Value<int?>? deletedAt,
@@ -2041,6 +2737,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
       categoryId: categoryId ?? this.categoryId,
       amountMinor: amountMinor ?? this.amountMinor,
       note: note ?? this.note,
+      referenceRaw: referenceRaw ?? this.referenceRaw,
       sourceRef: sourceRef ?? this.sourceRef,
       isManual: isManual ?? this.isManual,
       deletedAt: deletedAt ?? this.deletedAt,
@@ -2070,6 +2767,9 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
     if (note.present) {
       map['note'] = Variable<String>(note.value);
     }
+    if (referenceRaw.present) {
+      map['reference_raw'] = Variable<String>(referenceRaw.value);
+    }
     if (sourceRef.present) {
       map['source_ref'] = Variable<String>(sourceRef.value);
     }
@@ -2097,6 +2797,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
           ..write('categoryId: $categoryId, ')
           ..write('amountMinor: $amountMinor, ')
           ..write('note: $note, ')
+          ..write('referenceRaw: $referenceRaw, ')
           ..write('sourceRef: $sourceRef, ')
           ..write('isManual: $isManual, ')
           ..write('deletedAt: $deletedAt, ')
@@ -3397,6 +4098,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $CategoriesTable categories = $CategoriesTable(this);
   late final $VendorsTable vendors = $VendorsTable(this);
   late final $VendorDefaultsTable vendorDefaults = $VendorDefaultsTable(this);
+  late final $VendorAliasesTable vendorAliases = $VendorAliasesTable(this);
+  late final $ReferenceDefaultsTable referenceDefaults =
+      $ReferenceDefaultsTable(this);
   late final $TransactionsTable transactions = $TransactionsTable(this);
   late final $BudgetsTable budgets = $BudgetsTable(this);
   late final $BudgetLinesTable budgetLines = $BudgetLinesTable(this);
@@ -3411,6 +4115,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     categories,
     vendors,
     vendorDefaults,
+    vendorAliases,
+    referenceDefaults,
     transactions,
     budgets,
     budgetLines,
@@ -4228,6 +4934,385 @@ typedef $$VendorDefaultsTableProcessedTableManager =
       VendorDefault,
       PrefetchHooks Function()
     >;
+typedef $$VendorAliasesTableCreateCompanionBuilder =
+    VendorAliasesCompanion Function({
+      required String aliasName,
+      required String vendorId,
+      Value<int> rowid,
+    });
+typedef $$VendorAliasesTableUpdateCompanionBuilder =
+    VendorAliasesCompanion Function({
+      Value<String> aliasName,
+      Value<String> vendorId,
+      Value<int> rowid,
+    });
+
+class $$VendorAliasesTableFilterComposer
+    extends Composer<_$AppDatabase, $VendorAliasesTable> {
+  $$VendorAliasesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get aliasName => $composableBuilder(
+    column: $table.aliasName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get vendorId => $composableBuilder(
+    column: $table.vendorId,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$VendorAliasesTableOrderingComposer
+    extends Composer<_$AppDatabase, $VendorAliasesTable> {
+  $$VendorAliasesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get aliasName => $composableBuilder(
+    column: $table.aliasName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get vendorId => $composableBuilder(
+    column: $table.vendorId,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$VendorAliasesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $VendorAliasesTable> {
+  $$VendorAliasesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get aliasName =>
+      $composableBuilder(column: $table.aliasName, builder: (column) => column);
+
+  GeneratedColumn<String> get vendorId =>
+      $composableBuilder(column: $table.vendorId, builder: (column) => column);
+}
+
+class $$VendorAliasesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $VendorAliasesTable,
+          VendorAliase,
+          $$VendorAliasesTableFilterComposer,
+          $$VendorAliasesTableOrderingComposer,
+          $$VendorAliasesTableAnnotationComposer,
+          $$VendorAliasesTableCreateCompanionBuilder,
+          $$VendorAliasesTableUpdateCompanionBuilder,
+          (
+            VendorAliase,
+            BaseReferences<_$AppDatabase, $VendorAliasesTable, VendorAliase>,
+          ),
+          VendorAliase,
+          PrefetchHooks Function()
+        > {
+  $$VendorAliasesTableTableManager(_$AppDatabase db, $VendorAliasesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$VendorAliasesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$VendorAliasesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$VendorAliasesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> aliasName = const Value.absent(),
+                Value<String> vendorId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => VendorAliasesCompanion(
+                aliasName: aliasName,
+                vendorId: vendorId,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String aliasName,
+                required String vendorId,
+                Value<int> rowid = const Value.absent(),
+              }) => VendorAliasesCompanion.insert(
+                aliasName: aliasName,
+                vendorId: vendorId,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$VendorAliasesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $VendorAliasesTable,
+      VendorAliase,
+      $$VendorAliasesTableFilterComposer,
+      $$VendorAliasesTableOrderingComposer,
+      $$VendorAliasesTableAnnotationComposer,
+      $$VendorAliasesTableCreateCompanionBuilder,
+      $$VendorAliasesTableUpdateCompanionBuilder,
+      (
+        VendorAliase,
+        BaseReferences<_$AppDatabase, $VendorAliasesTable, VendorAliase>,
+      ),
+      VendorAliase,
+      PrefetchHooks Function()
+    >;
+typedef $$ReferenceDefaultsTableCreateCompanionBuilder =
+    ReferenceDefaultsCompanion Function({
+      required String vendorId,
+      required String referenceRaw,
+      required String categoryId,
+      required int useCount,
+      required int lastUsed,
+      required int updatedAt,
+      Value<int> rowid,
+    });
+typedef $$ReferenceDefaultsTableUpdateCompanionBuilder =
+    ReferenceDefaultsCompanion Function({
+      Value<String> vendorId,
+      Value<String> referenceRaw,
+      Value<String> categoryId,
+      Value<int> useCount,
+      Value<int> lastUsed,
+      Value<int> updatedAt,
+      Value<int> rowid,
+    });
+
+class $$ReferenceDefaultsTableFilterComposer
+    extends Composer<_$AppDatabase, $ReferenceDefaultsTable> {
+  $$ReferenceDefaultsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get vendorId => $composableBuilder(
+    column: $table.vendorId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get referenceRaw => $composableBuilder(
+    column: $table.referenceRaw,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get categoryId => $composableBuilder(
+    column: $table.categoryId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get useCount => $composableBuilder(
+    column: $table.useCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get lastUsed => $composableBuilder(
+    column: $table.lastUsed,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ReferenceDefaultsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ReferenceDefaultsTable> {
+  $$ReferenceDefaultsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get vendorId => $composableBuilder(
+    column: $table.vendorId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get referenceRaw => $composableBuilder(
+    column: $table.referenceRaw,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get categoryId => $composableBuilder(
+    column: $table.categoryId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get useCount => $composableBuilder(
+    column: $table.useCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get lastUsed => $composableBuilder(
+    column: $table.lastUsed,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ReferenceDefaultsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ReferenceDefaultsTable> {
+  $$ReferenceDefaultsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get vendorId =>
+      $composableBuilder(column: $table.vendorId, builder: (column) => column);
+
+  GeneratedColumn<String> get referenceRaw => $composableBuilder(
+    column: $table.referenceRaw,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get categoryId => $composableBuilder(
+    column: $table.categoryId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get useCount =>
+      $composableBuilder(column: $table.useCount, builder: (column) => column);
+
+  GeneratedColumn<int> get lastUsed =>
+      $composableBuilder(column: $table.lastUsed, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$ReferenceDefaultsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ReferenceDefaultsTable,
+          ReferenceDefault,
+          $$ReferenceDefaultsTableFilterComposer,
+          $$ReferenceDefaultsTableOrderingComposer,
+          $$ReferenceDefaultsTableAnnotationComposer,
+          $$ReferenceDefaultsTableCreateCompanionBuilder,
+          $$ReferenceDefaultsTableUpdateCompanionBuilder,
+          (
+            ReferenceDefault,
+            BaseReferences<
+              _$AppDatabase,
+              $ReferenceDefaultsTable,
+              ReferenceDefault
+            >,
+          ),
+          ReferenceDefault,
+          PrefetchHooks Function()
+        > {
+  $$ReferenceDefaultsTableTableManager(
+    _$AppDatabase db,
+    $ReferenceDefaultsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ReferenceDefaultsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ReferenceDefaultsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ReferenceDefaultsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> vendorId = const Value.absent(),
+                Value<String> referenceRaw = const Value.absent(),
+                Value<String> categoryId = const Value.absent(),
+                Value<int> useCount = const Value.absent(),
+                Value<int> lastUsed = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ReferenceDefaultsCompanion(
+                vendorId: vendorId,
+                referenceRaw: referenceRaw,
+                categoryId: categoryId,
+                useCount: useCount,
+                lastUsed: lastUsed,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String vendorId,
+                required String referenceRaw,
+                required String categoryId,
+                required int useCount,
+                required int lastUsed,
+                required int updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => ReferenceDefaultsCompanion.insert(
+                vendorId: vendorId,
+                referenceRaw: referenceRaw,
+                categoryId: categoryId,
+                useCount: useCount,
+                lastUsed: lastUsed,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ReferenceDefaultsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ReferenceDefaultsTable,
+      ReferenceDefault,
+      $$ReferenceDefaultsTableFilterComposer,
+      $$ReferenceDefaultsTableOrderingComposer,
+      $$ReferenceDefaultsTableAnnotationComposer,
+      $$ReferenceDefaultsTableCreateCompanionBuilder,
+      $$ReferenceDefaultsTableUpdateCompanionBuilder,
+      (
+        ReferenceDefault,
+        BaseReferences<
+          _$AppDatabase,
+          $ReferenceDefaultsTable,
+          ReferenceDefault
+        >,
+      ),
+      ReferenceDefault,
+      PrefetchHooks Function()
+    >;
 typedef $$TransactionsTableCreateCompanionBuilder =
     TransactionsCompanion Function({
       required String id,
@@ -4236,6 +5321,7 @@ typedef $$TransactionsTableCreateCompanionBuilder =
       required String categoryId,
       required int amountMinor,
       required String note,
+      Value<String?> referenceRaw,
       Value<String?> sourceRef,
       required bool isManual,
       Value<int?> deletedAt,
@@ -4250,6 +5336,7 @@ typedef $$TransactionsTableUpdateCompanionBuilder =
       Value<String> categoryId,
       Value<int> amountMinor,
       Value<String> note,
+      Value<String?> referenceRaw,
       Value<String?> sourceRef,
       Value<bool> isManual,
       Value<int?> deletedAt,
@@ -4293,6 +5380,11 @@ class $$TransactionsTableFilterComposer
 
   ColumnFilters<String> get note => $composableBuilder(
     column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get referenceRaw => $composableBuilder(
+    column: $table.referenceRaw,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4356,6 +5448,11 @@ class $$TransactionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get referenceRaw => $composableBuilder(
+    column: $table.referenceRaw,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get sourceRef => $composableBuilder(
     column: $table.sourceRef,
     builder: (column) => ColumnOrderings(column),
@@ -4408,6 +5505,11 @@ class $$TransactionsTableAnnotationComposer
   GeneratedColumn<String> get note =>
       $composableBuilder(column: $table.note, builder: (column) => column);
 
+  GeneratedColumn<String> get referenceRaw => $composableBuilder(
+    column: $table.referenceRaw,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get sourceRef =>
       $composableBuilder(column: $table.sourceRef, builder: (column) => column);
 
@@ -4458,6 +5560,7 @@ class $$TransactionsTableTableManager
                 Value<String> categoryId = const Value.absent(),
                 Value<int> amountMinor = const Value.absent(),
                 Value<String> note = const Value.absent(),
+                Value<String?> referenceRaw = const Value.absent(),
                 Value<String?> sourceRef = const Value.absent(),
                 Value<bool> isManual = const Value.absent(),
                 Value<int?> deletedAt = const Value.absent(),
@@ -4470,6 +5573,7 @@ class $$TransactionsTableTableManager
                 categoryId: categoryId,
                 amountMinor: amountMinor,
                 note: note,
+                referenceRaw: referenceRaw,
                 sourceRef: sourceRef,
                 isManual: isManual,
                 deletedAt: deletedAt,
@@ -4484,6 +5588,7 @@ class $$TransactionsTableTableManager
                 required String categoryId,
                 required int amountMinor,
                 required String note,
+                Value<String?> referenceRaw = const Value.absent(),
                 Value<String?> sourceRef = const Value.absent(),
                 required bool isManual,
                 Value<int?> deletedAt = const Value.absent(),
@@ -4496,6 +5601,7 @@ class $$TransactionsTableTableManager
                 categoryId: categoryId,
                 amountMinor: amountMinor,
                 note: note,
+                referenceRaw: referenceRaw,
                 sourceRef: sourceRef,
                 isManual: isManual,
                 deletedAt: deletedAt,
@@ -5255,6 +6361,10 @@ class $AppDatabaseManager {
       $$VendorsTableTableManager(_db, _db.vendors);
   $$VendorDefaultsTableTableManager get vendorDefaults =>
       $$VendorDefaultsTableTableManager(_db, _db.vendorDefaults);
+  $$VendorAliasesTableTableManager get vendorAliases =>
+      $$VendorAliasesTableTableManager(_db, _db.vendorAliases);
+  $$ReferenceDefaultsTableTableManager get referenceDefaults =>
+      $$ReferenceDefaultsTableTableManager(_db, _db.referenceDefaults);
   $$TransactionsTableTableManager get transactions =>
       $$TransactionsTableTableManager(_db, _db.transactions);
   $$BudgetsTableTableManager get budgets =>

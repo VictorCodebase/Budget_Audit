@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+const int currentRuleEngineVersion = 2;
+
 class RuleValidationException implements Exception {
   final String message;
   const RuleValidationException(this.message);
@@ -19,6 +21,7 @@ class BankRule {
   final List<dynamic> keepRows;
   final List<String> skipRowsContaining;
   final List<Map<String, dynamic>> vendor;
+  final List<String>? channelWords;
 
   const BankRule({
     required this.institution,
@@ -32,10 +35,18 @@ class BankRule {
     required this.keepRows,
     required this.skipRowsContaining,
     required this.vendor,
+    this.channelWords,
   });
 
   factory BankRule.fromJson(Map<String, dynamic> json) {
     final errors = validateRuleMap(json);
+    final engineMin = json['engine_min'];
+    if (engineMin is int && engineMin > currentRuleEngineVersion) {
+      errors.add(
+        'engine_min $engineMin is not supported; maximum is '
+        '$currentRuleEngineVersion',
+      );
+    }
     if (errors.isNotEmpty) {
       throw RuleValidationException(errors.join('; '));
     }
@@ -53,6 +64,9 @@ class BankRule {
       vendor: (json['vendor'] as List)
           .map((value) => Map<String, dynamic>.from(value as Map))
           .toList(),
+      channelWords: json.containsKey('channel_words')
+          ? List<String>.from(json['channel_words'] as List)
+          : null,
     );
   }
 
@@ -68,6 +82,7 @@ class BankRule {
     'keep_rows': keepRows,
     'skip_rows_containing': skipRowsContaining,
     'vendor': vendor,
+    if (channelWords != null) 'channel_words': channelWords,
   };
 }
 
@@ -107,6 +122,54 @@ List<String> validateRuleMap(Map<String, dynamic> json) {
       errors.add('missing required field: $key');
     } else if (json[key] is! List) {
       errors.add('$key must be an array');
+    }
+  }
+  if (json.containsKey('channel_words')) {
+    final channelWords = json['channel_words'];
+    if (channelWords is! List ||
+        channelWords.any((word) => word is! String || word.trim().isEmpty)) {
+      errors.add('channel_words must be an array of non-empty strings');
+    }
+  }
+  if (json['vendor'] is List) {
+    for (var index = 0; index < (json['vendor'] as List).length; index++) {
+      final step = (json['vendor'] as List)[index];
+      if (step is! Map) {
+        errors.add('vendor[$index] must be an object');
+        continue;
+      }
+      final match = step['match'];
+      if (match != null && match is! String) {
+        errors.add('vendor[$index].match must be a string');
+      } else if (match is String) {
+        try {
+          RegExp(match);
+        } on FormatException {
+          errors.add('vendor[$index].match is not a valid regular expression');
+          continue;
+        }
+        final captures = RegExp(
+          r'\(\?<([A-Za-z][A-Za-z0-9_]*)>',
+        ).allMatches(match).map((capture) => capture.group(1)!).toSet();
+        final unsupported = captures.difference({'code', 'name', 'reference'});
+        if (unsupported.isNotEmpty) {
+          errors.add(
+            'vendor[$index].match has unsupported named captures: '
+            '${unsupported.join(', ')}',
+          );
+        }
+        if (captures.isNotEmpty && !captures.contains('name')) {
+          errors.add(
+            'vendor[$index].match must include a named capture called "name"',
+          );
+        }
+      }
+      if (step['contains'] != null && step['contains'] is! String) {
+        errors.add('vendor[$index].contains must be a string');
+      }
+      if (step['normalize'] != null && step['normalize'] is! String) {
+        errors.add('vendor[$index].normalize must be a string');
+      }
     }
   }
   return errors;

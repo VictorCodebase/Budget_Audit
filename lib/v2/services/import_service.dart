@@ -152,7 +152,11 @@ class ImportService {
 
       final vendorName = ruleEngine.normalizeVendor(rule, row.vendorRaw);
       final vendor = await _findOrCreateVendor(vendorName);
-      final defaultCategory = await _vendorDefaultCategory(vendor.id);
+      final referenceCategory = row.referenceRaw == null
+          ? null
+          : await _referenceDefaultCategory(vendor.id, row.referenceRaw!);
+      final defaultCategory =
+          referenceCategory ?? await _vendorDefaultCategory(vendor.id);
       final categoryId = defaultCategory ?? defaultCategoryId;
       suggestions.add(
         VendorSuggestion(vendorName: vendorName, categoryId: categoryId),
@@ -189,7 +193,8 @@ class ImportService {
               vendorId: vendor.id,
               categoryId: categoryId,
               amountMinor: row.amountMinor.abs(),
-              note: row.vendorRaw,
+              note: row.referenceRaw ?? row.vendorRaw,
+              referenceRaw: Value(row.referenceRaw),
               sourceRef: Value(sourceRef),
               isManual: false,
               updatedAt: row.date.millisecondsSinceEpoch,
@@ -391,11 +396,15 @@ class ImportService {
         final vendorName = ruleEngine.normalizeVendor(rule, row.vendorRaw);
         final vendor = await _findOrCreateVendor(vendorName);
         final defaultCategory = await _vendorDefaultCategory(vendor.id);
+        final referenceCategory = row.referenceRaw == null
+            ? null
+            : await _referenceDefaultCategory(vendor.id, row.referenceRaw!);
         final assignedCategory = vendorCategoryIds[vendorName];
         final rowCategory = transactionCategoryIds[index];
         final categoryId =
             rowCategory ??
             assignedCategory ??
+            referenceCategory ??
             defaultCategory ??
             defaultCategoryId;
         suggestions.add(
@@ -407,6 +416,11 @@ class ImportService {
             appliedDefaults[vendor.id] != assignedCategory) {
           await _setVendorDefault(vendor.id, assignedCategory);
           appliedDefaults[vendor.id] = assignedCategory;
+        }
+        if (rowCategory != null &&
+            row.referenceRaw != null &&
+            rowCategory != referenceCategory) {
+          await _setReferenceDefault(vendor.id, row.referenceRaw!, rowCategory);
         }
 
         final baseRef =
@@ -453,7 +467,8 @@ class ImportService {
               .insert(
                 TransactionsCompanion.insert(
                   id: uuid.v4(),
-                  note: row.vendorRaw,
+                  note: row.referenceRaw ?? row.vendorRaw,
+                  referenceRaw: Value(row.referenceRaw),
                   date: row.date.millisecondsSinceEpoch,
                   vendorId: vendor.id,
                   categoryId: allocation.categoryId,
@@ -480,6 +495,19 @@ class ImportService {
   }
 
   Future<Vendor> _findOrCreateVendor(String name) async {
+    final alias =
+        await (database.select(database.vendorAliases)
+              ..where((row) => row.aliasName.equals(name.trim().toLowerCase())))
+            .getSingleOrNull();
+    if (alias != null) {
+      final vendor = await (database.select(
+        database.vendors,
+      )..where((row) => row.id.equals(alias.vendorId))).getSingleOrNull();
+      if (vendor == null) {
+        throw StateError('A saved vendor alias points to a missing vendor');
+      }
+      return vendor;
+    }
     final vendors = await database.select(database.vendors).get();
     for (final vendor in vendors) {
       if (vendor.name.toLowerCase() == name.toLowerCase()) return vendor;
@@ -499,6 +527,48 @@ class ImportService {
       database.vendorDefaults,
     )..where((row) => row.vendorId.equals(vendorId))).getSingleOrNull();
     return defaultRow?.categoryId;
+  }
+
+  Future<String?> _referenceDefaultCategory(
+    String vendorId,
+    String referenceRaw,
+  ) async {
+    final defaultRow =
+        await (database.select(database.referenceDefaults)..where(
+              (row) =>
+                  row.vendorId.equals(vendorId) &
+                  row.referenceRaw.equals(referenceRaw.trim()),
+            ))
+            .getSingleOrNull();
+    return defaultRow?.categoryId;
+  }
+
+  Future<void> _setReferenceDefault(
+    String vendorId,
+    String referenceRaw,
+    String categoryId,
+  ) async {
+    final key = referenceRaw.trim();
+    if (key.isEmpty) return;
+    final current =
+        await (database.select(database.referenceDefaults)..where(
+              (row) =>
+                  row.vendorId.equals(vendorId) & row.referenceRaw.equals(key),
+            ))
+            .getSingleOrNull();
+    final now = DateTime.now().toUtc().millisecondsSinceEpoch;
+    await database
+        .into(database.referenceDefaults)
+        .insertOnConflictUpdate(
+          ReferenceDefaultsCompanion.insert(
+            vendorId: vendorId,
+            referenceRaw: key,
+            categoryId: categoryId,
+            useCount: current == null ? 1 : current.useCount + 1,
+            lastUsed: now,
+            updatedAt: now,
+          ),
+        );
   }
 
   Future<void> _setVendorDefault(String vendorId, String categoryId) async {

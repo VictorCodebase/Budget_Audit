@@ -33,7 +33,7 @@ class V2SectionCard extends StatelessWidget {
           ),
         ],
       ),
-      child: child,
+      child: Material(type: MaterialType.transparency, child: child),
     );
   }
 }
@@ -573,16 +573,15 @@ class V2ResponsiveModal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
+    final maxHeight = (MediaQuery.sizeOf(context).height - keyboardInset - 48)
+        .clamp(0.0, double.infinity)
+        .toDouble();
     return SafeArea(
       child: Padding(
-        padding: EdgeInsets.fromLTRB(
-          20,
-          24,
-          20,
-          MediaQuery.viewInsetsOf(context).bottom + 24,
-        ),
+        padding: EdgeInsets.fromLTRB(20, 24, 20, keyboardInset + 24),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 560),
+          constraints: BoxConstraints(maxWidth: 560, maxHeight: maxHeight),
           child: child,
         ),
       ),

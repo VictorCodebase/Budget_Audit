@@ -168,9 +168,7 @@ class _HomeEmptyCard extends StatelessWidget {
         builder: (context, constraints) {
           final width = constraints.maxWidth;
           final compact = width < _compactBreakpoint;
-          return compact
-              ? _compact(context, width)
-              : _wide(context, width);
+          return compact ? _compact(context, width) : _wide(context, width);
         },
       ),
     );
@@ -209,15 +207,15 @@ class _HomeEmptyCard extends StatelessWidget {
         const SizedBox(height: 20),
         stackButtons
             ? Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: buttons,
-        )
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: buttons,
+              )
             : Wrap(
-          spacing: 8,
-          runSpacing: 4,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: buttons,
-        ),
+                spacing: 8,
+                runSpacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: buttons,
+              ),
       ],
     );
   }
@@ -246,12 +244,7 @@ class _HomeEmptyCard extends StatelessWidget {
         children: [
           Positioned(top: _topInset, right: -bleed, child: _art(artHeight)),
           Padding(
-            padding: EdgeInsets.fromLTRB(
-              24,
-              24,
-              (artWidth - bleed) + 24,
-              24,
-            ),
+            padding: EdgeInsets.fromLTRB(24, 24, (artWidth - bleed) + 24, 24),
             child: Align(
               alignment: Alignment.centerLeft,
               child: _content(context),
@@ -263,29 +256,25 @@ class _HomeEmptyCard extends StatelessWidget {
   }
 
   Widget _compact(BuildContext context, double w) {
-  final artH = (w * _compactArtWidthFactor)
-      .clamp(_minCompactArt, _maxCompactArt)
-      .toDouble();
-  final stripH = artH * _compactVisible; // visible part of her
-  final crop = artH - stripH; // cut off below the card edge (ankles)
-  final bleed = artH * _rightBleedFactor;
+    final artH = (w * _compactArtWidthFactor)
+        .clamp(_minCompactArt, _maxCompactArt)
+        .toDouble();
+    final stripH = artH * _compactVisible; // visible part of her
+    final crop = artH - stripH; // cut off below the card edge (ankles)
+    final bleed = artH * _rightBleedFactor;
 
-  return Stack(
-    clipBehavior: Clip.hardEdge,
-    children: [
-      Padding(
-        // Space under the content so she has room; she rises by _compactRise.
-        padding: EdgeInsets.fromLTRB(20, 24, 20, stripH - _compactRise),
-        child: _content(context, stackButtons: true),
-      ),
-      Positioned(
-        right: -bleed,
-        bottom: -crop,
-        child: _art(artH),
-      ),
-    ],
-  );
-}
+    return Stack(
+      clipBehavior: Clip.hardEdge,
+      children: [
+        Padding(
+          // Space under the content so she has room; she rises by _compactRise.
+          padding: EdgeInsets.fromLTRB(20, 24, 20, stripH - _compactRise),
+          child: _content(context, stackButtons: true),
+        ),
+        Positioned(right: -bleed, bottom: -crop, child: _art(artH)),
+      ],
+    );
+  }
 }
 
 class _FirstRunStep extends StatelessWidget {
@@ -506,12 +495,20 @@ class _HomeContent extends StatelessWidget {
             const SizedBox(height: 16),
             V2SectionCard(
               child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
-                    child: Text(
-                      '${formatV2Money(unbudgeted, snapshot.currencyCode)} '
-                      'was spent on categories without an active budget at '
-                      'the time.',
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${formatV2Money(unbudgeted, snapshot.currencyCode)} '
+                          'was spent on categories without an active budget '
+                          'at the time.',
+                        ),
+                        const SizedBox(height: 6),
+                       
+                      ],
                     ),
                   ),
                   TextButton(

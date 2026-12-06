@@ -2,6 +2,7 @@ enum TransactionDirection { debit, credit }
 
 class ParsedRow {
   final String? ref;
+  final String? referenceRaw;
   final DateTime date;
   final String vendorRaw;
   final int amountMinor;
@@ -10,6 +11,7 @@ class ParsedRow {
 
   const ParsedRow({
     this.ref,
+    this.referenceRaw,
     required this.date,
     required this.vendorRaw,
     required this.amountMinor,

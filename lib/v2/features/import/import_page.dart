@@ -8,6 +8,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../app/v2_format.dart';
 import '../../app/v2_store.dart';
@@ -61,6 +62,7 @@ class _V2ImportPageState extends State<V2ImportPage> {
   bool _showNeedsReviewOnly = false;
   bool _showStatementInfo = false;
   Set<String> _expandedVendors = {};
+  Set<String> _expandedReferenceVendors = {};
   List<Category> _categories = const [];
   Map<String, String> _suggestions = const {};
   ImportResult? _result;
@@ -105,6 +107,7 @@ class _V2ImportPageState extends State<V2ImportPage> {
         _ignoredTransactions = draft.ignoredTransactions;
         _transactionSplits = draft.transactionSplits;
         _preview = prepared.preview;
+        _expandedReferenceVendors = {};
         _step = 1;
         _draftSaving = false;
         _draftSaveError = null;
@@ -117,7 +120,11 @@ class _V2ImportPageState extends State<V2ImportPage> {
         );
       }
     } on Exception catch (error, stackTrace) {
-      _reportImportError(error, stackTrace, 'restore the saved statement review');
+      _reportImportError(
+        error,
+        stackTrace,
+        'restore the saved statement review',
+      );
       if (mounted) {
         setState(
           () => _error =
@@ -163,6 +170,7 @@ class _V2ImportPageState extends State<V2ImportPage> {
         _ignoredTransactions = {};
         _transactionSplits = {};
         _expandedVendors = {};
+        _expandedReferenceVendors = {};
         _showNeedsReviewOnly = false;
         _showStatementInfo = false;
         _vendorQueryController.clear();
@@ -178,8 +186,14 @@ class _V2ImportPageState extends State<V2ImportPage> {
         () => _error = "I couldn't access that file. Choose another one.",
       );
     } on Exception catch (error, stackTrace) {
-      _reportImportError(error, stackTrace, 'replace the saved statement review');
-      setState(() => _error = 'The saved review could not be cleared. Try again.');
+      _reportImportError(
+        error,
+        stackTrace,
+        'replace the saved statement review',
+      );
+      setState(
+        () => _error = 'The saved review could not be cleared. Try again.',
+      );
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -273,7 +287,7 @@ class _V2ImportPageState extends State<V2ImportPage> {
         _categories = prepared.categories;
         _suggestions = prepared.suggestions;
         _vendorCategories = prepared.vendorCategories;
-        _transactionCategories = {};
+        _transactionCategories = prepared.transactionCategories;
         _transactionCategoryRevisions = {};
         _vendorCategoryRevisions = {};
         _ignoredTransactions = {};
@@ -281,6 +295,7 @@ class _V2ImportPageState extends State<V2ImportPage> {
         _showNeedsReviewOnly = false;
         _showStatementInfo = false;
         _expandedVendors = {};
+        _expandedReferenceVendors = {};
         _preview = prepared.preview;
         _step = 1;
       });
@@ -340,14 +355,11 @@ class _V2ImportPageState extends State<V2ImportPage> {
     final names = {
       for (final category in activeCategories) category.id: category.name,
     };
-    final defaults = await widget.store.vendorDefaults();
+    final defaults = await widget.store.importVendorDefaultCategoryMap();
+    final referenceDefaults = await widget.store.referenceDefaultCategoryMap();
     final activeIds = activeCategories.map((category) => category.id).toSet();
     final suggestions = <String, String>{};
-    for (final item in defaults) {
-      if (activeIds.contains(item.categoryId)) {
-        suggestions[item.vendorName] = item.categoryId;
-      }
-    }
+    final transactionCategories = <int, String>{};
     final vendors = <String, List<_IndexedImportRow>>{};
     final indexedRows = <_IndexedImportRow>[];
     for (var index = 0; index < execution.rows.length; index++) {
@@ -361,6 +373,18 @@ class _V2ImportPageState extends State<V2ImportPage> {
       );
       indexedRows.add(indexed);
       vendors.putIfAbsent(name, () => []).add(indexed);
+      final vendorDefault = defaults[name.toLowerCase()];
+      if (vendorDefault != null && activeIds.contains(vendorDefault)) {
+        suggestions[name] = vendorDefault;
+      }
+      final reference = row.referenceRaw?.trim();
+      if (reference != null && reference.isNotEmpty) {
+        final referenceDefault =
+            referenceDefaults[(name.toLowerCase(), reference)];
+        if (referenceDefault != null && activeIds.contains(referenceDefault)) {
+          transactionCategories[index] = referenceDefault;
+        }
+      }
     }
     final currencyCode = await widget.store.currencyCode();
     final assignments = <String, String?>{
@@ -369,6 +393,7 @@ class _V2ImportPageState extends State<V2ImportPage> {
     return _PreparedImport(
       categories: activeCategories,
       suggestions: suggestions,
+      transactionCategories: transactionCategories,
       vendorCategories: assignments,
       preview: _ImportPreview(
         execution: execution,
@@ -542,7 +567,9 @@ class _V2ImportPageState extends State<V2ImportPage> {
   }
 
   int _unassignedTransactionCount(_ImportPreview preview) {
-    final activeCategoryIds = _categories.map((category) => category.id).toSet();
+    final activeCategoryIds = _categories
+        .map((category) => category.id)
+        .toSet();
     return preview.rows.where((item) {
       if (_ignoredTransactions.contains(item.index)) {
         return false;
@@ -617,6 +644,25 @@ class _V2ImportPageState extends State<V2ImportPage> {
       for (final row in rows) {
         _transactionCategories.remove(row.index);
         _transactionSplits.remove(row.index);
+      }
+    });
+    _queueDraftSave();
+  }
+
+  void _changeReferenceCategory(
+    List<_IndexedImportRow> rows,
+    String? categoryId,
+  ) {
+    setState(() {
+      for (final row in rows) {
+        if (categoryId == null) {
+          _transactionCategories.remove(row.index);
+        } else {
+          _transactionCategories[row.index] = categoryId;
+        }
+        _transactionSplits.remove(row.index);
+        _transactionCategoryRevisions[row.index] =
+            (_transactionCategoryRevisions[row.index] ?? 0) + 1;
       }
     });
     _queueDraftSave();
@@ -743,10 +789,15 @@ class _V2ImportPageState extends State<V2ImportPage> {
     try {
       await widget.store.clearImportReviewDraft();
     } on Exception catch (error, stackTrace) {
-      _reportImportError(error, stackTrace, 'clear the completed statement review');
+      _reportImportError(
+        error,
+        stackTrace,
+        'clear the completed statement review',
+      );
       if (mounted) {
         setState(
-          () => _error = 'The completed review could not be cleared. Try again.',
+          () =>
+              _error = 'The completed review could not be cleared. Try again.',
         );
       }
       return;
@@ -767,6 +818,7 @@ class _V2ImportPageState extends State<V2ImportPage> {
       _ignoredTransactions = {};
       _transactionSplits = {};
       _expandedVendors = {};
+      _expandedReferenceVendors = {};
       _showNeedsReviewOnly = false;
       _showStatementInfo = false;
       _vendorQueryController.clear();
@@ -818,6 +870,7 @@ class _V2ImportPageState extends State<V2ImportPage> {
               showNeedsReviewOnly: _showNeedsReviewOnly,
               showStatementInfo: _showStatementInfo,
               expandedVendors: _expandedVendors,
+              expandedReferenceVendors: _expandedReferenceVendors,
               unassignedCount: _unassignedTransactionCount(_preview!),
               vendorQueryController: _vendorQueryController,
               onVendorQueryChanged: (_) => setState(() {}),
@@ -826,12 +879,22 @@ class _V2ImportPageState extends State<V2ImportPage> {
               onVendorCategoryChanged: (vendor, category) =>
                   unawaited(_changeVendorCategory(vendor, category)),
               onTransactionCategoryChanged: _chooseTransactionCategory,
+              onReferenceCategoryChanged: _changeReferenceCategory,
               onVendorExpanded: (vendor, expanded) {
                 setState(() {
                   if (expanded) {
                     _expandedVendors.add(vendor);
                   } else {
                     _expandedVendors.remove(vendor);
+                  }
+                });
+              },
+              onReferenceGroupsExpanded: (vendor, expanded) {
+                setState(() {
+                  if (expanded) {
+                    _expandedReferenceVendors.add(vendor);
+                  } else {
+                    _expandedReferenceVendors.remove(vendor);
                   }
                 });
               },
@@ -919,12 +982,14 @@ class _PreparedImport {
   const _PreparedImport({
     required this.categories,
     required this.suggestions,
+    required this.transactionCategories,
     required this.vendorCategories,
     required this.preview,
   });
 
   final List<Category> categories;
   final Map<String, String> suggestions;
+  final Map<int, String> transactionCategories;
   final Map<String, String?> vendorCategories;
   final _ImportPreview preview;
 }
@@ -957,6 +1022,7 @@ class _ImportReviewDraft {
         for (final row in execution.rows)
           {
             'ref': row.ref,
+            'referenceRaw': row.referenceRaw,
             'date': row.date.toUtc().millisecondsSinceEpoch,
             'vendorRaw': row.vendorRaw,
             'amountMinor': row.amountMinor,
@@ -1013,15 +1079,18 @@ class _ImportReviewDraft {
           .where((item) => item.name == value['direction'])
           .firstOrNull;
       final ref = value['ref'];
+      final referenceRaw = value['referenceRaw'];
       final balance = value['balanceMinor'];
       if (direction == null ||
           (ref != null && ref is! String) ||
+          (referenceRaw != null && referenceRaw is! String) ||
           (balance != null && balance is! int)) {
         throw const FormatException('Invalid transaction in saved review.');
       }
       rows.add(
         ParsedRow(
           ref: ref as String?,
+          referenceRaw: referenceRaw as String?,
           date: DateTime.fromMillisecondsSinceEpoch(
             _readInt(value['date'], 'date'),
             isUtc: true,
@@ -1050,9 +1119,7 @@ class _ImportReviewDraft {
     final transactionCategories = _readIndexMap(
       decoded['transactionCategories'],
     );
-    final ignoredTransactions = _readIndexSet(
-      decoded['ignoredTransactions'],
-    );
+    final ignoredTransactions = _readIndexSet(decoded['ignoredTransactions']);
     final transactionSplits = _readSplits(decoded['transactionSplits']);
     if (transactionCategories.keys.any((index) => index >= rows.length) ||
         ignoredTransactions.any((index) => index >= rows.length) ||
@@ -1188,129 +1255,189 @@ class _AddStatementStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = V2Palette.of(context);
-    return LayoutBuilder(
-      builder: (context, constraints) => SingleChildScrollView(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: constraints.maxHeight),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (!embedded) ...[
-                Text(
-                  'Add a statement',
-                  style: Theme.of(context).textTheme.headlineSmall,
-                ),
-                const SizedBox(height: 12),
-              ],
-              V2SectionCard(
-                padding: const EdgeInsets.all(32),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(
+          child: LayoutBuilder(
+            builder: (context, constraints) => SingleChildScrollView(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: constraints.maxHeight),
                 child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Container(
-                      width: 88,
-                      height: 88,
-                      decoration: BoxDecoration(
-                        color: palette.surfaceLow,
-                        borderRadius: BorderRadius.circular(24),
+                    if (!embedded) ...[
+                      Text(
+                        'Add a statement',
+                        style: Theme.of(context).textTheme.headlineSmall,
                       ),
-                      child: Icon(
-                        Icons.upload_file_outlined,
-                        size: 44,
-                        color: palette.brand,
+                      const SizedBox(height: 12),
+                    ],
+                    V2SectionCard(
+                      padding: const EdgeInsets.all(32),
+                      child: Column(
+                        children: [
+                          Container(
+                            width: 88,
+                            height: 88,
+                            decoration: BoxDecoration(
+                              color: palette.surfaceLow,
+                              borderRadius: BorderRadius.circular(24),
+                            ),
+                            child: Icon(
+                              Icons.upload_file_outlined,
+                              size: 44,
+                              color: palette.brand,
+                            ),
+                          ),
+                          const SizedBox(height: 24),
+                          Text(
+                            fileName == null
+                                ? 'Choose a statement file'
+                                : fileName!,
+                            textAlign: TextAlign.center,
+                            style: Theme.of(context).textTheme.headlineSmall
+                                ?.copyWith(fontWeight: FontWeight.w800),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            'PDF, CSV and OFX files are supported. File type is detected '
+                            'automatically, and we identify M-PESA or Bank statements '
+                            'from their contents.',
+                            textAlign: TextAlign.center,
+                            style: Theme.of(context).textTheme.bodyMedium
+                                ?.copyWith(color: palette.textMuted),
+                          ),
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: TextButton.icon(
+                              onPressed: () async {
+                                final opened = await launchUrl(
+                                  Uri.parse(
+                                    'https://victorcodebase-remote.vercel.app/docs/budget-audit#',
+                                  ),
+                                  mode: LaunchMode.externalApplication,
+                                );
+                                if (!opened && context.mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text(
+                                        'The statement guide could not be opened.',
+                                      ),
+                                    ),
+                                  );
+                                }
+                              },
+                              icon: const Icon(Icons.help_outline),
+                              label: const Text(
+                                "Where do I get my transaction's statement?",
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 24),
+                          FilledButton.icon(
+                            onPressed: busy ? null : onChooseFile,
+                            icon: const Icon(Icons.folder_open_outlined),
+                            label: Text(
+                              fileName == null
+                                  ? 'Choose a statement'
+                                  : 'Change file',
+                            ),
+                          ),
+                          if (fileName != null && selectedRule != null) ...[
+                            const SizedBox(height: 18),
+                            V2StatusChip(
+                              label: 'Marked as ${selectedRule!.institution}',
+                              color: palette.onTrack,
+                            ),
+                          ],
+                        ],
                       ),
                     ),
-                    const SizedBox(height: 24),
-                    Text(
-                      fileName == null ? 'Choose a statement file' : fileName!,
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.headlineSmall
-                          ?.copyWith(fontWeight: FontWeight.w800),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'PDF, CSV and OFX files are supported. File type is detected '
-                      'automatically, and we identify M-PESA or Equity statements '
-                      'from their contents.',
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: palette.textMuted,
-                      ),
-                    ),
-                    const SizedBox(height: 24),
-                    FilledButton.icon(
-                      onPressed: busy ? null : onChooseFile,
-                      icon: const Icon(Icons.folder_open_outlined),
-                      label: Text(
-                        fileName == null ? 'Choose a statement' : 'Change file',
-                      ),
-                    ),
-                    if (fileName != null && selectedRule != null) ...[
-                      const SizedBox(height: 18),
-                      V2StatusChip(
-                        label: 'Marked as ${selectedRule!.institution}',
-                        color: palette.onTrack,
+                    if (fileName != null && rules.length > 1) ...[
+                      const SizedBox(height: 12),
+                      DropdownButtonFormField<String>(
+                        initialValue: selectedRule?.institution,
+                        decoration: const InputDecoration(
+                          labelText: 'Choose document institution',
+                        ),
+                        items: [
+                          for (final rule in rules)
+                            DropdownMenuItem(
+                              value: rule.institution,
+                              child: Text(rule.institution),
+                            ),
+                        ],
+                        onChanged: busy ? null : onRuleChanged,
                       ),
                     ],
+                    if (fileName != null && !hasFile) ...[
+                      const SizedBox(height: 12),
+                      Text(
+                        'Your saved review is available. The original file is not '
+                        'needed unless you choose to start over.',
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: palette.textMuted,
+                        ),
+                      ),
+                    ],
+                    if (passwordRequired) ...[
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: passwordController,
+                        obscureText: true,
+                        decoration: const InputDecoration(
+                          labelText: 'This PDF is locked. Enter its password',
+                        ),
+                        onSubmitted: (_) {
+                          if (!busy) onRead();
+                        },
+                      ),
+                    ],
+                    if (error != null) ...[
+                      const SizedBox(height: 12),
+                      Text(
+                        error!,
+                        style: Theme.of(
+                          context,
+                        ).textTheme.bodyMedium?.copyWith(color: palette.over),
+                      ),
+                    ],
+                    Text(
+                      'Your statement is read on this device.',
+                      textAlign: TextAlign.center,
+                      style: Theme.of(
+                        context,
+                      ).textTheme.bodySmall?.copyWith(color: palette.textMuted),
+                    ),
                   ],
                 ),
               ),
-              if (fileName != null && rules.length > 1) ...[
-                const SizedBox(height: 12),
-                DropdownButtonFormField<String>(
-                  initialValue: selectedRule?.institution,
-                  decoration: const InputDecoration(labelText: 'Choose document institution'),
-                  items: [
-                    for (final rule in rules)
-                      DropdownMenuItem(
-                        value: rule.institution,
-                        child: Text(rule.institution),
-                      ),
-                  ],
-                  onChanged: busy ? null : onRuleChanged,
-                ),
-              ],
-              if (fileName != null && !hasFile) ...[
-                const SizedBox(height: 12),
-                Text(
-                  'Your saved review is available. The original file is not '
-                  'needed unless you choose to start over.',
-                  textAlign: TextAlign.center,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodySmall?.copyWith(color: palette.textMuted),
-                ),
-              ],
-              if (passwordRequired) ...[
-                const SizedBox(height: 12),
-                TextField(
-                  controller: passwordController,
-                  obscureText: true,
-                  decoration: const InputDecoration(
-                    labelText: 'This PDF is locked. Enter its password',
+            ),
+          ),
+        ),
+        SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (busy && progressLabel != null) ...[
+                  Text(
+                    progressLabel!,
+                    textAlign: TextAlign.center,
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodySmall?.copyWith(color: palette.textMuted),
                   ),
-                  onSubmitted: (_) {
-                    if (!busy) onRead();
-                  },
-                ),
-              ],
-              if (error != null) ...[
-                const SizedBox(height: 12),
-                Text(
-                  error!,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodyMedium?.copyWith(color: palette.over),
-                ),
-              ],
-              const SizedBox(height: 20),
-              Align(
-                alignment: Alignment.centerRight,
-                child: FilledButton(
-                  onPressed: busy ||
-                          !hasFile ||
-                          fileName == null ||
-                          rules.isEmpty
+                  const SizedBox(height: 8),
+                ],
+                FilledButton(
+                  onPressed:
+                      busy || !hasFile || fileName == null || rules.isEmpty
                       ? null
                       : onRead,
                   child: busy
@@ -1328,29 +1455,11 @@ class _AddStatementStep extends StatelessWidget {
                         )
                       : const Text('Read statement'),
                 ),
-              ),
-              if (busy && progressLabel != null) ...[
-                const SizedBox(height: 8),
-                Text(
-                  progressLabel!,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodySmall?.copyWith(color: palette.textMuted),
-                ),
               ],
-              const SizedBox(height: 12),
-              Text(
-                'Your statement is read on this device.',
-                textAlign: TextAlign.center,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodySmall?.copyWith(color: palette.textMuted),
-              ),
-            ],
+            ),
           ),
         ),
-      ),
+      ],
     );
   }
 }
@@ -1409,13 +1518,16 @@ class _ReviewStatementStep extends StatelessWidget {
     required this.showNeedsReviewOnly,
     required this.showStatementInfo,
     required this.expandedVendors,
+    required this.expandedReferenceVendors,
     required this.unassignedCount,
     required this.vendorQueryController,
     required this.onVendorQueryChanged,
     required this.onInfoChanged,
     required this.onVendorCategoryChanged,
     required this.onTransactionCategoryChanged,
+    required this.onReferenceCategoryChanged,
     required this.onVendorExpanded,
+    required this.onReferenceGroupsExpanded,
     required this.onIgnoredChanged,
     required this.onSplitTransaction,
     required this.onClearSplit,
@@ -1440,6 +1552,7 @@ class _ReviewStatementStep extends StatelessWidget {
   final bool showNeedsReviewOnly;
   final bool showStatementInfo;
   final Set<String> expandedVendors;
+  final Set<String> expandedReferenceVendors;
   final int unassignedCount;
   final TextEditingController vendorQueryController;
   final ValueChanged<String> onVendorQueryChanged;
@@ -1448,7 +1561,10 @@ class _ReviewStatementStep extends StatelessWidget {
   onVendorCategoryChanged;
   final Future<void> Function(_IndexedImportRow row, String? categoryId)
   onTransactionCategoryChanged;
+  final void Function(List<_IndexedImportRow> rows, String? categoryId)
+  onReferenceCategoryChanged;
   final void Function(String vendor, bool expanded) onVendorExpanded;
+  final void Function(String vendor, bool expanded) onReferenceGroupsExpanded;
   final void Function(int index, bool ignored) onIgnoredChanged;
   final Future<void> Function(_IndexedImportRow row) onSplitTransaction;
   final void Function(int index) onClearSplit;
@@ -1466,30 +1582,34 @@ class _ReviewStatementStep extends StatelessWidget {
           child: AbsorbPointer(
             absorbing: busy,
             child: _VendorReviewList(
-            preview: preview,
-            categories: categories,
-            vendorCategories: vendorCategories,
-            vendorCategoryRevisions: vendorCategoryRevisions,
-            transactionCategories: transactionCategories,
-            transactionCategoryRevisions: transactionCategoryRevisions,
-            ignoredTransactions: ignoredTransactions,
-            transactionSplits: transactionSplits,
-            suggestions: suggestions,
-            showNeedsReviewOnly: showNeedsReviewOnly,
-            showStatementInfo: showStatementInfo,
-            expandedVendors: expandedVendors,
-            unassignedCount: unassignedCount,
-            query: vendorQueryController.text,
-            vendorQueryController: vendorQueryController,
-            onVendorQueryChanged: onVendorQueryChanged,
-            onInfoChanged: onInfoChanged,
-            onVendorCategoryChanged: onVendorCategoryChanged,
-            onTransactionCategoryChanged: onTransactionCategoryChanged,
-            onVendorExpanded: onVendorExpanded,
-            onIgnoredChanged: onIgnoredChanged,
-            onSplitTransaction: onSplitTransaction,
-            onClearSplit: onClearSplit,
-            onShowNeedsReviewChanged: onShowNeedsReviewChanged,
+              preview: preview,
+              categories: categories,
+              vendorCategories: vendorCategories,
+              vendorCategoryRevisions: vendorCategoryRevisions,
+              transactionCategories: transactionCategories,
+              transactionCategoryRevisions: transactionCategoryRevisions,
+              ignoredTransactions: ignoredTransactions,
+              transactionSplits: transactionSplits,
+              suggestions: suggestions,
+              showNeedsReviewOnly: showNeedsReviewOnly,
+              showStatementInfo: showStatementInfo,
+              expandedVendors: expandedVendors,
+              expandedReferenceVendors: expandedReferenceVendors,
+              unassignedCount: unassignedCount,
+              query: vendorQueryController.text,
+              vendorQueryController: vendorQueryController,
+              onVendorQueryChanged: onVendorQueryChanged,
+              onInfoChanged: onInfoChanged,
+              onVendorCategoryChanged: onVendorCategoryChanged,
+              onTransactionCategoryChanged: onTransactionCategoryChanged,
+              onReferenceCategoryChanged: (rows, categoryId) =>
+                  onReferenceCategoryChanged(rows, categoryId),
+              onVendorExpanded: onVendorExpanded,
+              onReferenceGroupsExpanded: onReferenceGroupsExpanded,
+              onIgnoredChanged: onIgnoredChanged,
+              onSplitTransaction: onSplitTransaction,
+              onClearSplit: onClearSplit,
+              onShowNeedsReviewChanged: onShowNeedsReviewChanged,
             ),
           ),
         ),
@@ -1521,32 +1641,43 @@ class _ReviewStatementStep extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
               ],
-              Text(
-                draftSaving
-                    ? 'Saving your review on this device…'
-                    : 'Review saved on this device',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: V2Palette.of(context).textMuted,
+              Expanded(
+                child: Text(
+                  draftSaving
+                      ? 'Saving your review on this device…'
+                      : 'Review saved on this device',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: V2Palette.of(context).textMuted,
+                  ),
                 ),
               ),
             ],
           ),
         const SizedBox(height: 12),
-        Row(
-          children: [
-            TextButton.icon(
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final backButton = TextButton.icon(
               onPressed: busy ? null : onBack,
               icon: const Icon(Icons.arrow_back),
               label: const Text('Back'),
-            ),
-            const Spacer(),
-            FilledButton(
+            );
+            final importButton = FilledButton(
               onPressed: busy || !allSorted ? null : onSave,
               child: Text(
                 busy ? 'Saving…' : 'Import ${preview.debitCount} expenses',
               ),
-            ),
-          ],
+            );
+            if (constraints.maxWidth < 420) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Align(alignment: Alignment.centerLeft, child: backButton),
+                  importButton,
+                ],
+              );
+            }
+            return Row(children: [backButton, const Spacer(), importButton]);
+          },
         ),
       ],
     );
@@ -1567,6 +1698,7 @@ class _VendorReviewList extends StatelessWidget {
     required this.showNeedsReviewOnly,
     required this.showStatementInfo,
     required this.expandedVendors,
+    required this.expandedReferenceVendors,
     required this.unassignedCount,
     required this.query,
     required this.vendorQueryController,
@@ -1574,7 +1706,9 @@ class _VendorReviewList extends StatelessWidget {
     required this.onInfoChanged,
     required this.onVendorCategoryChanged,
     required this.onTransactionCategoryChanged,
+    required this.onReferenceCategoryChanged,
     required this.onVendorExpanded,
+    required this.onReferenceGroupsExpanded,
     required this.onIgnoredChanged,
     required this.onSplitTransaction,
     required this.onClearSplit,
@@ -1593,6 +1727,7 @@ class _VendorReviewList extends StatelessWidget {
   final bool showNeedsReviewOnly;
   final bool showStatementInfo;
   final Set<String> expandedVendors;
+  final Set<String> expandedReferenceVendors;
   final int unassignedCount;
   final String query;
   final TextEditingController vendorQueryController;
@@ -1602,7 +1737,10 @@ class _VendorReviewList extends StatelessWidget {
   onVendorCategoryChanged;
   final Future<void> Function(_IndexedImportRow row, String? categoryId)
   onTransactionCategoryChanged;
+  final void Function(List<_IndexedImportRow> rows, String? categoryId)
+  onReferenceCategoryChanged;
   final void Function(String vendor, bool expanded) onVendorExpanded;
+  final void Function(String vendor, bool expanded) onReferenceGroupsExpanded;
   final void Function(int index, bool ignored) onIgnoredChanged;
   final Future<void> Function(_IndexedImportRow row) onSplitTransaction;
   final void Function(int index) onClearSplit;
@@ -1792,14 +1930,19 @@ class _VendorReviewList extends StatelessWidget {
                   runSpacing: 8,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    FilterChip(
-                      label: Text(
-                        showNeedsReviewOnly
-                            ? 'Needs review only'
-                            : 'Needs review ($unassignedCount)',
+                    Tooltip(
+                      message: showNeedsReviewOnly
+                          ? 'Show all transactions'
+                          : 'Show only transactions that still need a category',
+                      child: FilterChip(
+                        label: Text(
+                          showNeedsReviewOnly
+                              ? 'Show all'
+                              : 'Categorise ($unassignedCount)',
+                        ),
+                        selected: showNeedsReviewOnly,
+                        onSelected: onShowNeedsReviewChanged,
                       ),
-                      selected: showNeedsReviewOnly,
-                      onSelected: onShowNeedsReviewChanged,
                     ),
                     Text(
                       'Choose by vendor, or open one for exceptions, splits and ignores.',
@@ -1853,6 +1996,7 @@ class _VendorReviewList extends StatelessWidget {
                     key: ValueKey('vendor-${entry.key}'),
                     name: entry.key,
                     rows: matchingRows,
+                    referenceRows: entry.value,
                     vendorRowCount: entry.value.length,
                     vendorTotalMinor: vendorTotal,
                     categoryId: vendorCategories[entry.key],
@@ -1864,11 +2008,17 @@ class _VendorReviewList extends StatelessWidget {
                     ignoredTransactions: ignoredTransactions,
                     transactionSplits: transactionSplits,
                     expanded: expandedVendors.contains(entry.key),
+                    referencesExpanded: expandedReferenceVendors.contains(
+                      entry.key,
+                    ),
                     currencyCode: preview.currencyCode,
                     onChanged: (value) =>
                         onVendorCategoryChanged(entry.key, value),
                     onExpanded: (value) => onVendorExpanded(entry.key, value),
+                    onReferenceGroupsExpanded: (value) =>
+                        onReferenceGroupsExpanded(entry.key, value),
                     onTransactionCategoryChanged: onTransactionCategoryChanged,
+                    onReferenceCategoryChanged: onReferenceCategoryChanged,
                     onIgnoredChanged: onIgnoredChanged,
                     onSplitTransaction: onSplitTransaction,
                     onClearSplit: onClearSplit,
@@ -2090,6 +2240,7 @@ class _VendorAssignment extends StatelessWidget {
     super.key,
     required this.name,
     required this.rows,
+    required this.referenceRows,
     required this.vendorRowCount,
     required this.vendorTotalMinor,
     required this.categoryId,
@@ -2101,9 +2252,12 @@ class _VendorAssignment extends StatelessWidget {
     required this.ignoredTransactions,
     required this.transactionSplits,
     required this.expanded,
+    required this.referencesExpanded,
     required this.currencyCode,
     required this.onChanged,
     required this.onExpanded,
+    required this.onReferenceGroupsExpanded,
+    required this.onReferenceCategoryChanged,
     required this.onTransactionCategoryChanged,
     required this.onIgnoredChanged,
     required this.onSplitTransaction,
@@ -2112,6 +2266,7 @@ class _VendorAssignment extends StatelessWidget {
 
   final String name;
   final List<_IndexedImportRow> rows;
+  final List<_IndexedImportRow> referenceRows;
   final int vendorRowCount;
   final int vendorTotalMinor;
   final String? categoryId;
@@ -2123,9 +2278,13 @@ class _VendorAssignment extends StatelessWidget {
   final Set<int> ignoredTransactions;
   final Map<int, List<ImportAllocationSplit>> transactionSplits;
   final bool expanded;
+  final bool referencesExpanded;
   final String currencyCode;
   final ValueChanged<String?> onChanged;
   final ValueChanged<bool> onExpanded;
+  final ValueChanged<bool> onReferenceGroupsExpanded;
+  final void Function(List<_IndexedImportRow> rows, String? categoryId)
+  onReferenceCategoryChanged;
   final Future<void> Function(_IndexedImportRow row, String? categoryId)
   onTransactionCategoryChanged;
   final void Function(int index, bool ignored) onIgnoredChanged;
@@ -2135,6 +2294,14 @@ class _VendorAssignment extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = V2Palette.of(context);
+    final referenceGroups = <String, List<_IndexedImportRow>>{};
+    for (final item in referenceRows) {
+      final reference = item.row.referenceRaw?.trim();
+      if (reference == null || reference.isEmpty) continue;
+      referenceGroups.putIfAbsent(reference, () => []).add(item);
+    }
+    final sortedReferenceGroups = referenceGroups.entries.toList()
+      ..sort((left, right) => left.key.compareTo(right.key));
     final rowSummary = rows.length == vendorRowCount
         ? '$vendorRowCount expenses'
         : '${rows.length} of $vendorRowCount matching expenses';
@@ -2165,10 +2332,16 @@ class _VendorAssignment extends StatelessWidget {
                   ],
                 ),
               ),
-              TextButton.icon(
+              TextButton(
                 onPressed: () => onExpanded(!expanded),
-                icon: Icon(expanded ? Icons.expand_less : Icons.expand_more),
-                label: Text(expanded ? 'Close list' : 'See all transactions'),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(expanded ? 'Close' : 'See all'),
+                    const SizedBox(width: 4),
+                    Icon(expanded ? Icons.expand_less : Icons.chevron_right),
+                  ],
+                ),
               ),
             ],
           ),
@@ -2208,6 +2381,35 @@ class _VendorAssignment extends StatelessWidget {
             ],
             onChanged: onChanged,
           ),
+          if (sortedReferenceGroups.length > 1) ...[
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: ActionChip(
+                key: ValueKey('reference-chip-$name'),
+                avatar: Icon(
+                  referencesExpanded ? Icons.expand_less : Icons.expand_more,
+                  size: 18,
+                ),
+                label: Text('${sortedReferenceGroups.length} references'),
+                onPressed: () => onReferenceGroupsExpanded(!referencesExpanded),
+              ),
+            ),
+            if (referencesExpanded)
+              for (final group in sortedReferenceGroups)
+                _ReferenceCategoryAssignment(
+                  key: ValueKey('reference-group-$name-${group.key}'),
+                  vendorName: name,
+                  reference: group.key,
+                  rows: group.value,
+                  categories: categories,
+                  transactionCategories: transactionCategories,
+                  vendorCategoryId: categoryId,
+                  currencyCode: currencyCode,
+                  onChanged: (value) =>
+                      onReferenceCategoryChanged(group.value, value),
+                ),
+          ],
           if (expanded) ...[
             const Divider(height: 24),
             Text(
@@ -2242,6 +2444,98 @@ class _VendorAssignment extends StatelessWidget {
       if (category.id == id) return category.name;
     }
     return null;
+  }
+}
+
+class _ReferenceCategoryAssignment extends StatelessWidget {
+  const _ReferenceCategoryAssignment({
+    required this.vendorName,
+    required this.reference,
+    required this.rows,
+    required this.categories,
+    required this.transactionCategories,
+    required this.vendorCategoryId,
+    required this.currencyCode,
+    required this.onChanged,
+    super.key,
+  });
+
+  final String vendorName;
+  final String reference;
+  final List<_IndexedImportRow> rows;
+  final List<Category> categories;
+  final Map<int, String> transactionCategories;
+  final String? vendorCategoryId;
+  final String currencyCode;
+  final ValueChanged<String?> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final categoryIds = rows
+        .map((row) => transactionCategories[row.index] ?? vendorCategoryId)
+        .toSet();
+    final categoryId = categoryIds.length == 1 ? categoryIds.single : null;
+    final mixedCategories = categoryIds.length > 1;
+    final amountMinor = rows.fold<int>(
+      0,
+      (sum, row) => sum + row.row.amountMinor.abs(),
+    );
+    final palette = V2Palette.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: V2SectionCard(
+        padding: const EdgeInsets.all(10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'Reference: $reference · ${rows.length} expenses',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: palette.textMuted,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 8),
+            DropdownButtonFormField<String?>(
+              key: ValueKey(
+                'reference-category-$vendorName-$reference-$categoryId',
+              ),
+              initialValue: categoryId,
+              isExpanded: true,
+              decoration: const InputDecoration(labelText: 'Category'),
+              items: [
+                DropdownMenuItem<String?>(
+                  value: null,
+                  child: Text(
+                    mixedCategories
+                        ? 'Choose a category'
+                        : 'Use vendor category',
+                  ),
+                ),
+                if (categoryId != null &&
+                    categories.every((category) => category.id != categoryId))
+                  DropdownMenuItem<String?>(
+                    value: categoryId,
+                    enabled: false,
+                    child: const Text('Unavailable category — choose another'),
+                  ),
+                for (final category in categories)
+                  DropdownMenuItem<String?>(
+                    value: category.id,
+                    child: Text(category.name),
+                  ),
+              ],
+              onChanged: onChanged,
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'Total: ${formatV2Money(amountMinor, currencyCode)}',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 

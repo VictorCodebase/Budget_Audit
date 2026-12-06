@@ -1,5 +1,43 @@
 # Implementation Decisions
 
+- 2026-12-06: The earliest non-archived budget backfills earlier dates; later
+  versions still apply from their own `effective_from` dates (T9.1).
+- 2026-12-06: Vendor identity uses structured `name` and optional `code`
+  captures; references are kept separately, and channel words are rule data.
+  Rules using these fields require engine version 2 (T9.2a).
+- 2026-12-06: The anonymized M-PESA extracts now supply the requested vendor
+  variants. The rule uses the counterparty code and normalized name for vendor
+  identity, and keeps an `Acc.` reference in the transaction note. Focused
+  row-level tests cover unique references, a repeated reference and the
+  Chandarana channel/separator variants (T9.2b).
+- 2026-12-06: Reference sub-groups and their category assignments apply only
+  to the current import; remembering those choices across imports is the
+  separate schema change implemented in T9.7.
+- 2026-12-06: The page-extract M-PESA PDFs trigger a Syncfusion font-map
+  `RangeError` in the current positioned-word adapter. Rule tests use the
+  extracted redacted row descriptions; the existing full-sample PDF test
+  continues to validate the supported extraction path.
+- 2026-12-06: Vendor merges require explicit confirmation and cannot yet be
+  undone; accepted source names become aliases for future imports. Suggestions
+  require a conservative 0.88 name similarity and never cross distinct
+  counterparty codes. A merge moves transactions and aliases, sums learning
+  counts, and keeps the most-used category default. Reference defaults are
+  keyed by vendor and exact trimmed reference; the schema migration preserves
+  existing transactions (T9.7).
+- 2026-12-06: "From my spending" averages category totals across the three
+  most recent complete calendar months, counting months with no transactions
+  as zero and excluding the current month (T9.7).
+- 2026-12-06: The touched T9 Dart files have no analyzer findings. The full
+  `flutter analyze` run remains at the existing baseline of 94 findings, all
+  outside the T9 files (KI-005).
+- 2026-12-06: Analysis defaults to the last three complete calendar months,
+  falling back to all history when fewer than two complete months have data.
+  The current partial month is excluded unless explicitly included and is
+  never prorated (T10.1).
+- 2026-12-06: Multi-month analysis sums each month's resolved budget at the
+  covered end of that month. Empty months remain in the period, and each
+  transaction is evaluated against the budget version effective on its date.
+  No schema change was needed (T10.1a).
 - 2026-11-24: Syncfusion PDF positioning is provided by
   `PdfTextExtractor.extractTextLines`, with each `TextWord.bounds` carrying
   the word rectangle and page range used to assign the page index (T1.5).

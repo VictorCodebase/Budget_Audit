@@ -79,6 +79,7 @@ void main() {
 
         expect(find.byTooltip('Previous month'), findsOneWidget);
         expect(find.text('See full analysis'), findsOneWidget);
+        
         expect(
           find.descendant(
             of: find.widgetWithText(FilledButton, 'Add statement'),
@@ -116,6 +117,7 @@ V2Snapshot _snapshotFor(DateTime now, {bool noTransactions = false}) {
     categories: const [],
     budgets: const [],
     vendorDefaults: const [],
+    vendorMergeSuggestions: const [],
     activeBudget: null,
     activeBudgetLines: const [],
     report: Report(

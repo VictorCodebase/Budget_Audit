@@ -118,9 +118,11 @@ class RuleEngine {
         fallbackKey: 'vendor',
       );
       final ref = _fieldValue(rule, record, 'source_ref');
+      final vendor = _resolveVendor(rule, rawVendor ?? '');
       rows.add(
         ParsedRow(
           ref: ref?.isEmpty == true ? null : ref,
+          referenceRaw: vendor.referenceRaw,
           date: date,
           vendorRaw: rawVendor ?? '',
           amountMinor: amount.minor!.abs(),
@@ -133,22 +135,81 @@ class RuleEngine {
   }
 
   String normalizeVendor(BankRule rule, String rawVendor) {
+    return _resolveVendor(rule, rawVendor).name;
+  }
+
+  _VendorResolution _resolveVendor(BankRule rule, String rawVendor) {
     for (final step in rule.vendor) {
       final contains = step['contains'];
       if (contains is String &&
           rawVendor.toLowerCase().contains(contains.toLowerCase())) {
-        return (step['normalize'] as String?) ?? rawVendor;
+        return _VendorResolution((step['normalize'] as String?) ?? rawVendor);
       }
       final pattern = step['match'];
-      if (pattern is String &&
-          RegExp(pattern, caseSensitive: false).hasMatch(rawVendor)) {
+      if (pattern is String) {
+        final match = RegExp(
+          pattern,
+          caseSensitive: false,
+        ).firstMatch(rawVendor);
+        if (match == null) continue;
+        final captures = RegExp(
+          r'\(\?<([A-Za-z][A-Za-z0-9_]*)>',
+        ).allMatches(pattern).map((capture) => capture.group(1)!).toSet();
+        if (captures.isNotEmpty) {
+          final name = _stripChannelWords(
+            match.namedGroup('name') ?? '',
+            rule.channelWords ?? const [],
+          );
+          if (name.isEmpty) return _VendorResolution(rawVendor);
+          final code = match.namedGroup('code')?.trim();
+          final reference = match.namedGroup('reference')?.trim();
+          return _VendorResolution(
+            code == null || code.isEmpty ? name : '$name ($code)',
+            referenceRaw: reference == null || reference.isEmpty
+                ? null
+                : reference,
+          );
+        }
         final replacement = step['normalize'];
-        return replacement == 'Preserve'
-            ? rawVendor
-            : (replacement as String? ?? rawVendor);
+        if (replacement == 'Preserve') {
+          return _VendorResolution(rawVendor);
+        }
+        return _VendorResolution((replacement as String?) ?? rawVendor);
       }
     }
-    return rawVendor;
+    final normalized = _normalizeVendorFallback(
+      rawVendor,
+      rule.channelWords ?? const [],
+    );
+    return _VendorResolution(normalized.isEmpty ? rawVendor : normalized);
+  }
+
+  String _stripChannelWords(String value, List<String> channelWords) {
+    var result = value;
+    for (final word in channelWords) {
+      result = result.replaceAll(
+        RegExp(
+          '(^|[^A-Za-z0-9])${RegExp.escape(word)}(?=[^A-Za-z0-9]|\$)',
+          caseSensitive: false,
+        ),
+        ' ',
+      );
+    }
+    return result.replaceAll(RegExp(r'[-\s]+'), ' ').trim();
+  }
+
+  String _normalizeVendorFallback(String rawVendor, List<String> channelWords) {
+    var normalized = rawVendor.toLowerCase();
+    normalized = normalized.replaceAll(RegExp(r'\d{5,}'), ' ');
+    for (final word in channelWords) {
+      normalized = normalized.replaceAll(
+        RegExp(
+          '(^|[^a-z0-9])${RegExp.escape(word.toLowerCase())}(?=[^a-z0-9]|\$)',
+        ),
+        ' ',
+      );
+    }
+    return normalized.replaceAll(RegExp(r'[-\s]+'), ' ').trim();
   }
 
   ReconciliationResult reconcile(
@@ -326,4 +387,11 @@ class _ParsedAmount {
   final String? error;
 
   const _ParsedAmount({this.minor, this.direction, this.error});
+}
+
+class _VendorResolution {
+  final String name;
+  final String? referenceRaw;
+
+  const _VendorResolution(this.name, {this.referenceRaw});
 }

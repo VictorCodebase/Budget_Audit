@@ -45,9 +45,10 @@ class V2Store {
   Future<void> close() => database.close();
 
   Future<String?> loadImportReviewDraft() async {
-    final row = await (database.select(
-      database.meta,
-    )..where((item) => item.key.equals(_importReviewDraftKey))).getSingleOrNull();
+    final row =
+        await (database.select(database.meta)
+              ..where((item) => item.key.equals(_importReviewDraftKey)))
+            .getSingleOrNull();
     return row?.value;
   }
 
@@ -103,9 +104,18 @@ class V2Store {
       ..where(
         (row) =>
             includeArchived ? const Constant(true) : row.archivedAt.isNull(),
-      )
-      ..orderBy([(row) => OrderingTerm.asc(row.name)]);
-    return query.get();
+      );
+    return query.get().then((items) {
+      items.sort((a, b) {
+        final byNormalizedName = a.name.toLowerCase().compareTo(
+          b.name.toLowerCase(),
+        );
+        return byNormalizedName != 0
+            ? byNormalizedName
+            : a.name.compareTo(b.name);
+      });
+      return items;
+    });
   }
 
   Future<void> saveGroup({
@@ -391,6 +401,25 @@ class V2Store {
     );
   }
 
+  Future<Map<String, String>> importVendorDefaultCategoryMap() async {
+    final rows = await database
+        .customSelect(
+          'SELECT v.name AS vendor_name, vd.category_id '
+          'FROM vendor_defaults vd JOIN vendors v ON v.id = vd.vendor_id '
+          'UNION ALL '
+          'SELECT va.alias_name AS vendor_name, vd.category_id '
+          'FROM vendor_defaults vd '
+          'JOIN vendor_aliases va ON va.vendor_id = vd.vendor_id',
+        )
+        .get();
+    return Map.unmodifiable({
+      for (final row in rows)
+        row.read<String>('vendor_name').toLowerCase(): row.read<String>(
+          'category_id',
+        ),
+    });
+  }
+
   Future<void> setVendorDefault({
     required String vendorId,
     required String categoryId,
@@ -416,6 +445,242 @@ class V2Store {
     await (database.delete(
       database.vendorDefaults,
     )..where((row) => row.vendorId.equals(vendorId))).go();
+  }
+
+  Future<Map<(String, String), String>> referenceDefaultCategoryMap() async {
+    final rows = await database
+        .customSelect(
+          'SELECT v.name AS vendor_name, rd.reference_raw, rd.category_id '
+          'FROM reference_defaults rd '
+          'JOIN vendors v ON v.id = rd.vendor_id '
+          'UNION ALL '
+          'SELECT va.alias_name AS vendor_name, rd.reference_raw, '
+          'rd.category_id FROM reference_defaults rd '
+          'JOIN vendor_aliases va ON va.vendor_id = rd.vendor_id',
+        )
+        .get();
+    return Map.unmodifiable({
+      for (final row in rows)
+        (
+          row.read<String>('vendor_name').toLowerCase(),
+          row.read<String>('reference_raw'),
+        ): row.read<String>(
+          'category_id',
+        ),
+    });
+  }
+
+  Future<Map<String, int>> averageMonthlySpendByCategory({
+    DateTime? asOf,
+  }) async {
+    final now = asOf ?? DateTime.now().toUtc();
+    final end = DateTime.utc(now.year, now.month);
+    final start = DateTime.utc(end.year, end.month - 3);
+    final rows = await database
+        .customSelect(
+          'SELECT category_id, SUM(amount_minor) AS total_minor '
+          'FROM transactions '
+          'WHERE deleted_at IS NULL AND date >= ? AND date < ? '
+          'GROUP BY category_id',
+          variables: [
+            Variable<int>(start.millisecondsSinceEpoch),
+            Variable<int>(end.millisecondsSinceEpoch),
+          ],
+        )
+        .get();
+    return Map.unmodifiable({
+      for (final row in rows)
+        row.read<String>('category_id'):
+            (row.read<int>('total_minor') + 1) ~/ 3,
+    });
+  }
+
+  Future<List<VendorMergeSuggestion>> vendorMergeSuggestions() async {
+    final rows = await database
+        .customSelect(
+          'SELECT v.id, v.name, COUNT(t.id) AS transaction_count '
+          'FROM vendors v LEFT JOIN transactions t '
+          'ON t.vendor_id = v.id AND t.deleted_at IS NULL '
+          'GROUP BY v.id, v.name HAVING COUNT(t.id) > 0 '
+          'ORDER BY MAX(t.date) DESC LIMIT 250',
+        )
+        .get();
+    final vendors = [
+      for (final row in rows)
+        (
+          id: row.read<String>('id'),
+          name: row.read<String>('name'),
+          transactionCount: row.read<int>('transaction_count'),
+        ),
+    ];
+    final suggestions = <VendorMergeSuggestion>[];
+    for (var leftIndex = 0; leftIndex < vendors.length; leftIndex++) {
+      final left = vendors[leftIndex];
+      final leftParts = _vendorNameParts(left.name);
+      if (leftParts.name.length < 5) continue;
+      for (
+        var rightIndex = leftIndex + 1;
+        rightIndex < vendors.length;
+        rightIndex++
+      ) {
+        final right = vendors[rightIndex];
+        final rightParts = _vendorNameParts(right.name);
+        if (rightParts.name.length < 5 ||
+            (leftParts.code != null && leftParts.code != rightParts.code) ||
+            (leftParts.code == null && rightParts.code != null) ||
+            (leftParts.code != null && rightParts.code == null)) {
+          continue;
+        }
+        final similarity = _nameSimilarity(leftParts.name, rightParts.name);
+        if (similarity < 0.88) continue;
+        final leftIsTarget =
+            left.transactionCount > right.transactionCount ||
+            (left.transactionCount == right.transactionCount &&
+                left.id.compareTo(right.id) < 0);
+        final target = leftIsTarget ? left : right;
+        final source = leftIsTarget ? right : left;
+        suggestions.add(
+          VendorMergeSuggestion(
+            sourceVendorId: source.id,
+            sourceName: source.name,
+            targetVendorId: target.id,
+            targetName: target.name,
+            similarity: similarity,
+          ),
+        );
+      }
+    }
+    suggestions.sort((left, right) {
+      final bySimilarity = right.similarity.compareTo(left.similarity);
+      return bySimilarity != 0
+          ? bySimilarity
+          : left.sourceName.toLowerCase().compareTo(
+              right.sourceName.toLowerCase(),
+            );
+    });
+    return List.unmodifiable(suggestions.take(5));
+  }
+
+  Future<void> mergeVendors({
+    required String sourceVendorId,
+    required String targetVendorId,
+  }) async {
+    if (sourceVendorId == targetVendorId) {
+      throw ArgumentError.value(sourceVendorId, 'sourceVendorId');
+    }
+    final source = await (database.select(
+      database.vendors,
+    )..where((row) => row.id.equals(sourceVendorId))).getSingleOrNull();
+    final target = await (database.select(
+      database.vendors,
+    )..where((row) => row.id.equals(targetVendorId))).getSingleOrNull();
+    if (source == null || target == null) {
+      throw StateError('One of these vendors is no longer available');
+    }
+
+    await database.transaction(() async {
+      final sourceDefault = await (database.select(
+        database.vendorDefaults,
+      )..where((row) => row.vendorId.equals(sourceVendorId))).getSingleOrNull();
+      final targetDefault = await (database.select(
+        database.vendorDefaults,
+      )..where((row) => row.vendorId.equals(targetVendorId))).getSingleOrNull();
+      final referenceDefaults =
+          await (database.select(database.referenceDefaults)..where(
+                (row) =>
+                    row.vendorId.equals(sourceVendorId) |
+                    row.vendorId.equals(targetVendorId),
+              ))
+              .get();
+      final now = DateTime.now().toUtc().millisecondsSinceEpoch;
+
+      await (database.update(
+        database.transactions,
+      )..where((row) => row.vendorId.equals(sourceVendorId))).write(
+        TransactionsCompanion(
+          vendorId: Value(targetVendorId),
+          updatedAt: Value(now),
+        ),
+      );
+      await (database.update(database.vendorAliases)
+            ..where((row) => row.vendorId.equals(sourceVendorId)))
+          .write(VendorAliasesCompanion(vendorId: Value(targetVendorId)));
+      await (database.delete(
+        database.vendorDefaults,
+      )..where((row) => row.vendorId.equals(sourceVendorId))).go();
+      await (database.delete(
+        database.referenceDefaults,
+      )..where((row) => row.vendorId.equals(sourceVendorId))).go();
+
+      if (sourceDefault != null || targetDefault != null) {
+        final defaults = [sourceDefault, targetDefault].nonNulls.toList();
+        final winner = _bestVendorDefault(defaults);
+        await database
+            .into(database.vendorDefaults)
+            .insertOnConflictUpdate(
+              VendorDefaultsCompanion.insert(
+                vendorId: targetVendorId,
+                categoryId: winner.categoryId,
+                useCount: defaults.fold(0, (sum, item) => sum + item.useCount),
+                lastUsed: defaults
+                    .map((item) => item.lastUsed)
+                    .reduce((a, b) => a > b ? a : b),
+                updatedAt: now,
+              ),
+            );
+      }
+      final refsByName = <String, List<ReferenceDefault>>{};
+      for (final item in referenceDefaults) {
+        refsByName.putIfAbsent(item.referenceRaw, () => []).add(item);
+      }
+      for (final entry in refsByName.entries) {
+        final winner = _bestReferenceDefault(entry.value);
+        await database
+            .into(database.referenceDefaults)
+            .insertOnConflictUpdate(
+              ReferenceDefaultsCompanion.insert(
+                vendorId: targetVendorId,
+                referenceRaw: entry.key,
+                categoryId: winner.categoryId,
+                useCount: entry.value.fold(
+                  0,
+                  (sum, item) => sum + item.useCount,
+                ),
+                lastUsed: entry.value
+                    .map((item) => item.lastUsed)
+                    .reduce((a, b) => a > b ? a : b),
+                updatedAt: now,
+              ),
+            );
+      }
+      await database
+          .into(database.vendorAliases)
+          .insertOnConflictUpdate(
+            VendorAliasesCompanion.insert(
+              aliasName: source.name.trim().toLowerCase(),
+              vendorId: targetVendorId,
+            ),
+          );
+      await (database.delete(
+        database.vendors,
+      )..where((row) => row.id.equals(sourceVendorId))).go();
+    });
+  }
+
+  Future<String?> referenceDefaultCategory({
+    required String vendorId,
+    required String referenceRaw,
+  }) async {
+    final value = referenceRaw.trim();
+    if (value.isEmpty) return null;
+    final row =
+        await (database.select(database.referenceDefaults)..where(
+              (item) =>
+                  item.vendorId.equals(vendorId) &
+                  item.referenceRaw.equals(value),
+            ))
+            .getSingleOrNull();
+    return row?.categoryId;
   }
 
   Future<void> recategorizeTransaction({
@@ -534,6 +799,7 @@ class V2Store {
     final allCategories = await categories(includeArchived: true);
     final allBudgets = await budgets();
     final allVendorDefaults = await vendorDefaults();
+    final mergeSuggestions = await vendorMergeSuggestions();
     final allLines = <BudgetLine>[];
     for (final budget in allBudgets) {
       allLines.addAll(await budgetLines(budget.id));
@@ -693,6 +959,7 @@ class V2Store {
       categories: List.unmodifiable(allCategories),
       budgets: List.unmodifiable(allBudgets),
       vendorDefaults: List.unmodifiable(allVendorDefaults),
+      vendorMergeSuggestions: mergeSuggestions,
       activeBudget: activeBudget == null
           ? null
           : allBudgets.firstWhere((budget) => budget.id == activeBudget.id),
@@ -728,6 +995,22 @@ class VendorDefaultView {
   final String categoryName;
 }
 
+class VendorMergeSuggestion {
+  const VendorMergeSuggestion({
+    required this.sourceVendorId,
+    required this.sourceName,
+    required this.targetVendorId,
+    required this.targetName,
+    required this.similarity,
+  });
+
+  final String sourceVendorId;
+  final String sourceName;
+  final String targetVendorId;
+  final String targetName;
+  final double similarity;
+}
+
 class V2FormattedInsight {
   const V2FormattedInsight({required this.kind, required this.formatted});
 
@@ -741,6 +1024,7 @@ class V2Snapshot {
     required this.categories,
     required this.budgets,
     required this.vendorDefaults,
+    required this.vendorMergeSuggestions,
     required this.activeBudget,
     required this.activeBudgetLines,
     required this.report,
@@ -758,6 +1042,7 @@ class V2Snapshot {
   final List<Category> categories;
   final List<Budget> budgets;
   final List<VendorDefaultView> vendorDefaults;
+  final List<VendorMergeSuggestion> vendorMergeSuggestions;
   final Budget? activeBudget;
   final List<BudgetLine> activeBudgetLines;
   final Report report;
@@ -769,4 +1054,54 @@ class V2Snapshot {
   final List<MonthlySpendTotal> monthlyTotals;
   final String currencyCode;
   final DateTime generatedAt;
+}
+
+VendorDefault _bestVendorDefault(List<VendorDefault> items) {
+  return items.reduce((best, candidate) {
+    if (candidate.useCount != best.useCount) {
+      return candidate.useCount > best.useCount ? candidate : best;
+    }
+    return candidate.lastUsed > best.lastUsed ? candidate : best;
+  });
+}
+
+ReferenceDefault _bestReferenceDefault(List<ReferenceDefault> items) {
+  return items.reduce((best, candidate) {
+    if (candidate.useCount != best.useCount) {
+      return candidate.useCount > best.useCount ? candidate : best;
+    }
+    return candidate.lastUsed > best.lastUsed ? candidate : best;
+  });
+}
+
+({String name, String? code}) _vendorNameParts(String value) {
+  final match = RegExp(r'^(.*) \((\d+)\)$').firstMatch(value.trim());
+  return (
+    name: (match?.group(1) ?? value).toLowerCase().replaceAll(
+      RegExp(r'[^a-z0-9]'),
+      '',
+    ),
+    code: match?.group(2),
+  );
+}
+
+double _nameSimilarity(String left, String right) {
+  if (left == right) return 1;
+  final previous = List<int>.generate(right.length + 1, (index) => index);
+  for (var leftIndex = 0; leftIndex < left.length; leftIndex++) {
+    final current = List<int>.filled(right.length + 1, 0)..[0] = leftIndex + 1;
+    for (var rightIndex = 0; rightIndex < right.length; rightIndex++) {
+      final substitution =
+          previous[rightIndex] +
+          (left.codeUnitAt(leftIndex) == right.codeUnitAt(rightIndex) ? 0 : 1);
+      current[rightIndex + 1] = [
+        current[rightIndex] + 1,
+        previous[rightIndex + 1] + 1,
+        substitution,
+      ].reduce((a, b) => a < b ? a : b);
+    }
+    previous.setAll(0, current);
+  }
+  final length = left.length > right.length ? left.length : right.length;
+  return 1 - previous[right.length] / length;
 }
