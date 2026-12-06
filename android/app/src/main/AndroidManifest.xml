@@ -1,7 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.example.budget_audit">
    <application
-        android:label="budget_audit"
+        android:label="Budget Audit"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

@@ -66,7 +66,7 @@ class _HomeViewState extends State<HomeView> {
           child: _buildMainContent(context, viewModel),
         ),
         // Side panel
-        Container(
+        SizedBox(
           width: MediaQuery.of(context).size.width * 0.25,
           child: const SidePanel(),
         ),
@@ -121,26 +121,47 @@ class _HomeViewState extends State<HomeView> {
   }
 
   Widget _buildDataHandlingNotice(BuildContext context) {
+    final isNarrowScreen = MediaQuery.of(context).size.width < 600;
+    final noticeContents = [
+      Icon(
+        Icons.shield_outlined,
+        color: context.colors.success,
+        size: 20,
+      ),
+      const SizedBox(width: AppTheme.spacingXs),
+      const Expanded(
+        child: Text('Your financial documents never leave your device.'),
+      ),
+    ];
+    final learnMore = TextButton.icon(
+      onPressed: () => _launchDataHandling(),
+      label: Text(
+        'Learn how budgeting works in the Budget Audit',
+        style: AppTheme.bodySmall.copyWith(
+          color: context.colors.primary,
+          decoration: TextDecoration.underline,
+        ),
+        overflow: TextOverflow.visible,
+      ),
+    );
+
+    if (isNarrowScreen) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: noticeContents,
+          ),
+          Align(alignment: Alignment.centerLeft, child: learnMore),
+        ],
+      );
+    }
+
     return Row(
       children: [
-        Icon(
-          Icons.shield_outlined,
-          color: context.colors.success,
-          size: 20,
-        ),
-        const SizedBox(width: AppTheme.spacingXs),
-        const Text('Your financial documents never leave your device.'),
-        TextButton.icon(
-          onPressed: () => _launchDataHandling(),
-          label: Text(
-            'Learn how budgeting works in the Budget Audit',
-            style: AppTheme.bodySmall.copyWith(
-              color: context.colors.primary,
-              decoration: TextDecoration.underline,
-            ),
-            overflow: TextOverflow.visible,
-          ),
-        ),
+        ...noticeContents,
+        learnMore,
       ],
     );
   }
@@ -149,7 +170,7 @@ class _HomeViewState extends State<HomeView> {
     return Container(
       padding: const EdgeInsets.all(AppTheme.spacingMd),
       decoration: BoxDecoration(
-        color: context.colors.error.withOpacity(0.1),
+        color: context.colors.error.withValues(alpha: 0.1),
         border: Border.all(color: context.colors.error, width: 1),
         borderRadius: BorderRadius.circular(AppTheme.radiusMd),
       ),
@@ -179,16 +200,16 @@ class _HomeViewState extends State<HomeView> {
     return Container(
       padding: const EdgeInsets.all(AppTheme.spacingXl),
       decoration: BoxDecoration(
-        color: context.colors.success.withOpacity(0.05),
+        color: context.colors.success.withValues(alpha: 0.05),
         borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-        border: Border.all(color: context.colors.success.withOpacity(0.2)),
+        border: Border.all(color: context.colors.success.withValues(alpha: 0.2)),
       ),
       child: Column(
         children: [
           Container(
             padding: const EdgeInsets.all(AppTheme.spacingLg),
             decoration: BoxDecoration(
-              color: context.colors.success.withOpacity(0.1),
+              color: context.colors.success.withValues(alpha: 0.1),
               shape: BoxShape.circle,
             ),
             child: Icon(

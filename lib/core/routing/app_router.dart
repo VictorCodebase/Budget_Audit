@@ -1,11 +1,9 @@
 import 'package:budget_audit/core/services/budget_service.dart';
-import 'package:budget_audit/core/services/document_service.dart';
 import 'package:budget_audit/core/services/preset_service.dart';
 import 'package:budget_audit/features/analytics/analytics_view.dart';
 import 'package:budget_audit/features/analytics/analytics_viewmodel.dart';
 import 'package:budget_audit/features/budgeting/budgeting_view.dart';
 import 'package:budget_audit/features/home/home_view.dart';
-import 'package:budget_audit/features/home/home_viewmodel.dart';
 import 'package:budget_audit/features/settings/management_viewmodels/account_management_viewmodel.dart';
 import 'package:budget_audit/features/settings/management_viewmodels/category_management_viewmodel.dart';
 import 'package:budget_audit/features/settings/management_viewmodels/participant_management_viewmodel.dart';
@@ -18,8 +16,8 @@ import 'package:provider/provider.dart';
 import '../../features/budgeting/budgeting_viewmodel.dart';
 import '../../features/dev/dev_view.dart';
 import '../../features/dev/dev_viewmodel.dart';
-import '../../features/onboarding/onboarding_view.dart';
-import '../../features/onboarding/onboarding_viewmodel.dart';
+import '../../v2/app/v2_store.dart';
+import '../../v2/features/onboarding/onboarding_page.dart';
 import '../data/database.dart';
 import '../services/dev_service.dart';
 import '../services/participant_service.dart';
@@ -29,6 +27,31 @@ import '../context.dart';
 import 'package:budget_audit/features/splash/splash_view.dart';
 
 class AppRouter {
+  static Future<V2Store>? _onboardingStoreFuture;
+
+  static Widget buildOnboarding(BuildContext context) {
+    _onboardingStoreFuture ??= V2Store.open();
+    return FutureBuilder<V2Store>(
+      future: _onboardingStoreFuture,
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return const Scaffold(
+            body: Center(
+              child: Text('Your setup data could not be opened.'),
+            ),
+          );
+        }
+        final store = snapshot.data;
+        if (store == null) {
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
+        return V2OnboardingPage(store: store);
+      },
+    );
+  }
+
   static Route<dynamic> generateRoute(RouteSettings settings) {
     switch (settings.name) {
       case '/splash':
@@ -37,11 +60,7 @@ class AppRouter {
       case '/':
       case '/onboarding':
         return MaterialPageRoute(
-          builder: (context) => ChangeNotifierProvider(
-            create: (_) => OnboardingViewModel(sl<ParticipantService>(),
-                Provider.of<AppContext>(context, listen: false)),
-            child: const OnboardingView(),
-          ),
+          builder: buildOnboarding,
         );
 
       case '/budgeting':
@@ -50,7 +69,7 @@ class AppRouter {
             final appContext = Provider.of<AppContext>(context, listen: false);
 
             if (!appContext.hasValidSession) {
-              return const OnboardingView();
+              return buildOnboarding(context);
             }
 
             return ChangeNotifierProvider(
@@ -71,7 +90,7 @@ class AppRouter {
             final appContext = Provider.of<AppContext>(context, listen: false);
 
             if (!appContext.hasValidSession) {
-              return const OnboardingView();
+              return buildOnboarding(context);
             }
 
             // return ChangeNotifierProvider(
@@ -93,7 +112,7 @@ class AppRouter {
             final appContext = Provider.of<AppContext>(context, listen: false);
 
             if (!appContext.hasValidSession) {
-              return const OnboardingView();
+              return buildOnboarding(context);
             }
 
             return ChangeNotifierProvider(
@@ -113,7 +132,7 @@ class AppRouter {
             final appContext = Provider.of<AppContext>(context, listen: false);
 
             if (!appContext.hasValidSession) {
-              return const OnboardingView();
+              return buildOnboarding(context);
             }
 
             return MultiProvider(
@@ -170,13 +189,13 @@ class AppRouter {
           final appContext = Provider.of<AppContext>(context, listen: false);
           if (appContext.isProduction) {
             debugPrint("In production, redirecting to onboarding");
-            return const OnboardingView();
+            return buildOnboarding(context);
           }
           return ChangeNotifierProvider(
             create: (_) => DevViewModel(
               DevService(
                 sl<AppDatabase>(),
-                Provider.of<AppContext>(_, listen: false),
+                Provider.of<AppContext>(context, listen: false),
               ),
             )..loadTables(),
             child: const DevView(),

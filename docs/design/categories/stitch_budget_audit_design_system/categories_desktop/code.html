@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;family=Nunito+Sans:wght@700;800&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={"darkMode":"class","theme":{"extend":{"colors":{"background":"#fff7fd","primary":"#af1357","error-container":"#ffdad6","on-tertiary-fixed":"#001e2b","surface-tint":"#b5195b","on-background":"#211827","on-primary":"#ffffff","on-surface":"#211827","surface-container-highest":"#edddf2","on-tertiary-fixed-variant":"#004d66","tertiary-container":"#097ca1","surface-container-lowest":"#ffffff","tertiary":"#006280","inverse-primary":"#ffb1c4","surface-dim":"#e4d5ea","surface-bright":"#fff7fd","surface-container-low":"#fcefff","secondary-fixed-dim":"#ffb1c6","surface":"#fff7fd","on-secondary-fixed-variant":"#7d2747","surface-container":"#f9e9fe","inverse-surface":"#362d3c","on-error-container":"#93000a","primary-container":"#d1336f","on-tertiary":"#ffffff","surface-container-high":"#f3e3f8","on-tertiary-container":"#f5faff","on-secondary":"#ffffff","on-primary-fixed":"#3f001a","secondary-container":"#fe8eb0","outline":"#8c7076","on-secondary-fixed":"#3f001b","on-primary-container":"#fff8f8","inverse-on-surface":"#fbecff","surface-variant":"#edddf2","tertiary-fixed-dim":"#7bd1fa","secondary-fixed":"#ffd9e1","on-primary-fixed-variant":"#8f0043","outline-variant":"#dfbec5","on-surface-variant":"#584046","on-secondary-container":"#792343","error":"#ba1a1a","primary-fixed":"#ffd9e0","on-error":"#ffffff","tertiary-fixed":"#c0e8ff","secondary":"#9b3e5e","primary-fixed-dim":"#ffb1c4"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"space-md":"1rem","margin-mobile":"1rem","gutter-mobile":"0.75rem","space-xl":"2rem","space-lg":"1.5rem","margin":"1.5rem","space-sm":"0.5rem","space-xs":"0.25rem","gutter":"1rem"},"fontFamily":{"display-lg":["Nunito Sans"],"label-sm":["Inter"],"currency-hero":["Inter"],"display-lg-mobile":["Nunito Sans"],"currency-hero-mobile":["Inter"],"body-sm":["Inter"],"currency-stat":["Inter"],"headline-sm":["Nunito Sans"],"headline-lg":["Nunito Sans"],"currency-body":["Inter"],"label-md":["Inter"],"body-lg":["Inter"],"headline-md":["Nunito Sans"],"body-md":["Inter"]},"fontSize":{"display-lg":["32px",{"lineHeight":"40px","letterSpacing":"-0.02em","fontWeight":"800"}],"label-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.04em","fontWeight":"600"}],"currency-hero":["32px",{"lineHeight":"38px","letterSpacing":"-0.03em","fontWeight":"700"}],"display-lg-mobile":["26px",{"lineHeight":"34px","letterSpacing":"-0.01em","fontWeight":"800"}],"currency-hero-mobile":["26px",{"lineHeight":"32px","letterSpacing":"-0.02em","fontWeight":"700"}],"body-sm":["12px",{"lineHeight":"16px","fontWeight":"400"}],"currency-stat":["20px",{"lineHeight":"26px","letterSpacing":"-0.01em","fontWeight":"600"}],"headline-sm":["18px",{"lineHeight":"24px","fontWeight":"700"}],"headline-lg":["24px",{"lineHeight":"32px","fontWeight":"700"}],"currency-body":["14px",{"lineHeight":"20px","fontWeight":"600"}],"label-md":["13px",{"lineHeight":"18px","fontWeight":"600"}],"body-lg":["16px",{"lineHeight":"24px","fontWeight":"400"}],"headline-md":["20px",{"lineHeight":"28px","fontWeight":"700"}],"body-md":["14px",{"lineHeight":"20px","fontWeight":"400"}]}}}}</script></head><body class="bg-[#FFF8F1] font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-screen w-60 bg-surface-container-low z-50 flex flex-col justify-between py-space-lg px-space-md shadow-[0_1px_8px_rgba(42,33,48,0.04)]"><div class="flex flex-col gap-space-lg"><div class="flex items-center gap-space-sm px-space-xs"><div class="w-8 h-8 rounded-lg bg-primary-container flex items-center justify-center text-on-primary-container shadow-[0_1px_4px_rgba(42,33,48,0.06)]"><span class="material-symbols-outlined text-[20px]">menu_book</span></div><div class="flex flex-col"><span class="font-headline-sm text-headline-sm text-on-surface tracking-tight leading-none">Budget Audit</span><span class="font-label-sm text-label-sm text-outline tracking-wider uppercase mt-1">Ledger Edition</span></div></div><nav class="flex flex-col gap-space-xs" data-active-classes="bg-primary-container text-on-primary-container font-label-md font-semibold"><a class="flex items-center gap-space-md px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="home" href="#"><span class="material-symbols-outlined text-[20px]">home</span><span class="font-label-md text-label-md">Home</span></a><a class="flex items-center gap-space-md px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="import" href="#"><span class="material-symbols-outlined text-[20px]">file_upload</span><span class="font-label-md text-label-md">Import</span></a><a class="flex items-center gap-space-md px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="budget" href="#"><span class="material-symbols-outlined text-[20px]">account_balance_wallet</span><span class="font-label-md text-label-md">Budget</span></a><a aria-current="page" class="flex items-center gap-space-md px-space-md py-space-sm rounded-xl transition-all bg-primary-container text-on-primary-container font-label-md font-semibold" data-path="categories" href="#"><span class="material-symbols-outlined text-[20px]">label</span><span class="font-label-md text-label-md">Categories</span></a><a class="flex items-center gap-space-md px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="analysis" href="#"><span class="material-symbols-outlined text-[20px]">query_stats</span><span class="font-label-md text-label-md">Analysis</span></a><a class="flex items-center gap-space-md px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="settings" href="#"><span class="material-symbols-outlined text-[20px]">settings</span><span class="font-label-md text-label-md">Settings</span></a></nav></div><div class="px-space-xs py-space-sm"><div class="flex items-center gap-space-xs text-outline"><span class="material-symbols-outlined text-[15px]">lock</span><span class="font-body-sm text-body-sm text-on-surface-variant leading-none">Encrypted on this device.</span></div></div></aside><div class="pl-60"><header class="fixed top-0 left-60 right-0 h-14 bg-[#FFF8F1]/80 backdrop-blur-md z-40 flex items-center justify-between px-space-xl"><div class="flex items-center gap-space-xs"><span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Stationery Ledger</span></div></header><main class="w-full pt-14 bg-[#FFF8F1] min-h-screen"><div class="max-w-[1200px] mx-auto px-space-xl py-space-lg"><div class="flex flex-col w-full pb-space-xl">
+<!-- Top Utility Ribbon / Context -->
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-space-md mb-space-xl">
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center gap-space-xs">
+<span class="font-label-sm text-label-sm tracking-wider uppercase text-outline">Ledger Taxonomy</span>
+<span class="w-1 h-1 rounded-full bg-outline-variant"></span>
+<span class="font-label-sm text-label-sm text-primary font-semibold">Active Ledger</span>
+</div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Categories</h1>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-xl">
+        Organise everyday cash flow and intentional reserves into purposeful stationery groups.
+      </p>
+</div>
+<!-- Primary Action -->
+<div class="flex items-center gap-space-sm">
+<button class="bg-primary-container text-on-primary-container hover:bg-primary font-label-md text-label-md px-space-md py-2.5 rounded-lg shadow-sm transition-all duration-150 flex items-center gap-2 cursor-pointer active:scale-95" onclick="document.getElementById('new-cat-modal').classList.remove('hidden')">
+<span class="material-symbols-outlined text-[18px]">add</span>
+<span>New category</span>
+</button>
+</div>
+</div>
+<!-- Main Asymmetric Workspace Layout -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+<!-- Left Column: Category Groups Stack (7 cols) -->
+<div class="lg:col-span-7 flex flex-col gap-space-lg">
+<!-- Group 1: Housing & utilities -->
+<section class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden transition-all duration-200 hover:shadow-md">
+<div class="px-space-md py-space-sm bg-surface-container/60 flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-primary">roofing</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Housing and utilities</h2>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant bg-surface-container-highest px-2 py-0.5 rounded-full">3 items</span>
+</div>
+<div class="p-space-sm flex flex-col gap-1">
+<!-- Row 1 -->
+<div class="flex items-center justify-between p-space-sm rounded-lg hover:bg-surface-container-low transition-colors group">
+<div class="flex items-center gap-3">
+<span class="w-3.5 h-3.5 rounded-full shadow-xs ring-2 ring-white" style="background-color: #6EE7B7;"></span>
+<span class="font-body-lg text-body-lg text-on-surface font-medium">Rent</span>
+</div>
+<div class="flex items-center gap-1 opacity-80 group-hover:opacity-100">
+<span class="font-body-sm text-body-sm text-on-surface-variant mr-2">Monthly envelope</span>
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-outline hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined text-[18px]">more_horiz</span>
+</button>
+</div>
+</div>
+<!-- Row 2 -->
+<div class="flex items-center justify-between p-space-sm rounded-lg hover:bg-surface-container-low transition-colors group">
+<div class="flex items-center gap-3">
+<span class="w-3.5 h-3.5 rounded-full shadow-xs ring-2 ring-white" style="background-color: #FDE68A;"></span>
+<span class="font-body-lg text-body-lg text-on-surface font-medium">Electricity</span>
+</div>
+<div class="flex items-center gap-1 opacity-80 group-hover:opacity-100">
+<span class="font-body-sm text-body-sm text-on-surface-variant mr-2">Tokens</span>
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-outline hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined text-[18px]">more_horiz</span>
+</button>
+</div>
+</div>
+<!-- Row 3 -->
+<div class="flex items-center justify-between p-space-sm rounded-lg hover:bg-surface-container-low transition-colors group">
+<div class="flex items-center gap-3">
+<span class="w-3.5 h-3.5 rounded-full shadow-xs ring-2 ring-white" style="background-color: #93C5FD;"></span>
+<span class="font-body-lg text-body-lg text-on-surface font-medium">Water</span>
+</div>
+<div class="flex items-center gap-1 opacity-80 group-hover:opacity-100">
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-outline hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined text-[18px]">more_horiz</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- Group 2: Food -->
+<section class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden transition-all duration-200 hover:shadow-md">
+<div class="px-space-md py-space-sm bg-surface-container/60 flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-primary">local_cafe</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Food</h2>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant bg-surface-container-highest px-2 py-0.5 rounded-full">2 items</span>
+</div>
+<div class="p-space-sm flex flex-col gap-1">
+<!-- Row Groceries -->
+<div class="flex items-center justify-between p-space-sm rounded-lg hover:bg-surface-container-low transition-colors group">
+<div class="flex items-center gap-3">
+<span class="w-3.5 h-3.5 rounded-full shadow-xs ring-2 ring-white" style="background-color: #7DD3FC;"></span>
+<span class="font-body-lg text-body-lg text-on-surface font-medium">Groceries</span>
+</div>
+<div class="flex items-center gap-1 opacity-80 group-hover:opacity-100">
+<span class="font-body-sm text-body-sm text-on-surface-variant mr-2">Market &amp; pantry</span>
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-outline hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined text-[18px]">more_horiz</span>
+</button>
+</div>
+</div>
+<!-- Row Eating out -->
+<div class="flex items-center justify-between p-space-sm rounded-lg hover:bg-surface-container-low transition-colors group">
+<div class="flex items-center gap-3">
+<span class="w-3.5 h-3.5 rounded-full shadow-xs ring-2 ring-white" style="background-color: #FDBA74;"></span>
+<span class="font-body-lg text-body-lg text-on-surface font-medium">Eating out</span>
+</div>
+<div class="flex items-center gap-1 opacity-80 group-hover:opacity-100">
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-outline hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined text-[18px]">more_horiz</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- Group 3: Transport -->
+<section class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden transition-all duration-200 hover:shadow-md">
+<div class="px-space-md py-space-sm bg-surface-container/60 flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-primary">directions_subway</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Transport</h2>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant bg-surface-container-highest px-2 py-0.5 rounded-full">2 items</span>
+</div>
+<div class="p-space-sm flex flex-col gap-1">
+<!-- Row Matatu & Uber -->
+<div class="flex items-center justify-between p-space-sm rounded-lg hover:bg-surface-container-low transition-colors group">
+<div class="flex items-center gap-3">
+<span class="w-3.5 h-3.5 rounded-full shadow-xs ring-2 ring-white" style="background-color: #A78BFA;"></span>
+<span class="font-body-lg text-body-lg text-on-surface font-medium">Matatu and Uber</span>
+</div>
+<div class="flex items-center gap-1 opacity-80 group-hover:opacity-100">
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-outline hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined text-[18px]">more_horiz</span>
+</button>
+</div>
+</div>
+<!-- Row Fuel -->
+<div class="flex items-center justify-between p-space-sm rounded-lg hover:bg-surface-container-low transition-colors group">
+<div class="flex items-center gap-3">
+<span class="w-3.5 h-3.5 rounded-full shadow-xs ring-2 ring-white" style="background-color: #F9A8D4;"></span>
+<span class="font-body-lg text-body-lg text-on-surface font-medium">Fuel</span>
+</div>
+<div class="flex items-center gap-1 opacity-80 group-hover:opacity-100">
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-outline hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined text-[18px]">more_horiz</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- Group 4: Communication & Personal care -->
+<section class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden transition-all duration-200 hover:shadow-md">
+<div class="px-space-md py-space-sm bg-surface-container/60 flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-primary">spa</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Communication &amp; Personal care</h2>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant bg-surface-container-highest px-2 py-0.5 rounded-full">2 items</span>
+</div>
+<div class="p-space-sm flex flex-col gap-1">
+<!-- Row Airtime & data -->
+<div class="flex items-center justify-between p-space-sm rounded-lg hover:bg-surface-container-low transition-colors group">
+<div class="flex items-center gap-3">
+<span class="w-3.5 h-3.5 rounded-full shadow-xs ring-2 ring-white" style="background-color: #99F6E4;"></span>
+<span class="font-body-lg text-body-lg text-on-surface font-medium">Airtime and data</span>
+</div>
+<div class="flex items-center gap-1 opacity-80 group-hover:opacity-100">
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-outline hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined text-[18px]">more_horiz</span>
+</button>
+</div>
+</div>
+<!-- Row Grooming -->
+<div class="flex items-center justify-between p-space-sm rounded-lg hover:bg-surface-container-low transition-colors group">
+<div class="flex items-center gap-3">
+<span class="w-3.5 h-3.5 rounded-full shadow-xs ring-2 ring-white" style="background-color: #C4B5FD;"></span>
+<span class="font-body-lg text-body-lg text-on-surface font-medium">Grooming</span>
+</div>
+<div class="flex items-center gap-1 opacity-80 group-hover:opacity-100">
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-outline hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined text-[18px]">more_horiz</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- Group 5: Savings / Set Aside group -->
+<section class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden transition-all duration-200 hover:shadow-md relative">
+<div class="px-space-md pt-space-md pb-space-sm bg-surface-container-high/40 flex flex-col gap-1">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-tertiary-container">savings</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Savings &amp; Reserves</h2>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant bg-surface-container-lowest px-2 py-0.5 rounded-full shadow-xs">2 reserves</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+            Money you put away. Tracked separately from spending.
+          </p>
+</div>
+<div class="p-space-sm flex flex-col gap-1">
+<!-- Row Emergency fund -->
+<div class="flex items-center justify-between p-space-sm rounded-lg hover:bg-surface-container-low transition-colors group">
+<div class="flex items-center gap-3">
+<span class="w-3.5 h-3.5 rounded-full shadow-xs ring-2 ring-white" style="background-color: #FF8FB1;"></span>
+<span class="font-body-lg text-body-lg text-on-surface font-medium">Emergency fund</span>
+<span class="bg-[#FBEFF3] text-primary font-label-sm text-label-sm px-2 py-0.5 rounded-full font-semibold">Set aside</span>
+</div>
+<div class="flex items-center gap-1">
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-outline hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined text-[18px]">more_horiz</span>
+</button>
+</div>
+</div>
+<!-- Row Venice trip -->
+<div class="flex items-center justify-between p-space-sm rounded-lg hover:bg-surface-container-low transition-colors group">
+<div class="flex items-center gap-3">
+<span class="w-3.5 h-3.5 rounded-full shadow-xs ring-2 ring-white" style="background-color: #7DD3FC;"></span>
+<span class="font-body-lg text-body-lg text-on-surface font-medium">Venice trip</span>
+<span class="bg-[#FBEFF3] text-primary font-label-sm text-label-sm px-2 py-0.5 rounded-full font-semibold">Set aside</span>
+</div>
+<div class="flex items-center gap-1">
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-outline hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined text-[18px]">more_horiz</span>
+</button>
+</div>
+</div>
+<!-- Add a saving text button -->
+<div class="pt-2 px-space-xs">
+<button class="flex items-center gap-1.5 text-primary hover:text-on-primary-fixed-variant font-label-md text-label-md py-1 transition-colors group cursor-pointer">
+<span class="material-symbols-outlined text-[16px] transition-transform group-hover:scale-110">add_circle</span>
+<span class="underline underline-offset-4 decoration-primary/40 group-hover:decoration-primary">+ Add a saving</span>
+</button>
+</div>
+</div>
+</section>
+<!-- Section 6: Archived (Collapsed State) -->
+<section class="bg-surface-container-lowest rounded-xl shadow-xs overflow-hidden">
+<button class="w-full px-space-md py-space-sm flex items-center justify-between hover:bg-surface-container-low transition-colors cursor-pointer text-left" id="toggle-archived" onclick="document.getElementById('archived-content').classList.toggle('hidden'); document.getElementById('archived-chevron').classList.toggle('rotate-180');">
+<div class="flex items-center gap-2 text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px]">archive</span>
+<span class="font-label-md text-label-md font-semibold text-on-surface">Archived (2)</span>
+</div>
+<div class="flex items-center gap-1 text-outline">
+<span class="font-label-sm text-label-sm">Show archived</span>
+<span class="material-symbols-outlined text-[18px] transition-transform duration-200" id="archived-chevron">expand_more</span>
+</div>
+</button>
+<div class="hidden p-space-sm flex flex-col gap-1 bg-surface-container-low/40" id="archived-content">
+<div class="flex items-center justify-between p-space-sm rounded-lg opacity-70">
+<div class="flex items-center gap-3">
+<span class="w-3.5 h-3.5 rounded-full bg-outline-variant"></span>
+<span class="font-body-md text-body-md text-on-surface line-through">Old gym membership</span>
+</div>
+<button class="font-label-sm text-label-sm text-primary hover:underline">Restore</button>
+</div>
+<div class="flex items-center justify-between p-space-sm rounded-lg opacity-70">
+<div class="flex items-center gap-3">
+<span class="w-3.5 h-3.5 rounded-full bg-outline-variant"></span>
+<span class="font-body-md text-body-md text-on-surface line-through">Office snacks co-op</span>
+</div>
+<button class="font-label-sm text-label-sm text-primary hover:underline">Restore</button>
+</div>
+</div>
+</section>
+</div>
+<!-- Right Column: Interactive Embedded Dialog / Preview (5 cols) -->
+<div class="lg:col-span-5 flex flex-col gap-space-lg lg:sticky lg:top-20">
+<!-- Embedded stationery preview modal card -->
+<div class="bg-surface-container-lowest rounded-[20px] shadow-xl p-space-lg relative overflow-hidden" id="new-cat-modal">
+<!-- Decorative subtle stationery corner ribbon -->
+<div class="absolute -right-12 -top-12 w-28 h-28 bg-primary-container/10 rounded-full pointer-events-none"></div>
+<div class="flex items-center justify-between mb-space-md">
+<div class="flex items-center gap-2">
+<div class="w-7 h-7 rounded-lg bg-[#FBEFF3] flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[18px]">bookmark_add</span>
+</div>
+<h2 class="font-headline-md text-headline-md text-on-surface">New category</h2>
+</div>
+<span class="font-label-sm text-label-sm text-outline tracking-wider uppercase">Ledger Stamp</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-space-lg">
+          Add an envelope to record recurring purchases or set aside dedicated savings.
+        </p>
+<form class="flex flex-col gap-space-md" onsubmit="event.preventDefault();">
+<!-- Input: Category Name -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface font-semibold flex items-center justify-between">
+<span>Category name</span>
+<span class="font-label-sm text-label-sm text-outline font-normal">Required</span>
+</label>
+<div class="relative flex items-center">
+<input class="w-full h-11 px-space-md bg-[#FBEFF3] text-on-surface font-body-md text-body-md rounded-lg focus:outline-none focus:bg-white focus:ring-2 focus:ring-primary-container transition-all" placeholder="e.g. Groceries, Fuel" type="text" value="Pharmacy &amp; Healthcare"/>
+<span class="material-symbols-outlined absolute right-3 text-outline text-[18px]">edit</span>
+</div>
+</div>
+<!-- Group selector -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface font-semibold">Group</label>
+<div class="relative">
+<select class="w-full h-11 px-space-md bg-[#FBEFF3] text-on-surface font-body-md text-body-md rounded-lg appearance-none focus:outline-none focus:bg-white focus:ring-2 focus:ring-primary-container transition-all pr-10 cursor-pointer">
+<option value="personal">Communication &amp; Personal care</option>
+<option value="housing">Housing and utilities</option>
+<option value="food">Food</option>
+<option value="transport">Transport</option>
+<option value="savings">Savings &amp; Reserves</option>
+</select>
+<span class="material-symbols-outlined absolute right-3 top-3 text-outline text-[20px] pointer-events-none">expand_more</span>
+</div>
+</div>
+<!-- 10-Color Swatch Palette -->
+<div class="flex flex-col gap-2 pt-1">
+<label class="font-label-md text-label-md text-on-surface font-semibold flex items-center justify-between">
+<span>Pastel ink swatch</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-normal">Amber #FDE68A selected</span>
+</label>
+<div class="grid grid-cols-5 gap-2.5 bg-surface-container-low p-space-sm rounded-xl">
+<!-- Swatch 1: #FF8FB1 -->
+<button class="w-8 h-8 rounded-full cursor-pointer transition-transform hover:scale-110 flex items-center justify-center" style="background-color: #FF8FB1;" type="button"></button>
+<!-- Swatch 2: #7DD3FC -->
+<button class="w-8 h-8 rounded-full cursor-pointer transition-transform hover:scale-110 flex items-center justify-center" style="background-color: #7DD3FC;" type="button"></button>
+<!-- Swatch 3: #A78BFA -->
+<button class="w-8 h-8 rounded-full cursor-pointer transition-transform hover:scale-110 flex items-center justify-center" style="background-color: #A78BFA;" type="button"></button>
+<!-- Swatch 4: #FDBA74 -->
+<button class="w-8 h-8 rounded-full cursor-pointer transition-transform hover:scale-110 flex items-center justify-center" style="background-color: #FDBA74;" type="button"></button>
+<!-- Swatch 5: #6EE7B7 -->
+<button class="w-8 h-8 rounded-full cursor-pointer transition-transform hover:scale-110 flex items-center justify-center" style="background-color: #6EE7B7;" type="button"></button>
+<!-- Swatch 6: #FDE68A (ACTIVE with ring) -->
+<button class="w-8 h-8 rounded-full cursor-pointer ring-3 ring-primary ring-offset-2 ring-offset-white flex items-center justify-center scale-105" style="background-color: #FDE68A;" type="button">
+<span class="w-1.5 h-1.5 rounded-full bg-on-surface"></span>
+</button>
+<!-- Swatch 7: #93C5FD -->
+<button class="w-8 h-8 rounded-full cursor-pointer transition-transform hover:scale-110 flex items-center justify-center" style="background-color: #93C5FD;" type="button"></button>
+<!-- Swatch 8: #F9A8D4 -->
+<button class="w-8 h-8 rounded-full cursor-pointer transition-transform hover:scale-110 flex items-center justify-center" style="background-color: #F9A8D4;" type="button"></button>
+<!-- Swatch 9: #C4B5FD -->
+<button class="w-8 h-8 rounded-full cursor-pointer transition-transform hover:scale-110 flex items-center justify-center" style="background-color: #C4B5FD;" type="button"></button>
+<!-- Swatch 10: #99F6E4 -->
+<button class="w-8 h-8 rounded-full cursor-pointer transition-transform hover:scale-110 flex items-center justify-center" style="background-color: #99F6E4;" type="button"></button>
+</div>
+</div>
+<!-- Toggle: Money set aside -->
+<div class="flex items-center justify-between p-space-sm bg-[#FBEFF3] rounded-xl mt-1">
+<div class="flex flex-col pr-2">
+<span class="font-label-md text-label-md font-semibold text-on-surface">Set aside reserve</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Money I am setting aside (savings or vault)</span>
+</div>
+<label class="relative inline-flex items-center cursor-pointer flex-shrink-0">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-container"></div>
+</label>
+</div>
+<!-- Action Buttons -->
+<div class="flex items-center justify-end gap-space-sm pt-space-sm mt-2">
+<button class="px-space-md py-2.5 rounded-lg font-label-md text-label-md text-on-surface bg-[#FBEFF3] hover:bg-surface-container-high transition-colors cursor-pointer" type="button">
+              Cancel
+            </button>
+<button class="px-space-md py-2.5 rounded-lg font-label-md text-label-md bg-primary-container text-on-primary-container hover:bg-primary transition-all shadow-sm active:scale-95 cursor-pointer font-semibold" type="button">
+              Save category
+            </button>
+</div>
+</form>
+</div>
+<!-- Stationery Visual Stamp / Tip Box -->
+<div class="bg-surface-container rounded-xl p-space-md shadow-xs flex items-start gap-3">
+<span class="material-symbols-outlined text-[20px] text-primary mt-0.5">stylus</span>
+<div class="flex flex-col gap-1">
+<span class="font-label-md text-label-md font-bold text-on-surface">Ledger Tip</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+            Keep primary spending groups between 4 to 6 categories. Fewer groupings provide clearer mental accounting at monthly reconciliations.
+          </p>
+</div>
+</div>
+</div>
+</div>
+</div></div></main></div></body></html>

@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Nunito+Sans:wght@700;800&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}*{-ms-overflow-style:none;scrollbar-width:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "primary-container": "#d1336f", "error": "#ba1a1a", "on-background": "#211827", "error-container": "#ffdad6", "surface-container-high": "#f3e3f8", "secondary": "#9b3e5e", "on-primary-container": "#fff8f8", "on-secondary-container": "#792343", "surface-tint": "#b5195b", "inverse-surface": "#362d3c", "on-secondary-fixed-variant": "#7d2747", "tertiary-container": "#097ca1", "on-surface-variant": "#584046", "primary": "#af1357", "on-surface": "#211827", "surface": "#fff7fd", "background": "#fff7fd", "on-error": "#ffffff", "inverse-on-surface": "#fbecff", "surface-dim": "#e4d5ea", "surface-variant": "#edddf2", "on-primary-fixed": "#3f001a", "tertiary": "#006280", "surface-container-lowest": "#ffffff", "on-secondary": "#ffffff", "tertiary-fixed": "#c0e8ff", "surface-container-highest": "#edddf2", "outline-variant": "#dfbec5", "outline": "#8c7076", "surface-container-low": "#fcefff", "primary-fixed": "#ffd9e0", "on-tertiary-fixed-variant": "#004d66", "secondary-container": "#fe8eb0", "on-tertiary-container": "#f5faff", "secondary-fixed-dim": "#ffb1c6", "surface-container": "#f9e9fe", "surface-bright": "#fff7fd", "on-secondary-fixed": "#3f001b", "inverse-primary": "#ffb1c4", "tertiary-fixed-dim": "#7bd1fa", "on-primary": "#ffffff", "on-primary-fixed-variant": "#8f0043", "on-error-container": "#93000a", "secondary-fixed": "#ffd9e1", "on-tertiary": "#ffffff", "primary-fixed-dim": "#ffb1c4", "on-tertiary-fixed": "#001e2b" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "margin-mobile": "1rem", "space-md": "1rem", "space-xl": "2rem", "space-sm": "0.5rem", "space-lg": "1.5rem", "margin": "1.5rem", "gutter-mobile": "0.75rem", "gutter": "1rem", "space-xs": "0.25rem" }, "fontFamily": { "label-sm": ["Inter"], "currency-body": ["Inter"], "display-lg-mobile": ["Nunito Sans"], "display-lg": ["Nunito Sans"], "headline-sm": ["Nunito Sans"], "headline-lg": ["Nunito Sans"], "currency-stat": ["Inter"], "currency-hero": ["Inter"], "label-md": ["Inter"], "currency-hero-mobile": ["Inter"], "body-sm": ["Inter"], "headline-md": ["Nunito Sans"], "body-lg": ["Inter"], "body-md": ["Inter"] }, "fontSize": { "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "600" }], "currency-body": ["14px", { "lineHeight": "20px", "fontWeight": "600" }], "display-lg-mobile": ["26px", { "lineHeight": "34px", "letterSpacing": "-0.01em", "fontWeight": "800" }], "display-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "800" }], "headline-sm": ["18px", { "lineHeight": "24px", "fontWeight": "700" }], "headline-lg": ["24px", { "lineHeight": "32px", "fontWeight": "700" }], "currency-stat": ["20px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "currency-hero": ["32px", { "lineHeight": "38px", "letterSpacing": "-0.03em", "fontWeight": "700" }], "label-md": ["13px", { "lineHeight": "18px", "fontWeight": "600" }], "currency-hero-mobile": ["26px", { "lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "700" }], "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }], "headline-md": ["20px", { "lineHeight": "28px", "fontWeight": "700" }], "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }], "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }] } } } };</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface font-body-md text-on-surface antialiased flex flex-col min-h-screen selection:bg-primary-fixed"><header class="fixed top-0 w-full z-50 pt-safe bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 px-margin-mobile flex items-center justify-between"><div class="flex flex-col justify-center"><div class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-primary text-[20px]">account_balance_wallet</span><h1 class="font-headline-sm text-headline-sm text-on-surface tracking-tight leading-none">Import</h1></div><div class="flex items-center gap-1 mt-0.5"><span class="material-symbols-outlined text-tertiary text-[12px]">lock</span><span class="font-label-sm text-label-sm text-on-surface-variant font-medium tracking-normal">Encrypted on this device</span></div></div><div class="flex items-center gap-space-sm"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex-1 w-full max-w-[480px] mx-auto px-margin-mobile pt-16 pb-24 bg-surface flex flex-col"><div class="flex flex-col w-full pb-20">
+<!-- Stepper Ritual -->
+<div class="flex items-center justify-between mb-space-md px-1 pt-2">
+<!-- Step 1: Add (Done) -->
+<div class="flex items-center gap-1.5 opacity-80">
+<div class="w-6 h-6 rounded-full bg-tertiary-container flex items-center justify-center text-on-tertiary-container shadow-sm">
+<span class="material-symbols-outlined text-[15px]" style="font-variation-settings: 'FILL' 1;">check</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-semibold">Add</span>
+</div>
+<div class="flex-1 h-0.5 mx-2 bg-secondary-container/40 rounded-full"></div>
+<!-- Step 2: Review & Sort (Active) -->
+<div class="flex items-center gap-1.5">
+<div class="w-6 h-6 rounded-full bg-primary flex items-center justify-center text-on-primary shadow-sm ring-2 ring-primary-fixed">
+<span class="font-label-sm text-label-sm leading-none font-bold">2</span>
+</div>
+<span class="font-label-sm text-label-sm text-primary font-bold">Review &amp; Sort</span>
+</div>
+<div class="flex-1 h-0.5 mx-2 bg-surface-container-high rounded-full"></div>
+<!-- Step 3: Done -->
+<div class="flex items-center gap-1.5 opacity-40">
+<div class="w-6 h-6 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface-variant">
+<span class="font-label-sm text-label-sm leading-none">3</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Done</span>
+</div>
+</div>
+<!-- Page Stage Title -->
+<div class="flex items-center justify-between mb-space-sm">
+<h2 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Review &amp; Sort</h2>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-medium">Batch #084</span>
+</div>
+<!-- Summary Ledger Card (Stationery Feel) -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm mb-space-md relative overflow-hidden">
+<!-- Gentle decorative top stamp edge -->
+<div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-tertiary-container via-primary-container to-secondary"></div>
+<div class="flex items-start justify-between gap-space-xs mb-2">
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span>42 transactions found · Balances match</span>
+</div>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded bg-surface-container-low text-tertiary font-bold tracking-wider">FULL MATCH</span>
+</div>
+<div class="mt-2 flex items-baseline gap-1.5 text-on-surface">
+<span class="font-currency-hero-mobile text-currency-hero-mobile font-bold tracking-tight text-on-surface">KES 71,300</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">total spent</span>
+</div>
+<div class="flex items-center gap-1.5 mt-1 text-on-surface-variant">
+<span class="material-symbols-outlined text-[14px]">calendar_today</span>
+<p class="font-body-sm text-body-sm">Period: 1 Nov – 26 Nov 2024</p>
+</div>
+</div>
+<!-- Section: Sort your vendors -->
+<div class="flex flex-col gap-1 mb-space-sm">
+<div class="flex items-center justify-between">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Sort your vendors</h3>
+<span class="font-label-sm text-label-sm font-semibold px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed">5 new</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+      5 vendors are new to me. Choose a category once and I'll apply it to every payment automatically.
+    </p>
+</div>
+<!-- Vendor Ledger List -->
+<div class="flex flex-col gap-space-xs">
+<!-- Row 1: Naivas -->
+<div class="bg-surface-container-lowest rounded-xl p-space-sm shadow-sm transition-all hover:shadow">
+<div class="flex items-start justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-primary font-bold text-headline-sm">
+            N
+          </div>
+<div>
+<h4 class="font-label-md text-label-md text-on-surface font-bold leading-tight">Naivas Supermarket</h4>
+<span class="font-body-sm text-body-sm text-on-surface-variant">7 payments</span>
+</div>
+</div>
+<div class="text-right">
+<span class="font-currency-body text-currency-body text-on-surface font-bold">KES 9,800</span>
+</div>
+</div>
+<div class="mt-space-xs pt-space-xs flex flex-wrap items-center justify-between gap-space-xs">
+<div class="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-container-low text-primary text-label-sm font-semibold shadow-xs">
+<span class="material-symbols-outlined text-[14px]">local_grocery_store</span>
+<span>Groceries</span>
+<span class="material-symbols-outlined text-[16px] ml-0.5 text-on-surface-variant">arrow_drop_down</span>
+</div>
+<button class="flex items-center gap-0.5 text-on-surface-variant hover:text-on-surface text-label-sm font-medium py-1" type="button">
+<span>Show payments (7)</span>
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</button>
+</div>
+</div>
+<!-- Row 2: Uber -->
+<div class="bg-surface-container-lowest rounded-xl p-space-sm shadow-sm transition-all hover:shadow">
+<div class="flex items-start justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-secondary font-bold text-headline-sm">
+            U
+          </div>
+<div>
+<h4 class="font-label-md text-label-md text-on-surface font-bold leading-tight">Uber Trips</h4>
+<span class="font-body-sm text-body-sm text-on-surface-variant">5 payments</span>
+</div>
+</div>
+<div class="text-right">
+<span class="font-currency-body text-currency-body text-on-surface font-bold">KES 3,900</span>
+</div>
+</div>
+<div class="mt-space-xs pt-space-xs flex flex-wrap items-center justify-between gap-space-xs">
+<div class="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-container-low text-primary text-label-sm font-semibold shadow-xs">
+<span class="material-symbols-outlined text-[14px]">directions_car</span>
+<span>Transport</span>
+<span class="material-symbols-outlined text-[16px] ml-0.5 text-on-surface-variant">arrow_drop_down</span>
+</div>
+<button class="flex items-center gap-0.5 text-on-surface-variant hover:text-on-surface text-label-sm font-medium py-1" type="button">
+<span>Show payments (5)</span>
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</button>
+</div>
+</div>
+<!-- Row 3: Java House -->
+<div class="bg-surface-container-lowest rounded-xl p-space-sm shadow-sm transition-all hover:shadow">
+<div class="flex items-start justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-lg bg-secondary-fixed flex items-center justify-center text-on-secondary-fixed-variant font-bold text-headline-sm">
+            J
+          </div>
+<div>
+<h4 class="font-label-md text-label-md text-on-surface font-bold leading-tight">Java House Café</h4>
+<span class="font-body-sm text-body-sm text-on-surface-variant">4 payments</span>
+</div>
+</div>
+<div class="text-right">
+<span class="font-currency-body text-currency-body text-on-surface font-bold">KES 4,100</span>
+</div>
+</div>
+<div class="mt-space-xs pt-space-xs flex flex-wrap items-center justify-between gap-space-xs">
+<div class="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-container-low text-primary text-label-sm font-semibold shadow-xs">
+<span class="material-symbols-outlined text-[14px]">restaurant</span>
+<span>Eating out</span>
+<span class="material-symbols-outlined text-[16px] ml-0.5 text-on-surface-variant">arrow_drop_down</span>
+</div>
+<button class="flex items-center gap-0.5 text-on-surface-variant hover:text-on-surface text-label-sm font-medium py-1" type="button">
+<span>Show payments (4)</span>
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</button>
+</div>
+</div>
+<!-- Row 4: Kenya Power -->
+<div class="bg-surface-container-lowest rounded-xl p-space-sm shadow-sm transition-all hover:shadow">
+<div class="flex items-start justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-lg bg-tertiary-fixed flex items-center justify-center text-tertiary font-bold text-headline-sm">
+            K
+          </div>
+<div>
+<h4 class="font-label-md text-label-md text-on-surface font-bold leading-tight">Kenya Power (KPLC)</h4>
+<span class="font-body-sm text-body-sm text-on-surface-variant">1 payment</span>
+</div>
+</div>
+<div class="text-right">
+<span class="font-currency-body text-currency-body text-on-surface font-bold">KES 3,000</span>
+</div>
+</div>
+<div class="mt-space-xs pt-space-xs flex flex-wrap items-center justify-between gap-space-xs">
+<div class="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-container-low text-primary text-label-sm font-semibold shadow-xs">
+<span class="material-symbols-outlined text-[14px]">bolt</span>
+<span>Electricity</span>
+<span class="material-symbols-outlined text-[16px] ml-0.5 text-on-surface-variant">arrow_drop_down</span>
+</div>
+<button class="flex items-center gap-0.5 text-on-surface-variant hover:text-on-surface text-label-sm font-medium py-1" type="button">
+<span>Show payments (1)</span>
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</button>
+</div>
+</div>
+<!-- Row 5: Mama Mboga Wanjiku (Needs action) -->
+<div class="bg-surface-container-lowest rounded-xl p-space-sm shadow-sm relative overflow-hidden transition-all duration-200" id="vendor-wanjiku-card">
+<div class="absolute left-0 top-0 bottom-0 w-1 bg-secondary-container"></div>
+<div class="flex items-start justify-between gap-space-sm pl-1">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-lg bg-primary-fixed flex items-center justify-center text-primary font-bold text-headline-sm relative">
+            M
+            <span class="absolute -top-1 -right-1 w-2.5 h-2.5 bg-secondary-container rounded-full animate-pulse shadow-sm" id="amber-dot"></span>
+</div>
+<div>
+<div class="flex items-center gap-1.5">
+<h4 class="font-label-md text-label-md text-on-surface font-bold leading-tight">Mama Mboga Wanjiku</h4>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">3 payments</span>
+</div>
+</div>
+<div class="text-right">
+<span class="font-currency-body text-currency-body text-on-surface font-bold">KES 1,600</span>
+</div>
+</div>
+<div class="mt-space-xs pt-space-xs flex flex-wrap items-center justify-between gap-space-xs pl-1">
+<!-- Interactive Category Select Pill -->
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-high text-on-surface-variant text-label-sm font-semibold hover:bg-secondary-fixed transition-colors active:scale-95" id="category-selector-btn" type="button">
+<span class="material-symbols-outlined text-[16px] text-secondary">label</span>
+<span id="category-label-text">Choose a category</span>
+<span class="material-symbols-outlined text-[16px]">arrow_drop_down</span>
+</button>
+<button class="flex items-center gap-0.5 text-on-surface-variant hover:text-on-surface text-label-sm font-medium py-1" type="button">
+<span>Show payments (3)</span>
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</button>
+</div>
+<!-- Quick Suggestion Tray (Interactive Delight) -->
+<div class="mt-space-sm pt-space-xs flex flex-col gap-1 pl-1" id="quick-options">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Quick match suggestions:</span>
+<div class="flex flex-wrap gap-1.5">
+<button class="chip-choice px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant hover:bg-primary-fixed hover:text-primary font-label-sm text-label-sm transition-colors flex items-center gap-1" data-pick="Fresh Produce" type="button">
+<span class="material-symbols-outlined text-[12px]">eco</span>
+<span>Fresh Produce</span>
+</button>
+<button class="chip-choice px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant hover:bg-primary-fixed hover:text-primary font-label-sm text-label-sm transition-colors flex items-center gap-1" data-pick="Groceries" type="button">
+<span class="material-symbols-outlined text-[12px]">local_grocery_store</span>
+<span>Groceries</span>
+</button>
+<button class="chip-choice px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant hover:bg-primary-fixed hover:text-primary font-label-sm text-label-sm transition-colors flex items-center gap-1" data-pick="Household" type="button">
+<span class="material-symbols-outlined text-[12px]">home</span>
+<span>Household</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Reconciliation Variant Preview Card -->
+<div class="mt-space-md bg-secondary-fixed/40 rounded-xl p-space-sm flex items-start gap-space-sm shadow-xs">
+<div class="w-8 h-8 rounded-lg bg-secondary-container/60 text-on-secondary-container flex items-center justify-center shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[18px]">info</span>
+</div>
+<div class="flex-1 flex flex-col gap-0.5">
+<h5 class="font-label-md text-label-md font-bold text-on-surface">Reconciliation note</h5>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-snug">
+        I couldn't double-check the balances for this file. Please look it over before saving.
+      </p>
+</div>
+</div>
+<!-- Sticky Decision Bar (Positioned nicely above shell bottom navigation) -->
+<div class="mt-space-lg bg-surface-container-lowest rounded-xl p-space-sm shadow-md flex items-center justify-between gap-space-sm">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface-variant font-medium" id="counter-status">4 of 5 vendors sorted</span>
+<span class="font-body-sm text-body-sm text-secondary font-medium" id="sub-helper">Sort remaining vendor to save</span>
+</div>
+<button class="px-space-md py-2.5 rounded-lg bg-surface-container-high text-on-surface-variant font-label-md text-label-md font-bold cursor-not-allowed opacity-70 transition-all flex items-center gap-1" disabled="" id="save-batch-btn" type="button">
+<span class="material-symbols-outlined text-[18px]">archive</span>
+<span>Save 42</span>
+</button>
+</div>
+<!-- Quiet Privacy Stamp -->
+<div class="flex items-center justify-center gap-1.5 mt-space-md text-on-surface-variant opacity-75">
+<span class="material-symbols-outlined text-[13px] text-tertiary">lock</span>
+<span class="font-label-sm text-label-sm">Encrypted on this device.</span>
+</div>
+</div>
+<script>
+  // Interactive micro-ritual for category sorting
+  const chipChoices = document.querySelectorAll('.chip-choice');
+  const catLabel = document.getElementById('category-label-text');
+  const amberDot = document.getElementById('amber-dot');
+  const saveBtn = document.getElementById('save-batch-btn');
+  const counterStatus = document.getElementById('counter-status');
+  const subHelper = document.getElementById('sub-helper');
+  const quickOptions = document.getElementById('quick-options');
+  const catSelectorBtn = document.getElementById('category-selector-btn');
+
+  chipChoices.forEach(chip => {
+    chip.addEventListener('click', () => {
+      const chosen = chip.getAttribute('data-pick');
+      catLabel.textContent = chosen;
+      
+      // Transform category chip to selected state
+      catSelectorBtn.classList.remove('bg-surface-container-high', 'text-on-surface-variant');
+      catSelectorBtn.classList.add('bg-surface-container-low', 'text-primary');
+
+      // Clear attention dot
+      if (amberDot) amberDot.classList.add('hidden');
+      if (quickOptions) quickOptions.classList.add('hidden');
+
+      // Update counter and unlock save
+      counterStatus.textContent = '5 of 5 vendors sorted';
+      counterStatus.classList.add('text-on-surface', 'font-bold');
+      
+      subHelper.textContent = 'All set! Ready to commit.';
+      subHelper.classList.remove('text-secondary');
+      subHelper.classList.add('text-tertiary');
+
+      // Unlock button
+      saveBtn.removeAttribute('disabled');
+      saveBtn.classList.remove('bg-surface-container-high', 'text-on-surface-variant', 'cursor-not-allowed', 'opacity-70');
+      saveBtn.classList.add('bg-primary', 'text-on-primary', 'shadow-sm', 'active:scale-95');
+      saveBtn.innerHTML = '<span class="material-symbols-outlined text-[18px]">check</span><span>Save 42 transactions</span>';
+    });
+  });
+</script></main><nav class="fixed bottom-0 w-full z-50 pb-safe bg-surface/90 backdrop-blur-xl shadow-[0_-2px_12px_rgba(0,0,0,0.04)]" data-active-classes="text-primary font-bold [&amp;&gt;div]:bg-surface-container-low"><div class="max-w-[480px] mx-auto h-16 px-1 flex items-center justify-around"><a class="flex flex-col items-center justify-center w-14 h-12 rounded-lg text-on-surface-variant transition-colors hover:text-on-surface" data-path="home" href="#"><div class="w-10 h-7 rounded-full flex items-center justify-center transition-colors"><span class="material-symbols-outlined text-[20px]">home</span></div><span class="font-label-sm text-label-sm mt-0.5">Home</span></a><a aria-current="page" class="flex flex-col items-center justify-center w-14 h-12 rounded-lg transition-colors text-primary font-bold [&amp;&gt;div]:bg-surface-container-low" data-path="import" href="#"><div class="w-10 h-7 rounded-full flex items-center justify-center transition-colors"><span class="material-symbols-outlined text-[20px]">file_upload</span></div><span class="font-label-sm text-label-sm mt-0.5">Import</span></a><a class="flex flex-col items-center justify-center w-14 h-12 rounded-lg text-on-surface-variant transition-colors hover:text-on-surface" data-path="budget" href="#"><div class="w-10 h-7 rounded-full flex items-center justify-center transition-colors"><span class="material-symbols-outlined text-[20px]">payments</span></div><span class="font-label-sm text-label-sm mt-0.5">Budget</span></a><a class="flex flex-col items-center justify-center w-14 h-12 rounded-lg text-on-surface-variant transition-colors hover:text-on-surface" data-path="categories" href="#"><div class="w-10 h-7 rounded-full flex items-center justify-center transition-colors"><span class="material-symbols-outlined text-[20px]">category</span></div><span class="font-label-sm text-label-sm mt-0.5">Categories</span></a><a class="flex flex-col items-center justify-center w-14 h-12 rounded-lg text-on-surface-variant transition-colors hover:text-on-surface" data-path="analysis" href="#"><div class="w-10 h-7 rounded-full flex items-center justify-center transition-colors"><span class="material-symbols-outlined text-[20px]">query_stats</span></div><span class="font-label-sm text-label-sm mt-0.5">Analysis</span></a><a class="flex flex-col items-center justify-center w-14 h-12 rounded-lg text-on-surface-variant transition-colors hover:text-on-surface" data-path="settings" href="#"><div class="w-10 h-7 rounded-full flex items-center justify-center transition-colors"><span class="material-symbols-outlined text-[20px]">settings</span></div><span class="font-label-sm text-label-sm mt-0.5">Settings</span></a></div></nav></body></html>

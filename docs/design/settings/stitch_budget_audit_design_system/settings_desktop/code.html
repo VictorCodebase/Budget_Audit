@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;family=Nunito+Sans:wght@700;800&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={"darkMode":"class","theme":{"extend":{"colors":{"background":"#fff7fd","primary":"#af1357","error-container":"#ffdad6","on-tertiary-fixed":"#001e2b","surface-tint":"#b5195b","on-background":"#211827","on-primary":"#ffffff","on-surface":"#211827","surface-container-highest":"#edddf2","on-tertiary-fixed-variant":"#004d66","tertiary-container":"#097ca1","surface-container-lowest":"#ffffff","tertiary":"#006280","inverse-primary":"#ffb1c4","surface-dim":"#e4d5ea","surface-bright":"#fff7fd","surface-container-low":"#fcefff","secondary-fixed-dim":"#ffb1c6","surface":"#fff7fd","on-secondary-fixed-variant":"#7d2747","surface-container":"#f9e9fe","inverse-surface":"#362d3c","on-error-container":"#93000a","primary-container":"#d1336f","on-tertiary":"#ffffff","surface-container-high":"#f3e3f8","on-tertiary-container":"#f5faff","on-secondary":"#ffffff","on-primary-fixed":"#3f001a","secondary-container":"#fe8eb0","outline":"#8c7076","on-secondary-fixed":"#3f001b","on-primary-container":"#fff8f8","inverse-on-surface":"#fbecff","surface-variant":"#edddf2","tertiary-fixed-dim":"#7bd1fa","secondary-fixed":"#ffd9e1","on-primary-fixed-variant":"#8f0043","outline-variant":"#dfbec5","on-surface-variant":"#584046","on-secondary-container":"#792343","error":"#ba1a1a","primary-fixed":"#ffd9e0","on-error":"#ffffff","tertiary-fixed":"#c0e8ff","secondary":"#9b3e5e","primary-fixed-dim":"#ffb1c4"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"space-md":"1rem","margin-mobile":"1rem","gutter-mobile":"0.75rem","space-xl":"2rem","space-lg":"1.5rem","margin":"1.5rem","space-sm":"0.5rem","space-xs":"0.25rem","gutter":"1rem"},"fontFamily":{"display-lg":["Nunito Sans"],"label-sm":["Inter"],"currency-hero":["Inter"],"display-lg-mobile":["Nunito Sans"],"currency-hero-mobile":["Inter"],"body-sm":["Inter"],"currency-stat":["Inter"],"headline-sm":["Nunito Sans"],"headline-lg":["Nunito Sans"],"currency-body":["Inter"],"label-md":["Inter"],"body-lg":["Inter"],"headline-md":["Nunito Sans"],"body-md":["Inter"]},"fontSize":{"display-lg":["32px",{"lineHeight":"40px","letterSpacing":"-0.02em","fontWeight":"800"}],"label-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.04em","fontWeight":"600"}],"currency-hero":["32px",{"lineHeight":"38px","letterSpacing":"-0.03em","fontWeight":"700"}],"display-lg-mobile":["26px",{"lineHeight":"34px","letterSpacing":"-0.01em","fontWeight":"800"}],"currency-hero-mobile":["26px",{"lineHeight":"32px","letterSpacing":"-0.02em","fontWeight":"700"}],"body-sm":["12px",{"lineHeight":"16px","fontWeight":"400"}],"currency-stat":["20px",{"lineHeight":"26px","letterSpacing":"-0.01em","fontWeight":"600"}],"headline-sm":["18px",{"lineHeight":"24px","fontWeight":"700"}],"headline-lg":["24px",{"lineHeight":"32px","fontWeight":"700"}],"currency-body":["14px",{"lineHeight":"20px","fontWeight":"600"}],"label-md":["13px",{"lineHeight":"18px","fontWeight":"600"}],"body-lg":["16px",{"lineHeight":"24px","fontWeight":"400"}],"headline-md":["20px",{"lineHeight":"28px","fontWeight":"700"}],"body-md":["14px",{"lineHeight":"20px","fontWeight":"400"}]}}}}</script></head><body class="bg-[#FFF8F1] font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-screen w-60 bg-surface-container-low z-50 flex flex-col justify-between py-space-lg px-space-md shadow-[0_1px_8px_rgba(42,33,48,0.04)]"><div class="flex flex-col gap-space-lg"><div class="flex items-center gap-space-sm px-space-xs"><div class="w-8 h-8 rounded-lg bg-primary-container flex items-center justify-center text-on-primary-container shadow-[0_1px_4px_rgba(42,33,48,0.06)]"><span class="material-symbols-outlined text-[20px]">menu_book</span></div><div class="flex flex-col"><span class="font-headline-sm text-headline-sm text-on-surface tracking-tight leading-none">Budget Audit</span><span class="font-label-sm text-label-sm text-outline tracking-wider uppercase mt-1">Ledger Edition</span></div></div><nav class="flex flex-col gap-space-xs" data-active-classes="bg-primary-container text-on-primary-container font-label-md font-semibold"><a class="flex items-center gap-space-md px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="home" href="#"><span class="material-symbols-outlined text-[20px]">home</span><span class="font-label-md text-label-md">Home</span></a><a class="flex items-center gap-space-md px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="import" href="#"><span class="material-symbols-outlined text-[20px]">file_upload</span><span class="font-label-md text-label-md">Import</span></a><a class="flex items-center gap-space-md px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="budget" href="#"><span class="material-symbols-outlined text-[20px]">account_balance_wallet</span><span class="font-label-md text-label-md">Budget</span></a><a class="flex items-center gap-space-md px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="categories" href="#"><span class="material-symbols-outlined text-[20px]">label</span><span class="font-label-md text-label-md">Categories</span></a><a class="flex items-center gap-space-md px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="analysis" href="#"><span class="material-symbols-outlined text-[20px]">query_stats</span><span class="font-label-md text-label-md">Analysis</span></a><a aria-current="page" class="flex items-center gap-space-md px-space-md py-space-sm rounded-xl transition-all bg-primary-container text-on-primary-container font-label-md font-semibold" data-path="settings" href="#"><span class="material-symbols-outlined text-[20px]">settings</span><span class="font-label-md text-label-md">Settings</span></a></nav></div><div class="px-space-xs py-space-sm"><div class="flex items-center gap-space-xs text-outline"><span class="material-symbols-outlined text-[15px]">lock</span><span class="font-body-sm text-body-sm text-on-surface-variant leading-none">Encrypted on this device.</span></div></div></aside><div class="pl-60"><header class="fixed top-0 left-60 right-0 h-14 bg-[#FFF8F1]/80 backdrop-blur-md z-40 flex items-center justify-between px-space-xl"><div class="flex items-center gap-space-xs"><span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Stationery Ledger</span></div></header><main class="w-full pt-14 bg-[#FFF8F1] min-h-screen"><div class="max-w-[1200px] mx-auto px-space-xl py-space-lg"><div class="flex flex-col w-full">
+<!-- Top Stationery Context Header -->
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-space-md mb-space-xl">
+<div>
+<div class="flex items-center gap-space-xs text-primary mb-space-xs">
+<span class="material-symbols-outlined text-[18px]">tune</span>
+<span class="font-label-sm text-label-sm uppercase tracking-wider">Preferences &amp; Ledger Memory</span>
+</div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Settings</h1>
+<p class="font-body-md text-body-md text-outline mt-space-xs max-w-xl">
+        Fine-tune formatting, audit automated vendor classifications, and review your device-local privacy storage.
+      </p>
+</div>
+<!-- Quick Status Pill -->
+<div class="flex items-center gap-space-sm bg-surface-container-high px-space-md py-space-xs rounded-full self-start md:self-auto shadow-sm">
+<span class="w-2 h-2 rounded-full bg-[#0F9D75] animate-pulse"></span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-semibold">Local Vault: Unlocked</span>
+</div>
+</div>
+<!-- Main Multi-Column Settings Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-start">
+<!-- Left Navigation Anchor & Quick Jump (Sticky Rail within content) -->
+<div class="lg:col-span-3 flex flex-col gap-space-md">
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm">
+<div class="font-label-sm text-label-sm text-outline uppercase tracking-wider mb-space-sm px-space-xs">Quick Directory</div>
+<nav class="flex flex-col gap-space-xs">
+<a class="flex items-center gap-space-sm px-space-sm py-space-xs rounded-lg text-primary font-semibold bg-surface-container-low transition-colors" href="#section-currency">
+<span class="material-symbols-outlined text-[18px]">payments</span>
+<span class="font-label-md text-label-md">Currency &amp; Region</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-sm py-space-xs rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors" href="#section-vendors">
+<span class="material-symbols-outlined text-[18px]">psychology</span>
+<span class="font-label-md text-label-md">Learned Vendors</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-sm py-space-xs rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors" href="#section-archive">
+<span class="material-symbols-outlined text-[18px]">inventory_2</span>
+<span class="font-label-md text-label-md">Archived Items</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-sm py-space-xs rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors" href="#section-privacy">
+<span class="material-symbols-outlined text-[18px]">shield_lock</span>
+<span class="font-label-md text-label-md">Data &amp; Storage</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-sm py-space-xs rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors" href="#section-about">
+<span class="material-symbols-outlined text-[18px]">info</span>
+<span class="font-label-md text-label-md">About &amp; System</span>
+</a>
+</nav>
+</div>
+<!-- Tactile Ledger Bookmark Card -->
+<div class="relative bg-surface-container rounded-xl p-space-md shadow-sm overflow-hidden">
+<div class="absolute -right-3 -bottom-3 text-secondary/10 pointer-events-none">
+<span class="material-symbols-outlined text-[88px]">auto_stories</span>
+</div>
+<div class="flex items-center gap-space-xs text-secondary font-semibold mb-1">
+<span class="material-symbols-outlined text-[16px]">bookmark_heart</span>
+<span class="font-label-sm text-label-sm uppercase">Stationery Rule</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant relative z-10">
+          Amounts strictly align on a fixed tabular grid to preserve bookkeeper scanability across statements.
+        </p>
+</div>
+</div>
+<!-- Right Primary Settings Sections -->
+<div class="lg:col-span-9 flex flex-col gap-space-xl">
+<!-- 1. Currency & Region Section -->
+<section class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md" id="section-currency">
+<div class="flex items-center justify-between pb-space-xs">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-lg bg-surface-container-high flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[20px]">currency_exchange</span>
+</div>
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Currency &amp; Region</h2>
+<span class="font-body-sm text-body-sm text-outline">Standard valuation ledger notation</span>
+</div>
+</div>
+<span class="font-label-sm text-label-sm px-space-sm py-space-xs bg-surface-container-low text-primary rounded-lg font-semibold uppercase tracking-wider">
+            Primary
+          </span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md pt-space-xs">
+<!-- Selection Field -->
+<div class="flex flex-col gap-space-xs">
+<label class="font-label-md text-label-md text-on-surface" for="currency-select">Default Currency</label>
+<div class="relative">
+<select class="w-full h-11 px-space-md bg-surface-container-low text-on-surface rounded-lg font-body-md focus:bg-surface-container-lowest focus:outline-none transition-all cursor-pointer appearance-none" id="currency-select">
+<option selected="" value="KES">KES (Kenyan Shilling)</option>
+<option value="USD">USD (US Dollar)</option>
+<option value="EUR">EUR (Euro)</option>
+<option value="UGX">UGX (Ugandan Shilling)</option>
+<option value="TZS">TZS (Tanzanian Shilling)</option>
+</select>
+<span class="material-symbols-outlined text-[18px] text-outline absolute right-3 top-3 pointer-events-none">unfold_more</span>
+</div>
+<p class="font-body-sm text-body-sm text-outline mt-1">
+              Inter font with tabular figures enabled for all numbers.
+            </p>
+</div>
+<!-- Format Preview Stamp -->
+<div class="bg-surface-container rounded-xl p-space-md flex flex-col justify-between">
+<div class="flex items-center justify-between text-outline">
+<span class="font-label-sm text-label-sm uppercase tracking-wider">Visual Format Preview</span>
+<span class="material-symbols-outlined text-[16px]">visibility</span>
+</div>
+<div class="my-space-xs">
+<div class="font-currency-hero text-currency-hero text-primary font-bold tracking-tight">
+                KES 68,100<span class="text-outline text-headline-sm">.00</span>
+</div>
+</div>
+<div class="flex items-center gap-space-xs text-outline font-body-sm text-body-sm">
+<span class="material-symbols-outlined text-[14px]">verified</span>
+<span>Full decimal rounding applied to export ledgers</span>
+</div>
+</div>
+</div>
+</section>
+<!-- 2. Vendors I've Learned Section -->
+<section class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md" id="section-vendors">
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-space-sm pb-space-xs">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-lg bg-surface-container-high flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[20px]">psychology</span>
+</div>
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Vendors I've learned</h2>
+<p class="font-body-sm text-body-sm text-outline">
+                When you import a statement, I remember which category you assigned to each vendor.
+              </p>
+</div>
+</div>
+<!-- Tabular Status or Quick Counter -->
+<div class="flex items-center gap-space-xs bg-surface-container px-space-sm py-1 rounded-lg">
+<span class="material-symbols-outlined text-[15px] text-primary">memory</span>
+<span class="font-label-sm text-label-sm text-on-surface font-semibold" id="vendor-count">5 Mappings Saved</span>
+</div>
+</div>
+<!-- Filter & Search Bar with Tab Toggle -->
+<div class="flex flex-col sm:flex-row items-center justify-between gap-space-sm pt-space-xs">
+<div class="relative w-full sm:w-80">
+<span class="material-symbols-outlined text-[18px] text-outline absolute left-3 top-3 pointer-events-none">search</span>
+<input class="w-full h-11 pl-9 pr-space-md bg-surface-container-low text-on-surface rounded-lg font-body-md placeholder:text-outline focus:bg-surface-container-lowest focus:outline-none transition-all" id="vendor-search" placeholder="Search learned vendors..." type="text"/>
+</div>
+<!-- Empty State Toggle Demo Button -->
+<button class="w-full sm:w-auto px-space-sm py-space-xs bg-surface-container-high hover:bg-surface-container-highest text-on-surface-variant font-label-sm text-label-sm rounded-lg flex items-center justify-center gap-space-xs transition-colors" onclick="toggleEmptyVendorView()" type="button">
+<span class="material-symbols-outlined text-[16px]">swap_horiz</span>
+<span id="toggle-state-text">Preview zero state</span>
+</button>
+</div>
+<!-- Vendor Table Card -->
+<div class="flex flex-col gap-space-xs mt-space-xs" id="vendor-list-container">
+<!-- Item 1: Naivas -->
+<div class="vendor-row flex items-center justify-between p-space-sm rounded-xl bg-surface-container-low hover:bg-surface-container transition-all">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-8 h-8 rounded-lg bg-surface-container-lowest flex items-center justify-center text-primary shadow-xs">
+<span class="material-symbols-outlined text-[18px]">shopping_cart</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-md text-label-md text-on-surface font-semibold truncate vendor-name">Naivas Supermarket</span>
+<span class="font-body-sm text-body-sm text-outline">Match string: NAIVAS*STATIONERY</span>
+</div>
+</div>
+<div class="flex items-center gap-space-md">
+<div class="relative">
+<select class="h-9 px-space-sm pr-7 bg-surface-container-lowest text-on-surface font-label-md text-label-md rounded-lg focus:outline-none cursor-pointer appearance-none shadow-xs">
+<option selected="">Groceries</option>
+<option>Household</option>
+<option>Personal Care</option>
+</select>
+<span class="material-symbols-outlined text-[16px] text-outline absolute right-2 top-2.5 pointer-events-none">expand_more</span>
+</div>
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-outline hover:text-error hover:bg-error-container/20 transition-colors" onclick="removeVendorRow(this)" title="Forget rule" type="button">
+<span class="material-symbols-outlined text-[18px]">delete_outline</span>
+</button>
+</div>
+</div>
+<!-- Item 2: Uber -->
+<div class="vendor-row flex items-center justify-between p-space-sm rounded-xl bg-surface-container-low hover:bg-surface-container transition-all">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-8 h-8 rounded-lg bg-surface-container-lowest flex items-center justify-center text-tertiary shadow-xs">
+<span class="material-symbols-outlined text-[18px]">local_taxi</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-md text-label-md text-on-surface font-semibold truncate vendor-name">Uber Trips</span>
+<span class="font-body-sm text-body-sm text-outline">Match string: UBER*BV</span>
+</div>
+</div>
+<div class="flex items-center gap-space-md">
+<div class="relative">
+<select class="h-9 px-space-sm pr-7 bg-surface-container-lowest text-on-surface font-label-md text-label-md rounded-lg focus:outline-none cursor-pointer appearance-none shadow-xs">
+<option selected="">Transport</option>
+<option>Work Commute</option>
+<option>Leisure</option>
+</select>
+<span class="material-symbols-outlined text-[16px] text-outline absolute right-2 top-2.5 pointer-events-none">expand_more</span>
+</div>
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-outline hover:text-error hover:bg-error-container/20 transition-colors" onclick="removeVendorRow(this)" title="Forget rule" type="button">
+<span class="material-symbols-outlined text-[18px]">delete_outline</span>
+</button>
+</div>
+</div>
+<!-- Item 3: Java House -->
+<div class="vendor-row flex items-center justify-between p-space-sm rounded-xl bg-surface-container-low hover:bg-surface-container transition-all">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-8 h-8 rounded-lg bg-surface-container-lowest flex items-center justify-center text-primary-container shadow-xs">
+<span class="material-symbols-outlined text-[18px]">coffee</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-md text-label-md text-on-surface font-semibold truncate vendor-name">Java House Café</span>
+<span class="font-body-sm text-body-sm text-outline">Match string: JAVA*ROASTERS</span>
+</div>
+</div>
+<div class="flex items-center gap-space-md">
+<div class="relative">
+<select class="h-9 px-space-sm pr-7 bg-surface-container-lowest text-on-surface font-label-md text-label-md rounded-lg focus:outline-none cursor-pointer appearance-none shadow-xs">
+<option selected="">Eating out</option>
+<option>Groceries</option>
+<option>Entertainment</option>
+</select>
+<span class="material-symbols-outlined text-[16px] text-outline absolute right-2 top-2.5 pointer-events-none">expand_more</span>
+</div>
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-outline hover:text-error hover:bg-error-container/20 transition-colors" onclick="removeVendorRow(this)" title="Forget rule" type="button">
+<span class="material-symbols-outlined text-[18px]">delete_outline</span>
+</button>
+</div>
+</div>
+<!-- Item 4: Kenya Power (KPLC) -->
+<div class="vendor-row flex items-center justify-between p-space-sm rounded-xl bg-surface-container-low hover:bg-surface-container transition-all">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-8 h-8 rounded-lg bg-surface-container-lowest flex items-center justify-center text-tertiary-container shadow-xs">
+<span class="material-symbols-outlined text-[18px]">bolt</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-md text-label-md text-on-surface font-semibold truncate vendor-name">Kenya Power (KPLC)</span>
+<span class="font-body-sm text-body-sm text-outline">Match string: KPLC*PREPAID</span>
+</div>
+</div>
+<div class="flex items-center gap-space-md">
+<div class="relative">
+<select class="h-9 px-space-sm pr-7 bg-surface-container-lowest text-on-surface font-label-md text-label-md rounded-lg focus:outline-none cursor-pointer appearance-none shadow-xs">
+<option selected="">Electricity</option>
+<option>Utilities</option>
+<option>Office</option>
+</select>
+<span class="material-symbols-outlined text-[16px] text-outline absolute right-2 top-2.5 pointer-events-none">expand_more</span>
+</div>
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-outline hover:text-error hover:bg-error-container/20 transition-colors" onclick="removeVendorRow(this)" title="Forget rule" type="button">
+<span class="material-symbols-outlined text-[18px]">delete_outline</span>
+</button>
+</div>
+</div>
+<!-- Item 5: Safaricom M-PESA -->
+<div class="vendor-row flex items-center justify-between p-space-sm rounded-xl bg-surface-container-low hover:bg-surface-container transition-all">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-8 h-8 rounded-lg bg-surface-container-lowest flex items-center justify-center text-primary shadow-xs">
+<span class="material-symbols-outlined text-[18px]">cell_tower</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-md text-label-md text-on-surface font-semibold truncate vendor-name">Safaricom M-PESA</span>
+<span class="font-body-sm text-body-sm text-outline">Match string: MPESA*CHARGE</span>
+</div>
+</div>
+<div class="flex items-center gap-space-md">
+<div class="relative">
+<select class="h-9 px-space-sm pr-7 bg-surface-container-lowest text-on-surface font-label-md text-label-md rounded-lg focus:outline-none cursor-pointer appearance-none shadow-xs">
+<option selected="">Communication</option>
+<option>Fees &amp; Charges</option>
+<option>Transfers</option>
+</select>
+<span class="material-symbols-outlined text-[16px] text-outline absolute right-2 top-2.5 pointer-events-none">expand_more</span>
+</div>
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-outline hover:text-error hover:bg-error-container/20 transition-colors" onclick="removeVendorRow(this)" title="Forget rule" type="button">
+<span class="material-symbols-outlined text-[18px]">delete_outline</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Optional Empty State Panel (Toggled via button or when filtered empty) -->
+<div class="hidden flex-col items-center justify-center py-space-xl text-center bg-surface-container-low rounded-xl px-space-md" id="vendor-empty-state">
+<div class="w-12 h-12 rounded-full bg-surface-container-high flex items-center justify-center text-outline mb-space-sm">
+<span class="material-symbols-outlined text-[24px]">ink_pen</span>
+</div>
+<div class="font-headline-sm text-headline-sm text-on-surface">No vendors learned yet</div>
+<p class="font-body-md text-body-md text-outline max-w-sm mt-1">
+            They appear automatically as you sort statements in the Import ritual.
+          </p>
+</div>
+<!-- Explanatory note -->
+<div class="flex items-start gap-space-xs text-outline bg-surface-container-high/40 p-space-sm rounded-lg mt-space-xs">
+<span class="material-symbols-outlined text-[16px] mt-0.5">info</span>
+<span class="font-body-sm text-body-sm">
+            Rules apply automatically on CSV or statement imports. Editing a dropdown re-links historical monthly records.
+          </span>
+</div>
+</section>
+<!-- 3. Archived Items Section -->
+<section class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md" id="section-archive">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-lg bg-surface-container-high flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[20px]">inventory_2</span>
+</div>
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Archived items</h2>
+<p class="font-body-sm text-body-sm text-outline">Shelved ledgers and deprecated allocations</p>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between p-space-md bg-surface-container-low rounded-xl">
+<div class="flex items-center gap-space-md">
+<div class="w-10 h-10 rounded-xl bg-surface-container-high flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[22px]">archive</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-body-lg text-on-surface font-semibold">Archived budgets and categories</span>
+<div class="flex items-center gap-space-xs text-outline">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+<span class="font-body-sm text-body-sm">2 archived items safely shelved</span>
+</div>
+</div>
+</div>
+<button class="px-space-md py-space-xs text-primary font-label-md text-label-md font-semibold hover:bg-surface-container-high rounded-lg transition-colors flex items-center gap-1" type="button">
+<span>Manage</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</button>
+</div>
+</section>
+<!-- 4. Data & Privacy Section (Featuring quiet mascot placeholder) -->
+<section class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md" id="section-privacy">
+<div class="flex items-center gap-space-sm pb-space-xs">
+<div class="w-8 h-8 rounded-lg bg-surface-container-high flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[20px]">shield_lock</span>
+</div>
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Data &amp; Privacy</h2>
+<p class="font-body-sm text-body-sm text-outline">Device sovereignty and offline storage</p>
+</div>
+</div>
+<!-- Mascot & Quiet Shield Card -->
+<div class="bg-surface-container rounded-xl p-space-md flex flex-col sm:flex-row items-center gap-space-md">
+<!-- 48px Mascot Placeholder -->
+<div class="w-12 h-12 rounded-xl overflow-hidden shrink-0 shadow-sm">
+<img class="w-full h-full object-cover" data-alt="Quiet artisanal stationery mascot, a miniature origami paper crane with warm rose gold plum foil accents resting quietly on cream Japanese textured paper, soft studio macro photography lighting, clean minimalist composition." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAZUoDqp5_D1LyYq4vyCpDIaKE45yftujt-1m-_1QnZshnkfisysgLRgW-zDbMcA2NfFsvwEV8X3dp4z1c3KTTv4PBMPYLaAa2L-TxaFrfOWahC9we5LqUx09qeEoz0kdU0bNhWEsjapXFZQ7FZ6qlJrwV_ntLE7-1mfrevhMB6sdDNZm9lNLVv8kp2k_WFR2kaXIgQqz-wtuSbKn6PawpUoYmQC3kisbUirjVxnPQ"/>
+</div>
+<div class="flex flex-col text-center sm:text-left">
+<span class="font-headline-sm text-body-lg text-on-surface font-semibold">Local-First Vault Architecture</span>
+<p class="font-body-md text-body-md text-on-surface-variant mt-0.5">
+              All budget records and statements remain encrypted on this browser and device.
+            </p>
+<span class="font-body-sm text-body-sm text-outline mt-1">
+              Security and devices will appear here when you create an account.
+            </span>
+</div>
+</div>
+<!-- Action Ribbon -->
+<div class="flex flex-wrap items-center gap-space-sm pt-space-xs">
+<!-- Export Action -->
+<button class="h-10 px-space-md bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-label-md text-label-md rounded-lg flex items-center gap-space-xs transition-transform active:scale-95" onclick="triggerDataExport()" type="button">
+<span class="material-symbols-outlined text-[18px]">download</span>
+<span>Export data (JSON)</span>
+</button>
+<!-- Reset Action -->
+<button class="h-10 px-space-md bg-error-container/40 hover:bg-error-container/70 text-error font-label-md text-label-md rounded-lg flex items-center gap-space-xs transition-transform active:scale-95" onclick="triggerResetPrompt()" type="button">
+<span class="material-symbols-outlined text-[18px]">restart_alt</span>
+<span>Reset local storage</span>
+</button>
+</div>
+</section>
+<!-- 5. About Budget Audit Section -->
+<section class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-space-md" id="section-about">
+<div class="flex items-center gap-space-md">
+<div class="w-10 h-10 rounded-xl bg-surface-container-low flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-[24px]">verified_user</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs">
+<span class="font-headline-sm text-headline-sm text-on-surface">About Budget Audit</span>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-surface-container text-primary font-bold">v2.0.0</span>
+</div>
+<p class="font-body-sm text-body-sm text-outline mt-0.5">
+              Stationery Paper edition · Offline-first personal budget companion.
+            </p>
+</div>
+</div>
+<div class="flex items-center gap-space-sm text-outline font-label-sm text-label-sm">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px]">eco</span>
+            Zero Analytics Telemetry
+          </span>
+</div>
+</section>
+</div>
+</div>
+<!-- Interactive Logic for Search, Removal, and Modals -->
+<script>
+    // Search Filter for Vendors
+    const vendorSearch = document.getElementById('vendor-search');
+    if (vendorSearch) {
+      vendorSearch.addEventListener('input', function(e) {
+        const query = e.target.value.toLowerCase();
+        const rows = document.querySelectorAll('.vendor-row');
+        let visibleCount = 0;
+        
+        rows.forEach(row => {
+          const name = row.querySelector('.vendor-name').innerText.toLowerCase();
+          if (name.includes(query)) {
+            row.style.display = 'flex';
+            visibleCount++;
+          } else {
+            row.style.display = 'none';
+          }
+        });
+
+        const emptyState = document.getElementById('vendor-empty-state');
+        if (visibleCount === 0 && query.trim() !== '') {
+          emptyState.classList.remove('hidden');
+          emptyState.classList.add('flex');
+        } else {
+          emptyState.classList.add('hidden');
+          emptyState.classList.remove('flex');
+        }
+      });
+    }
+
+    // Toggle Empty State demo
+    let emptyStateActive = false;
+    function toggleEmptyVendorView() {
+      emptyStateActive = !emptyStateActive;
+      const list = document.getElementById('vendor-list-container');
+      const empty = document.getElementById('vendor-empty-state');
+      const btnText = document.getElementById('toggle-state-text');
+      
+      if (emptyStateActive) {
+        list.classList.add('hidden');
+        empty.classList.remove('hidden');
+        empty.classList.add('flex');
+        btnText.innerText = 'Restore sample vendors';
+      } else {
+        list.classList.remove('hidden');
+        empty.classList.add('hidden');
+        empty.classList.remove('flex');
+        btnText.innerText = 'Preview zero state';
+      }
+    }
+
+    // Forget Vendor Rule
+    function removeVendorRow(button) {
+      const row = button.closest('.vendor-row');
+      if (row) {
+        row.style.opacity = '0';
+        row.style.transform = 'translateY(-4px)';
+        setTimeout(() => {
+          row.remove();
+          updateVendorCount();
+        }, 150);
+      }
+    }
+
+    function updateVendorCount() {
+      const rows = document.querySelectorAll('.vendor-row');
+      const countEl = document.getElementById('vendor-count');
+      if (countEl) {
+        countEl.innerText = rows.length + ' Mappings Saved';
+      }
+      if (rows.length === 0) {
+        const empty = document.getElementById('vendor-empty-state');
+        if (empty) {
+          empty.classList.remove('hidden');
+          empty.classList.add('flex');
+        }
+      }
+    }
+
+    // Export Data Mock
+    function triggerDataExport() {
+      const dummyData = {
+        app: "Budget Audit Ledger Edition",
+        version: "2.0.0",
+        exportTimestamp: new Date().toISOString(),
+        currency: "KES",
+        vendors: [
+          { vendor: "Naivas Supermarket", category: "Groceries" },
+          { vendor: "Uber Trips", category: "Transport" },
+          { vendor: "Java House Café", category: "Eating out" },
+          { vendor: "Kenya Power (KPLC)", category: "Electricity" },
+          { vendor: "Safaricom M-PESA", category: "Communication" }
+        ],
+        archivedItemsCount: 2
+      };
+      
+      const blob = new Blob([JSON.stringify(dummyData, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `budget-audit-backup-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // Reset Prompt
+    function triggerResetPrompt() {
+      if (confirm("Reset local storage? This will clear learned merchant categories and ledger cache on this device.")) {
+        alert("Local storage has been reset to default stationery standards.");
+      }
+    }
+  </script>
+</div></div></main></div></body></html>

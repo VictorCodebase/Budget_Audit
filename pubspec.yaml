@@ -2,108 +2,168 @@ name: budget_audit
 description: Budget tracking and auditing application with Google Sheets integration.
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
-publish_to: 'none' # Remove this line if you wish to publish to pub.dev
+publish_to: "none" # Remove this line if you wish to publish to pub.dev
 
-
-version: 1.1.0+1
+version: 2.0.0-alpha.5+5
 
 environment:
-  sdk: '>=3.0.0 <4.0.0'
+    sdk: ">=3.12.0 <4.0.0"
 
 dependencies:
-  flutter:
-    sdk: flutter
+    flutter:
+        sdk: flutter
 
-  # State Management
-  provider: ^6.1.1
+    ba_core:
+        path: packages/ba_core
+    ba_data:
+        path: packages/ba_data
+    ba_crypto:
+        path: packages/ba_crypto
 
-  # Navigation
-  go_router: ^14.0.0
+    # State Management
+    provider: ^6.1.1
 
-  # Database
-  drift: ^2.29.0
-  drift_flutter: ^0.2.7
-  sqlite3_flutter_libs: ^0.5.18
-  path_provider: ^2.1.5
-  path: ^1.8.3
+    # Navigation
+    go_router: ^14.0.0
 
-  # Google services
-  google_sign_in: ^6.1.5
-  googleapis: ^13.0.0
-  googleapis_auth: ^1.4.1
-  extension_google_sign_in_as_googleapis_auth: ^2.0.12
+    # Database
+    drift: ^2.29.0
+    drift_flutter: ^0.2.7
+    sqlite3_flutter_libs: ^0.5.18
+    path_provider: ^2.1.5
+    path: ^1.8.3
 
-  # PDF Processing
-  syncfusion_flutter_pdf: ^24.1.41
+    # Google services
+    google_sign_in: ^6.1.5
+    googleapis: ^13.0.0
+    googleapis_auth: ^1.4.1
+    extension_google_sign_in_as_googleapis_auth: ^2.0.12
 
-  # File Operations
-  file_picker: ^6.1.1
-  yaml: ^3.1.2
-  csv: ^6.0.0
+    # PDF Processing
+    syncfusion_flutter_pdf: ^24.1.41
 
-  # Utilities
-  intl: ^0.19.0
-  equatable: ^2.0.5
-  uuid: ^4.5.2
+    # File Operations
+    file_picker: ^13.4.0
+    yaml: ^3.1.2
+    csv: ^6.0.0
 
-  # Other
-  flutter_dotenv: ^5.1.0
-  get_it: ^9.0.5
-  bcrypt: ^1.1.3
-  flutter_colorpicker: ^1.0.3
-  url_launcher: ^6.1.0
-  shared_preferences: ^2.5.3
-  fl_chart: ^1.1.1
+    # Utilities
+    intl: ^0.19.0
+    equatable: ^2.0.5
+    uuid: ^4.5.2
 
+    # Other
+    flutter_dotenv: ^5.1.0
+    get_it: ^9.0.5
+    bcrypt: ^1.1.3
+    flutter_colorpicker: ^1.0.3
+    url_launcher: ^6.3.3
+    shared_preferences: ^2.5.3
+    fl_chart: ^1.1.1
 
-  # The following adds the Cupertino Icons font to your application.
-  # Use with the CupertinoIcons class for iOS style icons.
-  cupertino_icons: ^1.0.2
+    # The following adds the Cupertino Icons font to your application.
+    # Use with the CupertinoIcons class for iOS style icons.
+    cupertino_icons: ^1.0.2
 
-  # production
-  msix: ^3.5.1
+    # production
+    msix: ^3.5.1
 
 dev_dependencies:
-  flutter_test:
-    sdk: flutter
+    flutter_test:
+        sdk: flutter
 
+    flutter_lints: ^2.0.0
+    logging: ^1.2.0
+    build_runner: ^2.9.0
+    drift_dev: ^2.29.0
+    flutter_launcher_icons: ^0.14.4
+    flutter_native_splash: ^2.4.7
 
-  flutter_lints: ^2.0.0
-  logging: ^1.2.0
-  build_runner: ^2.9.0
-  drift_dev: ^2.29.0
-  flutter_native_splash: ^2.4.7
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/images/300x300.png"
+  min_sdk_android: 21
+  remove_alpha_ios: true
+  web:
+    generate: true
+    image_path: "assets/images/300x300.png"
+    background_color: "#0175C2"
+    theme_color: "#0175C2"
+  windows:
+    generate: true
+    image_path: "assets/images/300x300.png"
+    icon_size: 48
+  macos:
+    generate: true
+    image_path: "assets/images/300x300.png"
 
 msix_config:
-  display_name: Budget Audit
-  publisher_display_name: victorcodebase
-  publisher: CN=D2F67954-AAD8-4E2C-8BD8-058CB527C3E2
-  identity_name: victorcodebase.BudgetAudit
-  languages: en-US
-  logo_path: C:\Users\markk\OneDrive\Desktop\programming\bgtAudit\Budget_Audit\assets\images\logo.png
-
+    display_name: Budget Audit
+    publisher_display_name: victorcodebase
+    publisher: CN=D2F67954-AAD8-4E2C-8BD8-058CB527C3E2
+    identity_name: victorcodebase.BudgetAudit
+    languages: en-US
+    logo_path: assets/images/300x300.png
 
 # The following section is specific to Flutter packages.
 flutter:
+    # The following line ensures that the Material Icons font is
+    # included with your application, so that you can use the icons in
+    # the material Icons class.
+    uses-material-design: true
 
-  # The following line ensures that the Material Icons font is
-  # included with your application, so that you can use the icons in
-  # the material Icons class.
-  uses-material-design: true
+    # To add assets to your application, add an assets section, like this:
+    assets:
+        - assets/images/logo.png
+        - assets/images/300x300.png
+        - assets/banks/hsbc.png
+        - assets/banks/equity.png
+        - assets/banks/mpesa.png
+        - assets/banks/custom.png
+        - assets/icons/logo.ico
+        - assets/icons/logo-update.ico
+        - assets/images/logo.png
+        - assets/images/logo-update.png
+        - assets/images/splash-screen.png
 
-  # To add assets to your application, add an assets section, like this:
-  assets:
-    - assets/images/logo.png
-    - assets/banks/hsbc.png
-    - assets/banks/equity.png
-    - assets/banks/mpesa.png
-    - assets/banks/custom.png
-    - assets/icons/logo.ico
-    - assets/icons/logo-update.ico
-    - assets/images/logo.png
-    - assets/images/logo-update.png
-    - assets/images/splash-screen.png
+        - assets/budget_presets/family_budget.yaml
+        - assets/budget_presets/student_budget.yaml
+        - assets/seed/starter_pack.json
+        - assets/copy/onboarding.en.json
+        - assets/copy/insights.en.json
+        - assets/rules/csv_generic.json
+        - assets/rules/ofx_generic.json
+        - assets/rules/equity.json
+        - assets/rules/mpesa.json
+        - .env
 
-    - assets/budget_presets/family_budget.yaml
-    - assets/budget_presets/student_budget.yaml
-    - .env
+        - assets/images/moving-in-dark.png
+        - assets/images/moving-in-light.png
+        - assets/images/moving-in.png
+        - assets/images/empty-dark.png
+        - assets/images/empty-light.png
+        - assets/images/empty.png
+        - assets/images/error-dark.png
+        - assets/images/error-light.png
+        - assets/images/error.png
+        - assets/images/privacy-light.png
+        - assets/images/privacy-dark.png
+
+    fonts:
+        - family: Inter
+          fonts:
+              - asset: assets/fonts/Inter-Variable.ttf
+              - asset: assets/fonts/Inter/Inter-Regular.ttf
+                weight: 400
+              - asset: assets/fonts/Inter/Inter-Medium.ttf
+                weight: 500
+              - asset: assets/fonts/Inter/Inter-SemiBold.ttf
+                weight: 600
+              - asset: assets/fonts/Inter/Inter-Bold.ttf
+                weight: 700
+              - asset: assets/fonts/Inter/Inter-ExtraBold.ttf
+                weight: 800
+        - family: Nunito
+          fonts:
+              - asset: assets/fonts/Nunito-Variable.ttf
