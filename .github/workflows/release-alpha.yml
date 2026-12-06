@@ -1,0 +1,149 @@
+name: Release alpha
+
+on:
+  push:
+    branches: [production-alpha]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  FLUTTER_VERSION: '3.44.8'   # your preflight baseline; confirm it resolves
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      semver: ${{ steps.v.outputs.semver }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        run: |
+          full=$(grep '^version:' pubspec.yaml | awk '{print $2}')
+          echo "semver=${full%%+*}" >> "$GITHUB_OUTPUT"
+
+  windows:
+    needs: version
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze
+        continue-on-error: true   # KI-005: baseline debt; record, do not gate yet
+      - run: flutter test
+      - run: flutter build windows --release
+      - name: Zip
+        shell: pwsh
+        run: Compress-Archive -Path build\windows\x64\runner\Release\* -DestinationPath BudgetAudit-${{ needs.version.outputs.semver }}-windows-x64.zip
+      - name: Installer
+        shell: pwsh
+        run: iscc /DAppVersion=${{ needs.version.outputs.semver }} installer\budget_audit.iss
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: |
+            *.zip
+            installer/Output/*.exe
+
+  android:
+    needs: version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: flutter pub get
+      - run: flutter test
+      - name: Restore signing key
+        run: |
+          echo "${{ secrets.ANDROID_KEYSTORE_B64 }}" | base64 -d > "$RUNNER_TEMP/ba-release.jks"
+          cat > android/key.properties <<EOF
+          storePassword=${{ secrets.ANDROID_STORE_PASSWORD }}
+          keyPassword=${{ secrets.ANDROID_KEY_PASSWORD }}
+          keyAlias=ba
+          storeFile=$RUNNER_TEMP/ba-release.jks
+          EOF
+      - run: flutter build apk --release --split-per-abi
+      - name: Rename
+        run: |
+          cd build/app/outputs/flutter-apk
+          for f in app-*-release.apk; do mv "$f" "BudgetAudit-${{ needs.version.outputs.semver }}-${f#app-}"; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: build/app/outputs/flutter-apk/BudgetAudit-*.apk
+
+  linux-build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - name: Linux build deps
+        run: sudo apt-get update && sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev libsecret-1-dev libjsoncpp-dev liblzma-dev
+      - run: flutter pub get
+      - run: flutter build linux --release
+      - name: Archive bundle (keeps executable bits)
+        run: tar -C build/linux/x64/release -czf linux-bundle.tar.gz bundle
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-bundle
+          path: linux-bundle.tar.gz
+
+  linux-flatpak:
+    needs: [version, linux-build]
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-49   # match runtime-version
+      options: --privileged
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: linux-bundle
+      - name: Unpack bundle where the manifest expects it
+        run: |
+          mkdir -p build/linux/x64/release
+          tar -C build/linux/x64/release -xzf linux-bundle.tar.gz
+      - uses: flatpak/flatpak-github-actions/flatpak-builder@v6
+        with:
+          bundle: BudgetAudit-${{ needs.version.outputs.semver }}-linux-x86_64.flatpak
+          manifest-path: packaging/flatpak/io.github.victorcodebase.BudgetAudit.yml
+          cache-key: flatpak-${{ github.sha }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: '*.flatpak'
+
+  release:
+    needs: [version, windows, android, linux-flatpak]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Checksums
+        run: cd dist && sha256sum BudgetAudit-* > SHA256SUMS.txt
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ needs.version.outputs.semver }}
+          name: Budget Audit ${{ needs.version.outputs.semver }}
+          prerelease: true
+          generate_release_notes: true
+          files: |
+            dist/BudgetAudit-*
+            dist/SHA256SUMS.txt
