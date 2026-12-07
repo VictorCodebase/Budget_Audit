@@ -106,4 +106,3 @@ flutter:
 
     - assets/budget_presets/family_budget.yaml
     - assets/budget_presets/student_budget.yaml
-    - .env
