@@ -119,9 +119,11 @@ jobs:
           tar -C build/linux/x64/release -xzf linux-bundle.tar.gz
       - uses: flatpak/flatpak-github-actions/flatpak-builder@v6
         with:
-          bundle: BudgetAudit-${{ needs.version.outputs.semver }}-linux-x86_64.flatpak
+          # The action appends the architecture, giving ...-linux-x86_64.flatpak
+          bundle: BudgetAudit-${{ needs.version.outputs.semver }}-linux.flatpak
           manifest-path: packaging/flatpak/io.github.victorcodebase.BudgetAudit.yml
           cache-key: flatpak-${{ github.sha }}
+          upload-artifact: false   # we upload it ourselves below
       - uses: actions/upload-artifact@v4
         with:
           name: linux
@@ -135,10 +137,13 @@ jobs:
         with:
           path: dist
           merge-multiple: true
+      - name: Flatten artifacts
+        run: find dist -mindepth 2 -type f -exec mv {} dist/ \;
       - name: Checksums
         run: cd dist && sha256sum BudgetAudit-* > SHA256SUMS.txt
       - uses: softprops/action-gh-release@v2
         with:
+          target_commitish: ${{ github.sha }}
           tag_name: v${{ needs.version.outputs.semver }}
           name: Budget Audit ${{ needs.version.outputs.semver }}
           prerelease: true
