@@ -105,6 +105,7 @@ msix_config:
     identity_name: victorcodebase.BudgetAudit
     languages: en-US
     logo_path: assets/images/300x300.png
+    msix_version: 2.0.0.0
 
 # The following section is specific to Flutter packages.
 flutter:
