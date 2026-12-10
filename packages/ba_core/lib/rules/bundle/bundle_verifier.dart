@@ -15,12 +15,10 @@ typedef RuleValidator = void Function(Map<String, dynamic> ruleJson);
 
 class BundleVerifier {
   BundleVerifier({
-    required SignatureVerifier verifySignature,
+    required this._verifySignature,
     required int engineVersion,
-    RuleValidator? validateRule,
-  }) : _verifySignature = verifySignature,
-       _engineVersion = engineVersion,
-       _validateRule = validateRule;
+    this._validateRule,
+  }) : _engineVersion = engineVersion;
 
   final SignatureVerifier _verifySignature;
   final int _engineVersion;

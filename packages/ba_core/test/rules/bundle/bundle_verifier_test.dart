@@ -152,8 +152,9 @@ void main() {
     test('rejects the whole bundle when a rule fails validation', () async {
       final verifier = makeVerifier(
         validateRule: (json) {
-          if (json['institution'] == 'equity')
+          if (json['institution'] == 'equity') {
             throw const FormatException('bad');
+          }
         },
       );
       await expectFailure(
