@@ -1,5 +1,7 @@
 import '../report/report.dart';
 
+export 'observations.dart';
+
 enum InsightKind { pace, biggestMover, unbudgeted, win }
 
 enum InsightTargetKind {
