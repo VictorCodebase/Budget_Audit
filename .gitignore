@@ -46,6 +46,12 @@ app.*.map.json
 
 # secrets
 .env
+android/key.properties
+*.jks
+
+# supabase
+supabase/.temp/
+supabase/.branches/
 
 # test raw file inputes
 .pdf/*

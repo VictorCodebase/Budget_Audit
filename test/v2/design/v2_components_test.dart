@@ -129,11 +129,11 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: V2Theme.light(),
-        home: Scaffold(
+        home: const Scaffold(
           body: SingleChildScrollView(
             child: SizedBox(
               width: 800,
-              child: const V2EmptyState(
+              child: V2EmptyState(
                 title: 'No spending',
                 message: 'Add transactions to see your spending.',
                 centerIllustration: true,
