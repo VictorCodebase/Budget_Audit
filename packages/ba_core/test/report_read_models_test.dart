@@ -27,7 +27,7 @@ void main() {
     expect(series.last.date, DateTime.utc(2026, 1, 4));
   });
 
-  test('builds monthly totals and fills months without transactions', () {
+  test('builds monthly totals and flags months without transactions as noData', () {
     final totals = readModels.monthlyTotals(
       start: DateTime.utc(2026, 1, 15),
       end: DateTime.utc(2026, 3, 1),
@@ -42,6 +42,11 @@ void main() {
     expect(totals.map((item) => item.year), [2026, 2026, 2026]);
     expect(totals.map((item) => item.month), [1, 2, 3]);
     expect(totals.map((item) => item.spentMinor), [2000, 0, 4000]);
+    expect(totals.map((item) => item.coverage), [
+      MonthCoverage.data,
+      MonthCoverage.noData,
+      MonthCoverage.data,
+    ]);
   });
 
   test('rejects reversed date ranges', () {
