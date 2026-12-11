@@ -36,15 +36,19 @@ class DailyCumulativePoint {
   });
 }
 
+enum MonthCoverage { data, noData }
+
 class MonthlySpendTotal {
   final int year;
   final int month;
   final int spentMinor;
+  final MonthCoverage coverage;
 
   const MonthlySpendTotal({
     required this.year,
     required this.month,
     required this.spentMinor,
+    this.coverage = MonthCoverage.data,
   });
 }
 
@@ -123,6 +127,9 @@ class ReportReadModels {
           year: month.year,
           month: month.month,
           spentMinor: monthly[month] ?? 0,
+          coverage: monthly.containsKey(month)
+              ? MonthCoverage.data
+              : MonthCoverage.noData,
         ),
       );
     }
