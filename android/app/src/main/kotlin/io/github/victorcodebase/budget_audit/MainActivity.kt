@@ -1,4 +1,4 @@
-package com.example.budget_audit
+package io.github.victorcodebase.budget_audit
 
 import io.flutter.embedding.android.FlutterActivity
 

@@ -1,5 +1,11 @@
-import java.util.Properties
 import java.io.FileInputStream
+import java.util.Properties
+
+plugins {
+    id("com.android.application")
+    id("kotlin-android")
+    id("dev.flutter.flutter-gradle-plugin")
+}
 
 val keystoreProperties = Properties()
 val keystorePropertiesFile = rootProject.file("key.properties")
@@ -8,6 +14,27 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
+    namespace = "io.github.victorcodebase.budget_audit"
+    compileSdk = flutter.compileSdkVersion
+    ndkVersion = flutter.ndkVersion
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = "17"
+    }
+
+    defaultConfig {
+        applicationId = "com.example.budget_audit" // too late to change to io.github.victorcodebase.budget_audit
+        minSdk = flutter.minSdkVersion
+        targetSdk = flutter.targetSdkVersion
+        versionCode = flutter.versionCode
+        versionName = flutter.versionName
+    }
+
     signingConfigs {
         create("release") {
             keyAlias = keystoreProperties["keyAlias"] as String?
@@ -16,9 +43,14 @@ android {
             storePassword = keystoreProperties["storePassword"] as String?
         }
     }
+
     buildTypes {
         release {
             signingConfig = signingConfigs.getByName("release")
         }
     }
+}
+
+flutter {
+    source = "../.."
 }
