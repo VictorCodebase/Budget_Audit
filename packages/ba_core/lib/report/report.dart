@@ -1,4 +1,5 @@
 export 'analysis_report.dart';
+export 'verdict.dart';
 
 class ReportCategory {
   final String id;
