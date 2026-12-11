@@ -1,3 +1,5 @@
+export 'analysis_report.dart';
+
 class ReportCategory {
   final String id;
   final String name;
@@ -92,10 +94,17 @@ class Report {
   });
 }
 
+class ResolvedBudget {
+  final BudgetVersion budget;
+  final bool backfilled;
+
+  const ResolvedBudget({required this.budget, required this.backfilled});
+}
+
 class BudgetResolver {
   const BudgetResolver();
 
-  BudgetVersion? resolve({
+  ResolvedBudget? resolveWithOrigin({
     required DateTime date,
     required List<BudgetVersion> budgets,
   }) {
@@ -115,7 +124,20 @@ class BudgetResolver {
         resolved = budget;
       }
     }
-    return resolved ?? earliest;
+    if (resolved != null) {
+      return ResolvedBudget(budget: resolved, backfilled: false);
+    }
+    if (earliest != null) {
+      return ResolvedBudget(budget: earliest, backfilled: true);
+    }
+    return null;
+  }
+
+  BudgetVersion? resolve({
+    required DateTime date,
+    required List<BudgetVersion> budgets,
+  }) {
+    return resolveWithOrigin(date: date, budgets: budgets)?.budget;
   }
 
   BudgetVersion? resolveForDate(DateTime date, List<BudgetVersion> budgets) {

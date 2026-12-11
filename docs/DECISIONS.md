@@ -73,3 +73,13 @@
   the last three complete periods (T3.4).
 - 2026-11-28: Insight copy limits are 60 characters for headlines, 100 for
   supporting lines and 24 for action labels (T3.5).
+- 2026-12-11: Supersedes the empty-month-as-zero rule from T9.7/T10.1a for
+  Analysis reports: a month with no transactions is marked `noData` and
+  excluded from averages and budgeted variance, while a category with no spend
+  in a `data` month remains zero. Unbudgeted spend ("Not in your budget") and
+  saving categories ("Set aside") never appear in good/bad variance.
+  `expectedShareByDay` requires at least 2 complete `data` months with a
+  budget and omits the marker otherwise. Replaced the implicit zero-month
+  assertion in `packages/ba_core/test/report_read_models_test.dart`
+  (`builds monthly totals and flags months without transactions as noData`)
+  with explicit `MonthCoverage.noData` verification (T10.5a).
