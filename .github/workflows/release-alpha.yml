@@ -80,6 +80,19 @@ jobs:
           storeFile=$RUNNER_TEMP/ba-release.jks
           EOF
       - run: flutter build apk --release --split-per-abi
+      - name: Verify release signature
+        env:
+          EXPECTED_SHA256: 62af9bb303e89dec34b9f592e2f2499eeb38b4efc2d59dd9279cdbe1a2ce751a
+        run: |
+          APKSIGNER=$(ls $ANDROID_HOME/build-tools/*/apksigner | sort -V | tail -1)
+          for f in build/app/outputs/flutter-apk/app-*-release.apk; do
+            digest=$("$APKSIGNER" verify --print-certs "$f" | grep "SHA-256 digest" | head -1 | awk '{print $NF}')
+            echo "$f: $digest"
+            if [ "$digest" != "$EXPECTED_SHA256" ]; then
+              echo "::error::$f has an unexpected signing certificate"
+              exit 1
+            fi
+          done
       - name: Rename
         run: |
           cd build/app/outputs/flutter-apk
