@@ -1,0 +1,18 @@
+name: ba_data
+description: Local persistence for Budget Audit.
+publish_to: none
+version: 0.1.0
+
+environment:
+  sdk: '>=3.12.0 <4.0.0'
+
+dependencies:
+  ba_core:
+    path: ../ba_core
+  drift: ^2.29.0
+  sqlite3: ^2.9.4
+
+dev_dependencies:
+  test: ^1.26.3
+  build_runner: ^2.9.0
+  drift_dev: ^2.29.0

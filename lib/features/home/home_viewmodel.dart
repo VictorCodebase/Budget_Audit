@@ -54,27 +54,24 @@ class HomeViewModel extends ChangeNotifier {
   final Logger _logger = Logger('HomeViewModel');
 
   // State
-  List<UploadedDocument> _uploadedDocuments = [];
-  Map<String, List<ParsedTransaction>> _transactionsByDocument = {};
+  final List<UploadedDocument> _uploadedDocuments = [];
+  final Map<String, List<ParsedTransaction>> _transactionsByDocument = {};
   List<models.Participant> _participants = [];
   List<models.Template> _templateHistory = [];
   bool _isLoading = false;
   bool _hasRunAudit = false;
   String? _errorMessage;
   int _currentDocumentIndex = 0;
-  Set<String> _completedDocumentIds = {};
+  final Set<String> _completedDocumentIds = {};
   bool _autoUpdateVendorAssociations = true; // Toggle for vendor auto-update
   bool _auditCompletedSuccessfully = false;
 
   HomeViewModel({
-    required DocumentService documentService,
-    required ParticipantService participantService,
-    required BudgetService budgetService,
-    required AppContext appContext,
-  })  : _documentService = documentService,
-        _participantService = participantService,
-        _budgetService = budgetService,
-        _appContext = appContext {
+    required this._documentService,
+    required this._participantService,
+    required this._budgetService,
+    required this._appContext,
+  }) {
     _initialize();
   }
 
@@ -309,7 +306,7 @@ class HomeViewModel extends ChangeNotifier {
     final vendors = await _budgetService.transactionService.getAllVendors();
     final existing = vendors.firstWhere(
       (v) => v.vendorName.toLowerCase() == vendorName.toLowerCase(),
-      orElse: () => models.Vendor(vendorId: -1, vendorName: ''),
+      orElse: () => const models.Vendor(vendorId: -1, vendorName: ''),
     );
 
     if (existing.vendorId != -1) {
@@ -421,15 +418,16 @@ class HomeViewModel extends ChangeNotifier {
     try {
       _errorMessage = null;
 
-      // if (!_documentService.isValidPdf(filePath) ||
-      //     !_documentService.isValidOfx(filePath) ||
-      //     !_documentService.isValidCsv(filePath)) {
-      //   const error = 'Invalid file format. Please select a valid PDF, OFX, or CSV document.';
-      //   _errorMessage = error;
-      //   notifyListeners();
-      //   return const ValidationResult.failure(
-      //       error: error, type: ValidationErrorType.invalidFormat);
-      // }
+      if (!institution.acceptsFileName(fileName)) {
+        final error =
+            '${institution.displayName} statements must use the .${institution.fileExtension} file format.';
+        _errorMessage = error;
+        notifyListeners();
+        return ValidationResult.failure(
+          error: error,
+          type: ValidationErrorType.invalidFormat,
+        );
+      }
 
       final document = _documentService.createUploadedDocument(
         fileName: fileName,
@@ -566,8 +564,9 @@ class HomeViewModel extends ChangeNotifier {
   }
 
   Future<void> matchTransactions() async {
-    if (_appContext.currentTemplate == null || currentDocumentGroup == null)
+    if (_appContext.currentTemplate == null || currentDocumentGroup == null) {
       return;
+    }
 
     _isLoading = true;
     notifyListeners();

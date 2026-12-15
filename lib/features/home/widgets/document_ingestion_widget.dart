@@ -25,7 +25,6 @@ class _DocumentIngestionWidgetState extends State<DocumentIngestionWidget> {
   int? _selectedOwnerId;
   FinancialInstitution? _selectedInstitution;
   bool _isPickingFile = false;
-  bool _isCustomFormat = false;
 
   @override
   void dispose() {
@@ -71,13 +70,28 @@ class _DocumentIngestionWidgetState extends State<DocumentIngestionWidget> {
             const SizedBox(height: AppTheme.spacingMd),
 
             // Password and Document Owner in a Row
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(child: _buildPasswordField()),
-                const SizedBox(width: AppTheme.spacingMd),
-                Expanded(child: _buildDocumentOwner(viewModel)),
-              ],
+            LayoutBuilder(
+              builder: (context, constraints) {
+                if (constraints.maxWidth < 600) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildPasswordField(),
+                      const SizedBox(height: AppTheme.spacingMd),
+                      _buildDocumentOwner(viewModel),
+                    ],
+                  );
+                }
+
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(child: _buildPasswordField()),
+                    const SizedBox(width: AppTheme.spacingMd),
+                    Expanded(child: _buildDocumentOwner(viewModel)),
+                  ],
+                );
+              },
             ),
             const SizedBox(height: AppTheme.spacingMd),
 
@@ -103,9 +117,11 @@ class _DocumentIngestionWidgetState extends State<DocumentIngestionWidget> {
       children: [
         Row(
           children: [
-            Text(
-              'Browse Document ${_selectedInstitution != null ? "(${_getFileExtension(_selectedInstitution!).toUpperCase()})" : ""}',
-              style: AppTheme.label,
+            Expanded(
+              child: Text(
+                'Browse Document ${_selectedInstitution != null ? "(${_getFileExtension(_selectedInstitution!).toUpperCase()})" : ""}',
+                style: AppTheme.label,
+              ),
             ),
             const SizedBox(width: 4),
             Text(
@@ -184,9 +200,11 @@ class _DocumentIngestionWidgetState extends State<DocumentIngestionWidget> {
       children: [
         Row(
           children: [
-            const Text(
-              'Document Password',
-              style: AppTheme.label,
+            const Expanded(
+              child: Text(
+                'Document Password',
+                style: AppTheme.label,
+              ),
             ),
             const SizedBox(width: AppTheme.spacing2xs),
             Tooltip(
@@ -221,9 +239,11 @@ class _DocumentIngestionWidgetState extends State<DocumentIngestionWidget> {
       children: [
         Row(
           children: [
-            const Text(
-              'Document Owner',
-              style: AppTheme.label,
+            const Expanded(
+              child: Text(
+                'Document Owner',
+                style: AppTheme.label,
+              ),
             ),
             const SizedBox(width: 4),
             Text(
@@ -244,7 +264,7 @@ class _DocumentIngestionWidgetState extends State<DocumentIngestionWidget> {
         ),
         const SizedBox(height: AppTheme.spacingXs),
         DropdownButtonFormField<int>(
-          value: _selectedOwnerId,
+          initialValue: _selectedOwnerId,
           isExpanded: true,
           decoration: InputDecoration(
             hintText: 'Owner',
@@ -284,9 +304,11 @@ class _DocumentIngestionWidgetState extends State<DocumentIngestionWidget> {
       children: [
         Row(
           children: [
-            const Text(
-              "Select the document's financial institution",
-              style: AppTheme.label,
+            const Expanded(
+              child: Text(
+                'Select your bank or statement format',
+                style: AppTheme.label,
+              ),
             ),
             const SizedBox(width: 4),
             Text(
@@ -297,95 +319,30 @@ class _DocumentIngestionWidgetState extends State<DocumentIngestionWidget> {
         ),
         const SizedBox(height: AppTheme.spacingXs),
         const Text(
-          "Can't find your bank here? Choose Custom to upload standard formats",
+          'Use CSV or OFX for statements from other banks',
           style: AppTheme.caption,
         ),
         const SizedBox(height: AppTheme.spacingMd),
-        // Main Banks + Custom Toggle
         Wrap(
           spacing: AppTheme.spacingMd,
           runSpacing: AppTheme.spacingMd,
-          children: [
-            ...[FinancialInstitution.equity, FinancialInstitution.mpesa]
-                .map((institution) {
-              final isSelected = _selectedInstitution == institution;
-              return InkWell(
-                onTap: () {
-                  setState(() {
-                    _selectedInstitution = institution;
-                    _isCustomFormat = false;
-                    _selectedFilePath = null;
-                    _selectedFileName = null;
-                  });
-                },
-                child: _buildSelectorCard(
-                  label: institution.displayName,
-                  isSelected: isSelected,
-                ),
-              );
-            }).toList(),
-            InkWell(
+          children: FinancialInstitution.values.map((institution) {
+            final isSelected = _selectedInstitution == institution;
+            return InkWell(
               onTap: () {
                 setState(() {
-                  _isCustomFormat = true;
-                  _selectedInstitution = null; // Reset selection initially
+                  _selectedInstitution = institution;
                   _selectedFilePath = null;
                   _selectedFileName = null;
                 });
               },
               child: _buildSelectorCard(
-                label: 'Custom',
-                isSelected: _isCustomFormat,
+                label: institution.displayName,
+                isSelected: isSelected,
               ),
-            ),
-          ],
+            );
+          }).toList(),
         ),
-        // Custom Formats (Sub-options)
-        if (_isCustomFormat) ...[
-          const SizedBox(height: AppTheme.spacingMd),
-          Container(
-            padding: const EdgeInsets.all(AppTheme.spacingSm),
-            decoration: BoxDecoration(
-              color: context.colors.surface,
-              borderRadius: BorderRadius.circular(AppTheme.radiusSm),
-              border: Border.all(color: context.colors.border),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Select Format',
-                  style: AppTheme.label.copyWith(fontSize: 12),
-                ),
-                const SizedBox(height: AppTheme.spacingSm),
-                Wrap(
-                  spacing: AppTheme.spacingMd,
-                  runSpacing: AppTheme.spacingMd,
-                  children: [
-                    ...[FinancialInstitution.csv, FinancialInstitution.ofx]
-                        .map((institution) {
-                      final isSelected = _selectedInstitution == institution;
-                      return InkWell(
-                        onTap: () {
-                          setState(() {
-                            _selectedInstitution = institution;
-                            _selectedFilePath = null;
-                            _selectedFileName = null;
-                          });
-                        },
-                        child: _buildSelectorCard(
-                          label: institution.displayName,
-                          isSelected: isSelected,
-                          isSmall: true,
-                        ),
-                      );
-                    }).toList(),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ],
       ],
     );
   }
@@ -393,16 +350,15 @@ class _DocumentIngestionWidgetState extends State<DocumentIngestionWidget> {
   Widget _buildSelectorCard({
     required String label,
     required bool isSelected,
-    bool isSmall = false,
   }) {
     return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: isSmall ? AppTheme.spacingSm : AppTheme.spacingMd,
-        vertical: isSmall ? AppTheme.spacingXs : AppTheme.spacingSm,
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppTheme.spacingMd,
+        vertical: AppTheme.spacingSm,
       ),
       decoration: BoxDecoration(
         color: isSelected
-            ? context.colors.primary.withOpacity(0.1)
+            ? context.colors.primary.withValues(alpha: 0.1)
             : context.colors.surface,
         border: Border.all(
           color: isSelected ? context.colors.primary : context.colors.border,
@@ -416,7 +372,7 @@ class _DocumentIngestionWidgetState extends State<DocumentIngestionWidget> {
           color:
               isSelected ? context.colors.primary : context.colors.textPrimary,
           fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-          fontSize: isSmall ? 13 : 14,
+          fontSize: 14,
         ),
       ),
     );
@@ -484,14 +440,7 @@ class _DocumentIngestionWidgetState extends State<DocumentIngestionWidget> {
   }
 
   String _getFileExtension(FinancialInstitution institution) {
-    switch (institution) {
-      case FinancialInstitution.csv:
-        return 'csv';
-      case FinancialInstitution.ofx:
-        return 'ofx';
-      default:
-        return 'pdf';
-    }
+    return institution.fileExtension;
   }
 
   Future<void> _pickFile() async {
@@ -511,15 +460,18 @@ class _DocumentIngestionWidgetState extends State<DocumentIngestionWidget> {
 
     try {
       final allowedExtension = _getFileExtension(_selectedInstitution!);
-      final result = await FilePicker.platform.pickFiles(
+      final result = await FilePicker.pickFiles(
         type: FileType.custom,
         allowedExtensions: [allowedExtension],
       );
 
-      if (result != null && result.files.single.path != null) {
+      if (result.isEmpty) return;
+
+      final selectedFile = result.first;
+      if (selectedFile.path != null) {
         setState(() {
-          _selectedFilePath = result.files.single.path;
-          _selectedFileName = result.files.single.name;
+          _selectedFilePath = selectedFile.path;
+          _selectedFileName = selectedFile.name;
         });
       }
     } finally {
@@ -641,7 +593,7 @@ class _DocumentIngestionWidgetState extends State<DocumentIngestionWidget> {
       return Container(
         padding: const EdgeInsets.all(AppTheme.spacingMd),
         decoration: BoxDecoration(
-          color: Colors.amber.withOpacity(0.1),
+          color: Colors.amber.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(AppTheme.radiusSm),
           border: Border.all(color: Colors.amber),
         ),
@@ -675,12 +627,10 @@ class _DocumentIngestionWidgetState extends State<DocumentIngestionWidget> {
       );
     }
 
-      
-
     return Container(
       padding: const EdgeInsets.all(AppTheme.spacingMd),
       decoration: BoxDecoration(
-        color: context.colors.secondary.withOpacity(0.1),
+        color: context.colors.secondary.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(AppTheme.radiusSm),
         border: Border.all(color: context.colors.secondary),
       ),
@@ -700,7 +650,7 @@ class _DocumentIngestionWidgetState extends State<DocumentIngestionWidget> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  viewModel.currentTemplate?.templateName ?? 'Unknown Template',
+                  viewModel.currentTemplate?.templateName ?? 'Unknown Budget',
                   style: AppTheme.bodyMedium.copyWith(
                     fontWeight: FontWeight.bold,
                     color: context.colors.secondary,

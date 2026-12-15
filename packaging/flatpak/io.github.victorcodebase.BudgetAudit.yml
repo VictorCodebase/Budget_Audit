@@ -1,0 +1,37 @@
+app-id: io.github.victorcodebase.BudgetAudit
+runtime: org.gnome.Platform
+runtime-version: '49'        # set to the version from the command above
+sdk: org.gnome.Sdk
+command: budget-audit
+
+finish-args:
+  - --share=network
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  - --talk-name=org.freedesktop.secrets
+
+modules:
+  - name: budget-audit
+    buildsystem: simple
+    build-commands:
+      - mkdir -p /app/bundle && cp -r bundle/* /app/bundle/
+      - install -Dm755 budget-audit /app/bin/budget-audit
+      - install -Dm644 io.github.victorcodebase.BudgetAudit.desktop -t /app/share/applications
+      - install -Dm644 io.github.victorcodebase.BudgetAudit.metainfo.xml -t /app/share/metainfo
+      - install -Dm644 io.github.victorcodebase.BudgetAudit.png -t /app/share/icons/hicolor/256x256/apps
+    sources:
+      - type: dir
+        path: ../../build/linux/x64/release/bundle
+        dest: bundle
+      - type: script
+        dest-filename: budget-audit
+        commands:
+          - exec /app/bundle/budget_audit "$@"
+      - type: file
+        path: io.github.victorcodebase.BudgetAudit.desktop
+      - type: file
+        path: io.github.victorcodebase.BudgetAudit.metainfo.xml
+      - type: file
+        path: io.github.victorcodebase.BudgetAudit.png

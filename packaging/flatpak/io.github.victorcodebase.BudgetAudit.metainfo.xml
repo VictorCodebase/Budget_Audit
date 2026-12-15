@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.victorcodebase.BudgetAudit</id>
+  <name>Budget Audit</name>
+  <summary>See where your money went and how it compares with your budget</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>LicenseRef-proprietary</project_license>
+  <developer id="io.github.victorcodebase">
+    <name>Victor</name>
+  </developer>
+  <description>
+    <p>Budget Audit imports your bank and M-PESA statements, tags spending by category and compares it against your budget. Everything works offline.</p>
+    <p>This is an alpha release. Data is stored locally and sync is not available yet.</p>
+  </description>
+  <launchable type="desktop-id">io.github.victorcodebase.BudgetAudit.desktop</launchable>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="2.0.0-alpha.5" date="2026-12-05" type="development"/>
+  </releases>
+</component>

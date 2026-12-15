@@ -1,27 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'app_theme.dart';
 
 class ThemeProvider extends ChangeNotifier {
   static const String _themeModeKey = 'theme_mode';
+  static const String _themeVariantKey = 'theme_variant';
   ThemeMode _themeMode = ThemeMode.system;
+  AppThemeVariant _themeVariant = AppThemeVariant.dark;
   SharedPreferences? _prefs;
+  late final Future<void> _ready;
 
   ThemeMode get themeMode => _themeMode;
+  AppThemeVariant get themeVariant => _themeVariant;
+  Future<void> get ready => _ready;
 
-  bool get isDarkMode {
-    if (_themeMode == ThemeMode.system) {
-      // This might not be accurate if we don't have context,
-      // but usually we rely on the UI to tell us the platform brightness.
-      // For toggling logic, we mainly care if explicit dark or light is set.
-      // Let's default to false for "isDarkMode" getter if system,
-      // or we can just expose the enum.
-      return _themeMode == ThemeMode.light;
-    }
-    return _themeMode == ThemeMode.light;
-  }
+  bool get isDarkMode =>
+      _themeVariant != AppThemeVariant.light || _themeMode == ThemeMode.dark;
 
   ThemeProvider() {
-    _loadTheme();
+    _ready = _loadTheme();
   }
 
   Future<void> _loadTheme() async {
@@ -33,20 +30,54 @@ class ThemeProvider extends ChangeNotifier {
         orElse: () => ThemeMode.system,
       );
     }
+    final savedVariant = _prefs?.getString(_themeVariantKey);
+    if (savedVariant != null) {
+      _themeVariant = AppThemeVariant.values.firstWhere(
+        (variant) => variant.name == savedVariant,
+        orElse: () => AppThemeVariant.dark,
+      );
+    } else if (_themeMode == ThemeMode.light) {
+      _themeVariant = AppThemeVariant.light;
+    } else if (_themeMode == ThemeMode.dark) {
+      _themeVariant = AppThemeVariant.dark;
+    }
+    if (_themeVariant == AppThemeVariant.charcoal &&
+        _themeMode == ThemeMode.system) {
+      _themeMode = ThemeMode.dark;
+    }
     notifyListeners();
   }
 
   Future<void> setThemeMode(ThemeMode mode) async {
+    await _ready;
     _themeMode = mode;
+    _themeVariant = switch (mode) {
+      ThemeMode.light => AppThemeVariant.light,
+      ThemeMode.dark =>
+        _themeVariant == AppThemeVariant.charcoal
+            ? AppThemeVariant.charcoal
+            : AppThemeVariant.dark,
+      ThemeMode.system => _themeVariant,
+    };
     notifyListeners();
-    await _prefs?.setString(_themeModeKey, mode.toString());
+    await _prefs!.setString(_themeModeKey, mode.toString());
+    await _prefs!.setString(_themeVariantKey, _themeVariant.name);
+  }
+
+  Future<void> setThemeVariant(AppThemeVariant variant) async {
+    await _ready;
+    _themeVariant = variant;
+    _themeMode = variant.themeMode;
+    notifyListeners();
+    await _prefs!.setString(_themeVariantKey, variant.name);
+    await _prefs!.setString(_themeModeKey, _themeMode.toString());
   }
 
   Future<void> toggleTheme() async {
-    if (_themeMode == ThemeMode.dark) {
-      await setThemeMode(ThemeMode.light);
-    } else {
-      await setThemeMode(ThemeMode.dark);
-    }
+    await setThemeVariant(
+      _themeVariant == AppThemeVariant.light
+          ? AppThemeVariant.dark
+          : AppThemeVariant.light,
+    );
   }
 }

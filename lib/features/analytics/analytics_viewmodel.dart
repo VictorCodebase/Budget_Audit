@@ -162,12 +162,10 @@ class AnalyticsViewModel extends ChangeNotifier {
   List<TimeSeriesDataPoint> _expenditureRelativeToBudgetData = [];
 
   AnalyticsViewModel({
-    required BudgetService budgetService,
-    required ParticipantService participantService,
-    required AppContext appContext,
-  })  : _budgetService = budgetService,
-        _appContext = appContext,
-        _participantService = participantService;
+    required this._budgetService,
+    required this._participantService,
+    required this._appContext,
+  });
 
   // Getters
   bool get isLoading => _isLoading;

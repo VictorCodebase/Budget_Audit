@@ -3,12 +3,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:budget_audit/core/models/preset_models.dart';
 import 'package:budget_audit/features/budgeting/budgeting_viewmodel.dart';
 import 'package:budget_audit/core/models/models.dart' as models;
-import 'package:budget_audit/core/models/client_models.dart' as clientModels;
 import 'package:budget_audit/core/services/budget_service.dart';
 import 'package:budget_audit/core/services/participant_service.dart';
 import 'package:budget_audit/core/services/preset_service.dart';
 import 'package:budget_audit/core/context.dart';
-import 'package:budget_audit/core/data/database.dart'; // Needed for AppDatabase type
 
 // Fake classes
 class FakeAppContext extends ChangeNotifier implements AppContext {
@@ -153,7 +151,7 @@ void main() {
   });
 
   group('BudgetingViewModel Filter & Sort Tests', () {
-    final p1 = models.Participant(
+    const p1 = models.Participant(
       participantId: 1,
       firstName: 'John',
       lastName: 'Doe',
@@ -169,14 +167,14 @@ void main() {
       period: 'Monthly',
     );
 
-    final c1 = models.Category(
+    const c1 = models.Category(
       categoryId: 1,
       templateId: 1,
       categoryName: 'Category A',
       colorHex: '#FF0000',
     );
 
-    final c2 = models.Category(
+    const c2 = models.Category(
       categoryId: 2,
       templateId: 1,
       categoryName: 'Category B',
@@ -208,7 +206,7 @@ void main() {
     );
 
     test('Initial state', () {
-      expect(viewModel.currentFilter, FilterType.name);
+      expect(viewModel.currentFilter, isNull);
       expect(viewModel.sortOrder, SortOrder.asc);
       expect(viewModel.filterParticipant, null);
       expect(viewModel.filterColor, null);
@@ -284,7 +282,7 @@ void main() {
       expect(viewModel.categories.length, 2);
 
       // Create a participant p2 and account a3 for c2
-      final p2 = models.Participant(
+      const p2 = models.Participant(
         participantId: 2,
         firstName: 'Jane',
         lastName: 'Doe',

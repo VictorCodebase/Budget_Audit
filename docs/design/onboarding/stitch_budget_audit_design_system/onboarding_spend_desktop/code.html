@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+
+<html class="h-full" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_blank" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Nunito+Sans:wght@700;800&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      "colors": {
+        "on-tertiary": "#ffffff",
+        "on-error-container": "#93000a",
+        "on-primary": "#ffffff",
+        "surface-variant": "#edddf2",
+        "on-secondary-fixed": "#3f001b",
+        "primary-fixed": "#ffd9e0",
+        "on-primary-container": "#fff8f8",
+        "surface-dim": "#e4d5ea",
+        "tertiary-container": "#097ca1",
+        "error": "#ba1a1a",
+        "secondary-container": "#fe8eb0",
+        "surface-container-low": "#fcefff",
+        "surface-container-highest": "#edddf2",
+        "on-tertiary-fixed": "#001e2b",
+        "secondary-fixed": "#ffd9e1",
+        "secondary-fixed-dim": "#ffb1c6",
+        "background": "#fff7fd",
+        "on-background": "#211827",
+        "primary-fixed-dim": "#ffb1c4",
+        "on-surface-variant": "#584046",
+        "inverse-on-surface": "#fbecff",
+        "surface-container-lowest": "#ffffff",
+        "on-primary-fixed": "#3f001a",
+        "on-secondary": "#ffffff",
+        "tertiary-fixed": "#c0e8ff",
+        "inverse-surface": "#362d3c",
+        "inverse-primary": "#ffb1c4",
+        "on-error": "#ffffff",
+        "surface": "#fff7fd",
+        "error-container": "#ffdad6",
+        "surface-bright": "#fff7fd",
+        "primary-container": "#d1336f",
+        "outline": "#8c7076",
+        "primary": "#af1357",
+        "on-surface": "#211827",
+        "on-tertiary-fixed-variant": "#004d66",
+        "surface-container-high": "#f3e3f8",
+        "tertiary": "#006280",
+        "outline-variant": "#dfbec5",
+        "secondary": "#9b3e5e",
+        "surface-tint": "#b5195b",
+        "on-secondary-fixed-variant": "#7d2747",
+        "on-secondary-container": "#792343",
+        "on-primary-fixed-variant": "#8f0043",
+        "tertiary-fixed-dim": "#7bd1fa",
+        "on-tertiary-container": "#f5faff",
+        "surface-container": "#f9e9fe"
+      },
+      "borderRadius": {
+        "DEFAULT": "0.25rem",
+        "lg": "0.5rem",
+        "xl": "0.75rem",
+        "full": "9999px"
+      },
+      "spacing": {
+        "gutter": "1rem",
+        "space-xl": "2rem",
+        "gutter-mobile": "0.75rem",
+        "space-sm": "0.5rem",
+        "margin": "1.5rem",
+        "space-xs": "0.25rem",
+        "space-md": "1rem",
+        "space-lg": "1.5rem",
+        "margin-mobile": "1rem"
+      },
+      "fontFamily": {
+        "body-lg": ["Inter"],
+        "display-lg": ["Nunito Sans"],
+        "currency-hero": ["Inter"],
+        "headline-sm": ["Nunito Sans"],
+        "currency-body": ["Inter"],
+        "body-md": ["Inter"],
+        "headline-md": ["Nunito Sans"],
+        "label-md": ["Inter"],
+        "label-sm": ["Inter"],
+        "headline-lg": ["Nunito Sans"],
+        "display-lg-mobile": ["Nunito Sans"],
+        "currency-stat": ["Inter"],
+        "body-sm": ["Inter"],
+        "currency-hero-mobile": ["Inter"]
+      },
+      "fontSize": {
+        "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+        "display-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+        "currency-hero": ["32px", {"lineHeight": "38px", "letterSpacing": "-0.03em", "fontWeight": "700"}],
+        "headline-sm": ["18px", {"lineHeight": "24px", "fontWeight": "700"}],
+        "currency-body": ["14px", {"lineHeight": "20px", "fontWeight": "600"}],
+        "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+        "headline-md": ["20px", {"lineHeight": "28px", "fontWeight": "700"}],
+        "label-md": ["13px", {"lineHeight": "18px", "fontWeight": "600"}],
+        "label-sm": ["11px", {"lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "600"}],
+        "headline-lg": ["24px", {"lineHeight": "32px", "fontWeight": "700"}],
+        "display-lg-mobile": ["26px", {"lineHeight": "34px", "letterSpacing": "-0.01em", "fontWeight": "800"}],
+        "currency-stat": ["20px", {"lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+        "body-sm": ["12px", {"lineHeight": "16px", "fontWeight": "400"}],
+        "currency-hero-mobile": ["26px", {"lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "700"}]
+      }
+    }
+  }
+}</script></head><body class="bg-surface font-body-md text-on-surface antialiased min-h-screen flex flex-col justify-between selection:bg-secondary-fixed selection:text-on-secondary-fixed"><header class="w-full pt-space-xl pb-space-md"><div class="max-w-[560px] mx-auto px-gutter"><div class="flex items-center justify-between mb-space-xs"><span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Budget Audit Ritual</span><span class="font-label-sm text-label-sm font-semibold text-primary">Step 1 of 4</span></div><div class="w-full h-1 bg-surface-container rounded-full overflow-hidden"><div class="h-full bg-primary rounded-full w-1/4 transition-all duration-500 ease-out"></div></div></div></header><main class="flex-1 flex flex-col justify-center py-space-xl"><div class="w-full max-w-[560px] mx-auto px-gutter"><div class="flex flex-col w-full">
+<!-- Top Progress & Context Meta -->
+<div class="flex flex-col gap-space-xs mb-space-lg">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-semibold">Onboarding Ledger</span>
+<span class="font-label-sm text-label-sm font-semibold text-primary">Step 1 of 3</span>
+</div>
+<div class="w-full h-1 bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-primary rounded-full w-1/3 transition-all duration-300"></div>
+</div>
+</div>
+<!-- Header Block: Title + Tactile Mascot -->
+<div class="flex items-center justify-between gap-space-md mb-space-xl">
+<div class="flex flex-col gap-space-xs">
+<h1 class="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">What do you spend on?</h1>
+<p class="font-body-md text-body-md text-on-surface-variant">Pick what fits. You can change all of this later.</p>
+</div>
+<!-- Artisanal Graph-Paper Mascot Placeholder -->
+<div class="relative flex-shrink-0 w-14 h-14 rounded-xl bg-surface-container-lowest shadow-sm flex flex-col items-center justify-center overflow-hidden" title="mascot">
+<!-- Faint graph paper grid overlay -->
+<svg class="absolute inset-0 w-full h-full opacity-35" height="100%" width="100%" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<pattern height="8" id="grid-pattern" patternunits="userSpaceOnUse" width="8">
+<path class="text-outline-variant" d="M 8 0 L 0 0 0 8" fill="none" stroke="currentColor" stroke-width="0.5"></path>
+</pattern>
+</defs>
+<rect fill="url(#grid-pattern)" height="100%" width="100%"></rect>
+</svg>
+<!-- Mascot Face -->
+<div class="relative z-10 flex flex-col items-center justify-center">
+<div class="flex items-center gap-2 mb-1">
+<span class="w-1.5 h-1.5 rounded-full bg-on-surface"></span>
+<span class="w-1.5 h-1.5 rounded-full bg-on-surface"></span>
+</div>
+<div class="w-3.5 h-1 rounded-full bg-secondary-container"></div>
+<span class="font-label-sm text-[9px] uppercase tracking-wider text-on-surface-variant font-bold mt-1">mascot</span>
+</div>
+</div>
+</div>
+<!-- Category Groups Ledger -->
+<div class="flex flex-col gap-space-lg">
+<!-- Group: Housing & Utilities -->
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center gap-space-xs">
+<span class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant font-bold">Housing and utilities</span>
+</div>
+<div class="flex flex-wrap gap-space-xs" data-group="housing">
+<button class="category-chip selected inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-low text-primary font-label-md text-label-md transition-all shadow-sm" type="button">
+<span>Rent</span>
+<span class="material-symbols-outlined text-[16px]">check</span>
+</button>
+<button class="category-chip selected inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-low text-primary font-label-md text-label-md transition-all shadow-sm" type="button">
+<span>Electricity</span>
+<span class="material-symbols-outlined text-[16px]">check</span>
+</button>
+<button class="category-chip selected inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-low text-primary font-label-md text-label-md transition-all shadow-sm" type="button">
+<span>Water</span>
+<span class="material-symbols-outlined text-[16px]">check</span>
+</button>
+<button class="category-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-lowest text-on-surface-variant font-label-md text-label-md transition-all shadow-sm hover:bg-surface-container-high" type="button">
+<span>Internet</span>
+</button>
+<button class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-surface-container text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high transition-colors" onclick="promptAddCategory(this)" type="button">
+<span class="material-symbols-outlined text-[15px]">add</span>
+<span>Add your own</span>
+</button>
+</div>
+</div>
+<!-- Group: Food -->
+<div class="flex flex-col gap-space-xs">
+<span class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant font-bold">Food</span>
+<div class="flex flex-wrap gap-space-xs" data-group="food">
+<button class="category-chip selected inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-low text-primary font-label-md text-label-md transition-all shadow-sm" type="button">
+<span>Groceries</span>
+<span class="material-symbols-outlined text-[16px]">check</span>
+</button>
+<button class="category-chip selected inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-low text-primary font-label-md text-label-md transition-all shadow-sm" type="button">
+<span>Eating out</span>
+<span class="material-symbols-outlined text-[16px]">check</span>
+</button>
+<button class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-surface-container text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high transition-colors" onclick="promptAddCategory(this)" type="button">
+<span class="material-symbols-outlined text-[15px]">add</span>
+<span>Add your own</span>
+</button>
+</div>
+</div>
+<!-- Group: Transport -->
+<div class="flex flex-col gap-space-xs">
+<span class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant font-bold">Transport</span>
+<div class="flex flex-wrap gap-space-xs" data-group="transport">
+<button class="category-chip selected inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-low text-primary font-label-md text-label-md transition-all shadow-sm" type="button">
+<span>Matatu and Uber</span>
+<span class="material-symbols-outlined text-[16px]">check</span>
+</button>
+<button class="category-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-lowest text-on-surface-variant font-label-md text-label-md transition-all shadow-sm hover:bg-surface-container-high" type="button">
+<span>Fuel</span>
+</button>
+<button class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-surface-container text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high transition-colors" onclick="promptAddCategory(this)" type="button">
+<span class="material-symbols-outlined text-[15px]">add</span>
+<span>Add your own</span>
+</button>
+</div>
+</div>
+<!-- Group: Communication -->
+<div class="flex flex-col gap-space-xs">
+<span class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant font-bold">Communication</span>
+<div class="flex flex-wrap gap-space-xs" data-group="communication">
+<button class="category-chip selected inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-low text-primary font-label-md text-label-md transition-all shadow-sm" type="button">
+<span>Airtime and data</span>
+<span class="material-symbols-outlined text-[16px]">check</span>
+</button>
+<button class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-surface-container text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high transition-colors" onclick="promptAddCategory(this)" type="button">
+<span class="material-symbols-outlined text-[15px]">add</span>
+<span>Add your own</span>
+</button>
+</div>
+</div>
+<!-- Group: Personal Care -->
+<div class="flex flex-col gap-space-xs">
+<span class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant font-bold">Personal care</span>
+<div class="flex flex-wrap gap-space-xs" data-group="personal">
+<button class="category-chip selected inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-low text-primary font-label-md text-label-md transition-all shadow-sm" type="button">
+<span>Grooming</span>
+<span class="material-symbols-outlined text-[16px]">check</span>
+</button>
+<button class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-surface-container text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high transition-colors" onclick="promptAddCategory(this)" type="button">
+<span class="material-symbols-outlined text-[15px]">add</span>
+<span>Add your own</span>
+</button>
+</div>
+</div>
+<!-- Group: Fun -->
+<div class="flex flex-col gap-space-xs">
+<span class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant font-bold">Fun</span>
+<div class="flex flex-wrap gap-space-xs" data-group="fun">
+<button class="category-chip selected inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-low text-primary font-label-md text-label-md transition-all shadow-sm" type="button">
+<span>Entertainment</span>
+<span class="material-symbols-outlined text-[16px]">check</span>
+</button>
+<button class="category-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-lowest text-on-surface-variant font-label-md text-label-md transition-all shadow-sm hover:bg-surface-container-high" type="button">
+<span>Subscriptions</span>
+</button>
+<button class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-surface-container text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high transition-colors" onclick="promptAddCategory(this)" type="button">
+<span class="material-symbols-outlined text-[15px]">add</span>
+<span>Add your own</span>
+</button>
+</div>
+</div>
+<!-- Group: Set aside -->
+<div class="flex flex-col gap-space-xs p-space-md rounded-xl bg-surface-container-low shadow-sm">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md uppercase tracking-wider text-on-surface font-bold">Set aside</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Money you put away. I track it separately from spending.</span>
+</div>
+<div class="flex flex-wrap gap-space-xs mt-space-xs" data-group="setaside">
+<button class="category-chip selected inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-lowest text-primary font-label-md text-label-md transition-all shadow-sm" type="button">
+<span>Emergency fund</span>
+<span class="material-symbols-outlined text-[16px]">check</span>
+</button>
+<button class="category-chip selected inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-lowest text-primary font-label-md text-label-md transition-all shadow-sm" type="button">
+<span>Savings</span>
+<span class="material-symbols-outlined text-[16px]">check</span>
+</button>
+<button class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-surface-container-high text-on-surface-variant font-label-md text-label-md hover:bg-surface-variant transition-colors" onclick="promptAddCategory(this)" type="button">
+<span class="material-symbols-outlined text-[15px]">add</span>
+<span>Add your own</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Reassuring Ledger Reaction Note -->
+<div class="mt-space-lg flex items-center gap-space-xs text-on-surface-variant bg-surface-container-lowest px-space-md py-space-sm rounded-lg shadow-sm">
+<span class="material-symbols-outlined text-primary text-[20px]" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+<span class="font-body-md text-body-md text-on-surface font-medium" id="reaction-line">12 categories. Nice and tidy.</span>
+</div>
+<!-- Bottom Action Row -->
+<div class="flex items-center justify-between mt-space-xl pt-space-md">
+<button class="inline-flex items-center gap-1 font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors py-2 px-1" type="button">
+<span class="material-symbols-outlined text-[18px]">arrow_back</span>
+<span>Back</span>
+</button>
+<div class="flex items-center gap-space-md">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Selected: <strong class="text-primary font-bold" id="chip-counter-badge">12</strong></span>
+<button class="px-space-lg py-2.5 rounded-lg bg-primary text-on-primary font-label-md text-label-md shadow-md hover:bg-primary-container transition-all active:scale-[0.98]" id="next-btn" type="button">
+        Next (12)
+      </button>
+</div>
+</div>
+</div>
+<script>
+  function updateCategoryState() {
+    const selectedChips = document.querySelectorAll('.category-chip.selected');
+    const count = selectedChips.length;
+    
+    const counterBadge = document.getElementById('chip-counter-badge');
+    const nextBtn = document.getElementById('next-btn');
+    const reactionLine = document.getElementById('reaction-line');
+    
+    if (counterBadge) counterBadge.textContent = count;
+    if (nextBtn) nextBtn.textContent = `Next (${count})`;
+    
+    if (reactionLine) {
+      if (count === 0) {
+        reactionLine.textContent = 'Select at least one category to start your ledger.';
+      } else if (count < 5) {
+        reactionLine.textContent = `${count} categories. A lean and focused start.`;
+      } else if (count <= 14) {
+        reactionLine.textContent = `${count} categories. Nice and tidy.`;
+      } else {
+        reactionLine.textContent = `${count} categories. Comprehensive and detailed!`;
+      }
+    }
+  }
+
+  function toggleChip(chip) {
+    const isSelected = chip.classList.contains('selected');
+    if (isSelected) {
+      chip.classList.remove('selected', 'bg-surface-container-low', 'text-primary');
+      chip.classList.add('bg-surface-container-lowest', 'text-on-surface-variant');
+      const checkIcon = chip.querySelector('.material-symbols-outlined');
+      if (checkIcon) checkIcon.remove();
+    } else {
+      chip.classList.add('selected', 'bg-surface-container-low', 'text-primary');
+      chip.classList.remove('bg-surface-container-lowest', 'text-on-surface-variant');
+      if (!chip.querySelector('.material-symbols-outlined')) {
+        const checkIcon = document.createElement('span');
+        checkIcon.className = 'material-symbols-outlined text-[16px]';
+        checkIcon.textContent = 'check';
+        chip.appendChild(checkIcon);
+      }
+    }
+    updateCategoryState();
+  }
+
+  document.querySelectorAll('.category-chip').forEach(chip => {
+    chip.addEventListener('click', () => toggleChip(chip));
+  });
+
+  function promptAddCategory(btn) {
+    const name = window.prompt('Enter your custom category name:');
+    if (name && name.trim()) {
+      const parent = btn.parentElement;
+      const newChip = document.createElement('button');
+      newChip.type = 'button';
+      newChip.className = 'category-chip selected inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-low text-primary font-label-md text-label-md transition-all shadow-sm';
+      newChip.innerHTML = `<span>${name.trim()}</span><span class="material-symbols-outlined text-[16px]">check</span>`;
+      newChip.addEventListener('click', () => toggleChip(newChip));
+      parent.insertBefore(newChip, btn);
+      updateCategoryState();
+    }
+  }
+</script></div></main><footer class="w-full pb-space-xl pt-space-md"><div class="max-w-[560px] mx-auto px-gutter flex items-center justify-between"><a class="inline-flex items-center gap-space-xs font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors py-space-xs" data-path="welcome" href="#"><span class="material-symbols-outlined text-[18px]">arrow_back</span><span>Back</span></a><div class="flex items-center gap-space-sm"><button class="px-space-md py-space-sm rounded-lg bg-surface-container-high text-on-surface font-label-md text-label-md hover:bg-surface-variant transition-colors" type="button">Save Draft</button><button class="px-space-lg py-space-sm rounded-lg bg-primary text-on-primary font-label-md text-label-md shadow-[0_2px_8px_-2px_rgba(42,33,48,0.15)] hover:bg-primary-container transition-all active:scale-[0.98]" type="button">Continue</button></div></div></footer></body></html>

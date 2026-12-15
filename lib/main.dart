@@ -4,6 +4,7 @@ import 'package:budget_audit/features/menu/menu_viewmodel.dart';
 import 'package:flutter/material.dart';
 
 import 'package:provider/provider.dart';
+import 'v2/app/v2_app.dart';
 import 'core/bootstrap/app_initialize.dart';
 import 'core/routing/app_router.dart';
 import 'core/context.dart';
@@ -11,8 +12,14 @@ import 'core/theme/app_theme.dart';
 import 'core/theme/theme_provider.dart';
 import 'core/widgets/gradient_background.dart';
 
+const bool useV2 = bool.fromEnvironment('USE_V2', defaultValue: true);
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  if (useV2) {
+    runApp(const V2Application());
+    return;
+  }
   await initializeApp();
 
   final appContext = AppContext();
@@ -30,13 +37,10 @@ Future<void> main() async {
         ChangeNotifierProvider.value(value: appContext),
         // 2. Provide NavigationViewModel, injecting the AppContext instance
         ChangeNotifierProvider(
-          create: (context) => MenuViewModel(
-            Provider.of<AppContext>(context, listen: false),
-          ),
+          create: (context) =>
+              MenuViewModel(Provider.of<AppContext>(context, listen: false)),
         ),
-        ChangeNotifierProvider<HomeViewModel>.value(
-          value: sl<HomeViewModel>(),
-        ),
+        ChangeNotifierProvider<HomeViewModel>.value(value: sl<HomeViewModel>()),
         ChangeNotifierProvider.value(value: themeProvider),
       ],
       child: BudgetAudit(appContext: appContext),
@@ -53,16 +57,14 @@ class BudgetAudit extends StatelessWidget {
     return Consumer<ThemeProvider>(
       builder: (context, themeProvider, child) {
         return MaterialApp(
-          title: 'BudgetAudit',
+          title: 'Budget Audit',
           theme: AppTheme.lightTheme,
-          darkTheme: AppTheme.darkTheme,
+          darkTheme: themeProvider.themeVariant.darkSlot,
           themeMode: themeProvider.themeMode,
           initialRoute: '/splash',
           onGenerateRoute: AppRouter.generateRoute,
           builder: (context, child) {
-            return GradientBackground(
-              child: child!,
-            );
+            return GradientBackground(child: child!);
           },
         );
       },

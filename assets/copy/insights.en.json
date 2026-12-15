@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "templates": {
+    "pace": {
+      "one": [
+        {"headline": "{categoryName} may pass its budget", "supporting_line": "At this pace, spending could reach {projectedSpend} in {period}.", "action_label": "Review spending"},
+        {"headline": "Keep an eye on {categoryName}", "supporting_line": "The current pace points to {projectedSpend} against {budget} in {period}.", "action_label": "See the trend"},
+        {"headline": "{categoryName} is moving ahead of budget", "supporting_line": "Projected spending is {projectedSpend}; the budget is {budget}.", "action_label": "Review spending"}
+      ],
+      "two": [
+        {"headline": "{categoryName} and one more may pass budget", "supporting_line": "At this pace, {categoryName} could reach {projectedSpend}; one more category is close.", "action_label": "Review categories"},
+        {"headline": "Two categories are nearing budget", "supporting_line": "{categoryName} leads, with projected spending of {projectedSpend}.", "action_label": "See the trend"},
+        {"headline": "{categoryName} and another are running high", "supporting_line": "Together, these categories need a closer look this period.", "action_label": "Review categories"}
+      ],
+      "many": [
+        {"headline": "{categoryName} and {extraCount} others may pass budget", "supporting_line": "At this pace, {categoryName} could reach {projectedSpend} in {period}.", "action_label": "Review categories"},
+        {"headline": "Several categories are nearing budget", "supporting_line": "{categoryName} leads a group of {extraCount} more to review.", "action_label": "See the trend"},
+        {"headline": "{categoryName} is one of {extraCount} to watch", "supporting_line": "Projected spending is ahead of budget in these categories.", "action_label": "Review categories"}
+      ]
+    },
+    "biggestMover": {
+      "one": [
+        {"headline": "Spending rose in {categoryName}", "supporting_line": "Activity at {topVendorName} led the change in {period}.", "action_label": "See the change"},
+        {"headline": "{categoryName} changed most", "supporting_line": "Top vendor: {topVendorName}. Spending rose by {change}.", "action_label": "See the change"},
+        {"headline": "More went to {categoryName}", "supporting_line": "Review {topVendorName} for context on the increase.", "action_label": "Review spending"}
+      ],
+      "two": [
+        {"headline": "{categoryName} and one more changed most", "supporting_line": "{topVendorName} led the {change} increase in {categoryName}.", "action_label": "See the changes"},
+        {"headline": "Two categories moved up", "supporting_line": "{topVendorName} led activity in {categoryName} at {currentSpend}.", "action_label": "See the changes"},
+        {"headline": "{categoryName} led the increase", "supporting_line": "Review {topVendorName} and one more category.", "action_label": "Review spending"}
+      ],
+      "many": [
+        {"headline": "{categoryName} and {extraCount} others moved up", "supporting_line": "{topVendorName} led the {change} increase in {categoryName}.", "action_label": "See the changes"},
+        {"headline": "Spending rose across categories", "supporting_line": "{topVendorName} led activity in {categoryName} among {extraCount} more.", "action_label": "Review spending"},
+        {"headline": "{categoryName} led a wider change", "supporting_line": "Review {topVendorName} and {extraCount} more categories.", "action_label": "See the changes"}
+      ]
+    },
+    "unbudgeted": {
+      "one": [
+        {"headline": "Set a budget for {categoryName}", "supporting_line": "{impact} in {period} has no budget yet.", "action_label": "Add a budget"},
+        {"headline": "{categoryName} is outside your budget", "supporting_line": "{impact} was spent here in {period}.", "action_label": "Review spending"},
+        {"headline": "Spending has no budget yet", "supporting_line": "{categoryName} accounts for {impact} in {period}.", "action_label": "Add a budget"}
+      ],
+      "two": [
+        {"headline": "{categoryName} and one more need budgets", "supporting_line": "{impact} in {categoryName} has no budget yet.", "action_label": "Add budgets"},
+        {"headline": "Two categories are unbudgeted", "supporting_line": "{categoryName} leads with {impact} spent.", "action_label": "Review spending"},
+        {"headline": "Plan for {categoryName} and one more", "supporting_line": "These categories have spending without a budget.", "action_label": "Add budgets"}
+      ],
+      "many": [
+        {"headline": "{categoryName} and {extraCount} others need budgets", "supporting_line": "{impact} in {categoryName} has no budget yet.", "action_label": "Add budgets"},
+        {"headline": "Several categories are unbudgeted", "supporting_line": "{categoryName} leads a group of {extraCount} more.", "action_label": "Review spending"},
+        {"headline": "Plan for {categoryName} and others", "supporting_line": "{extraCount} more categories have spending without a budget.", "action_label": "Add budgets"}
+      ]
+    },
+    "win": {
+      "one": [
+        {"headline": "{categoryName} is within budget", "supporting_line": "Projected spending is {projectedSpend} of {budget} in {period}.", "action_label": "See spending"},
+        {"headline": "There is room in {categoryName}", "supporting_line": "About {impact} of its budget remains this period.", "action_label": "See the details"},
+        {"headline": "{categoryName} has room to spare", "supporting_line": "Spending is on track to stay below {budget}.", "action_label": "See spending"}
+      ],
+      "two": [
+        {"headline": "{categoryName} and one more are on track", "supporting_line": "Projected spending in {categoryName} is {projectedSpend}.", "action_label": "See the details"},
+        {"headline": "Two categories have room", "supporting_line": "{categoryName} has about {impact} left in its budget.", "action_label": "See spending"},
+        {"headline": "{categoryName} and another are within budget", "supporting_line": "There is room to spare in both categories.", "action_label": "See the details"}
+      ],
+      "many": [
+        {"headline": "{categoryName} and {extraCount} others are on track", "supporting_line": "Projected spending in {categoryName} is {projectedSpend}.", "action_label": "See the details"},
+        {"headline": "Several categories have room", "supporting_line": "{categoryName} leads a group of {extraCount} more.", "action_label": "See spending"},
+        {"headline": "{categoryName} and others are within budget", "supporting_line": "{extraCount} more categories are also on track.", "action_label": "See the details"}
+      ]
+    }
+  }
+}
