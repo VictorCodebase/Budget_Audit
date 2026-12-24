@@ -1,5 +1,10 @@
 # Budget Audit
 
+## Repo map:
+- Project Architecture: [`ARCHITECTURE.md`](ARCHITECTURE.md)
+- Project Schema (12/2026): [`SCHEMA.md`](SCHEMA.md)
+- Project Design Brainstorm: [`docs/design/`](docs/design/)
+
 **A Flutter budgeting app for turning bank statements into a clear view of
 spending versus budget.** The v2 app is in alpha (`2.0.0-alpha.5`); platform
 validation and planned capabilities are still in progress.
@@ -15,9 +20,6 @@ validation and planned capabilities are still in progress.
 | Quality practices | Unit, widget and fixture/golden tests across the app and Dart packages |
 | Product and UI craft | Onboarding, reusable design components, light/dark themes and documented design references |
 
-These are capabilities represented in the code—not a claim that every planned
-v2 feature is complete. In particular, account security and encrypted sync are
-planned work; see the [build handout](docs/Budget%20Audit%20v2.0.0%20-%20Build%20Handout.md).
 
 ## How it fits together
 
@@ -30,11 +32,6 @@ flowchart LR
   Budget --> App["Flutter v2 app"]
   Analysis --> App
 ```
-
-For the architectural map and “where do I start?” guide, see
-[`ARCHITECTURE.md`](ARCHITECTURE.md). The design mockups and guidance are in
-[`docs/design/`](docs/design/); they are references, not screenshots of the
-current app.
 
 ## Run locally
 
