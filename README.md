@@ -1,6 +1,6 @@
 # Budget Audit
 
-## Repo map:
+## Getting Started map:
 - Project Architecture: [`ARCHITECTURE.md`](ARCHITECTURE.md)
 - Project Schema (12/2026): [`SCHEMA.md`](SCHEMA.md)
 - Project Design Brainstorm: [`docs/design/`](docs/design/)
